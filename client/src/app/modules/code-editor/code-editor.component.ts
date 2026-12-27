@@ -25,7 +25,8 @@ export class CodeEditorComponent implements OnChanges {
 
   typed(event: Event) {
     const area = event.target as HTMLTextAreaElement;
-    const closer = pairs[(event as InputEvent).data];
+    const { inputType, data } = event as InputEvent;
+    const closer = inputType == 'insertText' && pairs[data]; // not for pasted text
     if(closer && this.lang != 'markdown') {
       const caret = area.selectionStart;
       // execCommand keeps the browser's undo history. It raises another input event, which saves the text.
