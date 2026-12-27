@@ -10,7 +10,7 @@ public interface ITaskRepository
     Task AddTaskAsync(AlgTask task);
     Task RateTaskAsync(AppUser user, AlgTask task, int rating);
     Task<bool> CanRateTaskAsync(AppUser user, string nameTag);
-    Task <Rating> GetRatingByTaskAndUser(AppUser user, AlgTask task);
+    Task<string> GenerateNameTagAsync(string name);
     Task<AlgTask> GetTaskByIdAsync(int id);
     Task<AlgTask> GetTaskByNameTagAsync(string nameTag);
     Task<AlgTask> GetTaskToVerifyByNameTagAsync(string nameTag);

@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using API.Entities;
 using API.Interfaces;
-using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -14,12 +13,10 @@ namespace API.Controllers
     public class AdminController : BaseApiController
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IMapper _mapper;
         private readonly UserManager<AppUser> _userManager;
-        public AdminController(IUnitOfWork unitOfWork, IMapper mapper, UserManager<AppUser> userManager)
+        public AdminController(IUnitOfWork unitOfWork, UserManager<AppUser> userManager)
         {
             _userManager = userManager;
-            _mapper = mapper;
             _unitOfWork = unitOfWork;
         }
 

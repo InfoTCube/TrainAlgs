@@ -15,7 +15,7 @@ namespace API.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "6.0.3");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("API.Entities.AlgTask", b =>
                 {
@@ -52,6 +52,9 @@ namespace API.Data.Migrations
                     b.HasIndex("AuthorId");
 
                     b.HasIndex("CompetitionId");
+
+                    b.HasIndex("NameTag")
+                        .IsUnique();
 
                     b.ToTable("AlgTasks");
                 });
@@ -370,6 +373,9 @@ namespace API.Data.Migrations
 
                     b.Property<string>("Error")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Memory")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("Number")
                         .HasColumnType("INTEGER");

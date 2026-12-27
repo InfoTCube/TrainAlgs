@@ -1,0 +1,184 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using API.Data;
+using API.DTOs;
+using API.Entities;
+using API.Helpers;
+using API.Services;
+using API.SignalR;
+using FakeItEasy;
+using FluentAssertions;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace API.Tests;
+
+/// <summary>Repositories and mappers against a real, migrated SQLite database.</summary>
+public sealed class ApiTests : IDisposable
+{
+    private readonly SqliteConnection _connection = new("Data Source=:memory:");
+    private readonly ServiceProvider _services;
+    private readonly DataContext _context;
+    private readonly AppUser _user = new() { UserName = "ann", NormalizedUserName = "ANN" };
+
+    public ApiTests()
+    {
+        _connection.Open();
+        _services = new ServiceCollection().AddDbContext<DataContext>(o => o.UseSqlite(_connection)).BuildServiceProvider();
+        _context = _services.CreateScope().ServiceProvider.GetRequiredService<DataContext>();
+    }
+
+    public void Dispose()
+    {
+        _services.Dispose();
+        _connection.Dispose();
+    }
+
+    private AlgTask NewTask(string tag, bool verified = true) => new()
+    {
+        Name = "Sum it", NameTag = tag, Verified = verified, Author = _user, TimeLimit = 1000, MemoryLimit = 64,
+        TestGroups = [new TestGroup { Number = 0, Points = 40, Tests = [new Test { Number = 1, Input = "1", Output = "1" }] }]
+    };
+
+    private Solution NewSolution(AlgTask task, int points = 0, string status = "Preliminary checking: Ok") =>
+        new() { Task = task, Author = _user, Code = "secret", Language = "C++", Points = points, Status = status };
+
+    private async Task Save(params object[] entities)
+    {
+        await _context.Database.MigrateAsync();
+        _context.AddRange(entities);
+        await _context.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+    }
+
+    [Fact]
+    public async Task Migration_RenamesDuplicateTags()
+    {
+        await _context.GetService<IMigrator>().MigrateAsync("20240822131534_CompetitionsParticipants");
+        await _context.Database.ExecuteSqlRawAsync("""
+            INSERT INTO AspNetUsers (Id, Created, LastActive, EmailConfirmed, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount)
+            VALUES (1, '2024-01-01', '2024-01-01', 0, 0, 0, 0, 0);
+            INSERT INTO AlgTasks (Id, NameTag, AuthorId, TimeLimit, MemoryLimit, Verified)
+            VALUES (1, 'SUM', 1, 1, 1, 0), (2, 'SUM', 1, 1, 1, 0), (3, 'MAX', 1, 1, 1, 0);
+            """);
+
+        await _context.Database.MigrateAsync();
+
+        (await _context.Tasks.OrderBy(t => t.Id).Select(t => t.NameTag).ToListAsync()).Should().Equal("SUM", "SUM-2", "MAX");
+    }
+
+    [Fact]
+    public async Task NameTags_SkipUnverifiedAndUnsavedTasks()
+    {
+        await Save(NewTask("SUM", verified: false));
+        var repository = new TaskRepository(_context);
+
+        (await repository.GenerateNameTagAsync("Sum it")).Should().Be("SUM1");
+        await repository.AddTaskAsync(new AlgTask { NameTag = "SUM1" });
+        (await repository.GenerateNameTagAsync("summary")).Should().Be("SUM2");
+    }
+
+    [Fact]
+    public async Task ListedTasks_ComputeStatistics()
+    {
+        var task = NewTask("SUM");
+        await Save(NewSolution(task, 100), NewSolution(task, 50), NewSolution(task, 0), NewTask("NEW"),
+            new Rating { Task = task, User = _user, Rate = 5 }, new Rating { Task = task, User = _user, Rate = 4 }, new Rating { Task = task, User = _user, Rate = 4 });
+
+        var tasks = await new TaskRepository(_context).GetTasksAsync(new ElementParams());
+
+        var sum = tasks.Single(t => t.NameTag == "SUM");
+        sum.Submissions.Should().Be(3);
+        sum.AverageResult.Should().Be(50);
+        sum.CorrectPercent.Should().Be(33);
+        sum.Rating.Should().BeApproximately(4.33, 0.01);
+        sum.AuthorUsername.Should().Be("ann");
+        tasks.Single(t => t.NameTag == "NEW").Should().BeEquivalentTo(new { Submissions = 0, AverageResult = 0, CorrectPercent = 0, Rating = 0.0 });
+    }
+
+    [Fact]
+    public async Task CanRate_OnlyOnceAndOnlyWhenSolved()
+    {
+        var (solved, failed) = (NewTask("AAA"), NewTask("BBB"));
+        await Save(NewSolution(solved, 100), NewSolution(failed, 50));
+        var repository = new TaskRepository(_context);
+
+        (await repository.CanRateTaskAsync(_user, "AAA")).Should().BeTrue();
+        (await repository.CanRateTaskAsync(_user, "BBB")).Should().BeFalse();
+        (await repository.CanRateTaskAsync(_user, "missing")).Should().BeFalse();
+
+        _context.Add(new Rating { TaskId = solved.Id, UserId = _user.Id, Rate = 5 });
+        await _context.SaveChangesAsync();
+        (await repository.CanRateTaskAsync(_user, "AAA")).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ListsNeverContainCode()
+    {
+        await Save(NewSolution(NewTask("SUM"), 100));
+
+        var solutions = await new SolutionRepository(_context).GetSolutionsForUserAsync("ann", new ElementParams());
+
+        solutions.Should().ContainSingle().Which.AlgTaskName.Should().Be("Sum it");
+        typeof(ListedSolutionDto).GetProperty("Code").Should().BeNull();
+        typeof(TaskDto).GetProperty("Solutions").Should().BeNull();
+    }
+
+    [Fact]
+    public async Task MemberAndSearch_Work()
+    {
+        await Save(NewSolution(NewTask("SUM"), 100), NewSolution(NewTask("MAX"), 20));
+        var repository = new UserRepository(_context);
+
+        (await repository.GetMemberAsync("ann")).GraphChart!.SolvedAllTime.Should().Be(1);
+        (await repository.GetMemberAsync("nobody")).Should().BeNull();
+        (await repository.SearchForMemberAsync(new ElementParams(), "an")).Should().ContainSingle().Which.isAdmin.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task JudgeResult_IsSavedOnceAndAnnounced()
+    {
+        var solution = NewSolution(NewTask("SUM"), status: Solution.Pending);
+        await Save(solution);
+        var hub = A.Fake<IHubContext<PresenceHub>>();
+        var queue = new JudgeQueue(new ConfigurationBuilder().Build(), _services.GetRequiredService<IServiceScopeFactory>(), hub, NullLogger<JudgeQueue>.Instance);
+        JudgeResultDto Result(int points) => new()
+        {
+            SolutionId = solution.Id, Status = "Preliminary checking: Ok", Points = points,
+            TestGroups = [new TestGroupSolutionDto { Number = 0, Points = points, Tests = [new TestSolutionDto { Number = 1, Memory = 3, Status = "Ok" }] }]
+        };
+
+        await queue.SaveResultAsync(Result(40));
+        await queue.SaveResultAsync(Result(0)); // duplicate delivery
+        await queue.SaveResultAsync(new JudgeResultDto { SolutionId = 999 }); // deleted meanwhile
+
+        var saved = (await new SolutionRepository(_context).GetSolutionByIdAsync(solution.Id)).ToDto();
+        saved.Points.Should().Be(40);
+        saved.TestGroups.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Points = 40, MaxPoints = 40 });
+        saved.TestGroups!.Single().Tests!.Single().Should().BeEquivalentTo(new { Memory = 3, MemoryLimit = 64, TimeLimit = 1000 });
+        A.CallTo(() => hub.Clients.User(_user.Id.ToString())).MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public void GraphChart_CountsStreaksIncludingToday()
+    {
+        var today = new DateTime(2026, 12, 28);
+        DateTime Day(int ago) => today.AddDays(-ago).AddHours(12);
+
+        var chart = Mappers.ToGraphChart([Day(0), Day(0), Day(1), Day(100), Day(101), Day(102), Day(400), Day(401), Day(402), Day(403)], today.AddHours(13));
+
+        chart.Solutions!.First().Should().Be(Tuple.Create("28.12.2026", 2));
+        (chart.SolvedAllTime, chart.SolvedLastYear, chart.SolvedLastMonth).Should().Be((10, 6, 3));
+        (chart.SolvedInRowAllTime, chart.SolvedInRowLastYear, chart.SolvedInRowLastMonth).Should().Be((4, 3, 2));
+        Mappers.ToGraphChart([], today).SolvedInRowAllTime.Should().Be(0);
+    }
+}

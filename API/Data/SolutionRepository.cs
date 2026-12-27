@@ -3,18 +3,14 @@ using API.DTOs;
 using API.Entities;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Data;
 public class SolutionRepository : ISolutionRepository
 {
     private readonly DataContext _context;
-    private readonly IMapper _mapper;
-    public SolutionRepository(DataContext context, IMapper mapper)
+    public SolutionRepository(DataContext context)
     {
-        _mapper = mapper;
         _context = context;
     }
 
@@ -43,7 +39,7 @@ public class SolutionRepository : ISolutionRepository
         var query = _context.Solutions
             .Where(s => s.Author.UserName == username)
             .OrderByDescending(d => d.Date)
-            .ProjectTo<ListedSolutionDto>(_mapper.ConfigurationProvider)
+            .Select(Mappers.ListedSolution)
             .AsNoTracking();
         return await PagedList<ListedSolutionDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
     }
@@ -54,7 +50,7 @@ public class SolutionRepository : ISolutionRepository
             .Where(s => s.Author.UserName == username)
             .Where(s => s.Task.NameTag == taskNameTag)
             .OrderByDescending(d => d.Date)
-            .ProjectTo<ListedSolutionDto>(_mapper.ConfigurationProvider)
+            .Select(Mappers.ListedSolution)
             .AsNoTracking();
         return await PagedList<ListedSolutionDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
     }

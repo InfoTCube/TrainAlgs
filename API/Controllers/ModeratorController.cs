@@ -7,7 +7,6 @@ using API.Entities;
 using API.Extensions;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,10 +16,8 @@ namespace API.Controllers;
 public class ModeratorController : BaseApiController
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
-    public ModeratorController(IUnitOfWork unitOfWork, IMapper mapper)
+    public ModeratorController(IUnitOfWork unitOfWork)
     {
-        _mapper = mapper;
         _unitOfWork = unitOfWork;
     }
 
@@ -50,14 +47,14 @@ public class ModeratorController : BaseApiController
     public async Task<ActionResult<TaskDto>> GetTaskToVerify(string nameTag)
     {
         var task = await _unitOfWork.TaskRepository.GetTaskToVerifyByNameTagAsync(nameTag);
-        return _mapper.Map<TaskDto>(task);
+        return task is null ? NotFound("Task with this name tag does not exist") : task.ToDto();
     }
 
     [HttpGet("verifyCompetitions/{id}")]
     public async Task<ActionResult<CompetitionDto>> GetCompetitionToVerify(int id)
     {
         var comp = await _unitOfWork.CompetitionRepository.GetCompetitionToVerifyByIdAsync(id);
-        return _mapper.Map<CompetitionDto>(comp);
+        return comp is null ? NotFound("This competition doesn't exist...") : comp.ToDto();
     }
 
     [HttpPut("verifyTasks/{nameTag}")]

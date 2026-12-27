@@ -7,7 +7,6 @@ using FakeItEasy;
 using API.Interfaces;
 using API.DTOs;
 using API.Controllers;
-using AutoMapper;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 
@@ -28,7 +27,7 @@ public class UsersControllerTests
         //Arrange
         var user = A.Fake<MemberDto>();
         A.CallTo(() => _unitOfWork.UserRepository.GetMemberAsync(username)).Returns(user);
-        var controller = new UsersController(_unitOfWork, A.Fake<IMapper>());
+        var controller = new UsersController(_unitOfWork);
 
         //Act
         var results = await controller.GetUser(username);

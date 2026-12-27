@@ -3,20 +3,16 @@ using API.DTOs;
 using API.Entities;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 using static API.Helpers.TaskParams;
 
 namespace API.Data;
 public class TaskRepository : ITaskRepository
 {
-    private readonly IMapper _mapper;
     private readonly DataContext _context;
-    public TaskRepository(DataContext context, IMapper mapper)
+    public TaskRepository(DataContext context)
     {
         _context = context;
-        _mapper = mapper;
     }
 
     public async Task AddTaskAsync(AlgTask task)
@@ -59,7 +55,7 @@ public class TaskRepository : ITaskRepository
         var query = _context.Tasks
             .Where(task => task.Verified == true)
             .Include("Solutions.Author")
-            .ProjectTo<ListedTaskDto>(_mapper.ConfigurationProvider);
+            .Select(Mappers.ListedTask);
 
         return await PagedList<ListedTaskDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
     }
@@ -79,14 +75,14 @@ public class TaskRepository : ITaskRepository
                 && task.Solutions.Where(s => s.Author.UserName == username).Max(s => s.Points) < 100)
         };
 
-        return await PagedList<ListedTaskDto>.CreateAsync(query.ProjectTo<ListedTaskDto>(_mapper.ConfigurationProvider), taskParams.PageNumber, taskParams.PageSize);
+        return await PagedList<ListedTaskDto>.CreateAsync(query.Select(Mappers.ListedTask), taskParams.PageNumber, taskParams.PageSize);
     }
 
     public async Task<PagedList<ListedTaskDto>> GetTasksToVerifyAsync(ElementParams elementParams)
     {
         var query = _context.Tasks
             .Where(task => task.Verified == false)
-            .ProjectTo<ListedTaskDto>(_mapper.ConfigurationProvider)
+            .Select(Mappers.ListedTask)
             .AsNoTracking();
 
         return await PagedList<ListedTaskDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
@@ -124,25 +120,23 @@ public class TaskRepository : ITaskRepository
         await _context.Ratings.AddAsync(rate);
     }
 
-    public async Task<Rating> GetRatingByTaskAndUser(AppUser user, AlgTask task)
-    {
-        return await _context.Ratings
-            .Where(r => r.User == user)
-            .Where(r => r.Task == task)
-            .FirstOrDefaultAsync();
-    }
-
     public async Task<bool> CanRateTaskAsync(AppUser user, string nameTag)
     {
-        var task = await _context.Tasks.Include("Solutions.Author").FirstOrDefaultAsync(task => task.NameTag == nameTag);
-        var solved = task.Solutions.Where(s => s.Author == user).Any(s => s.Points == 100);
-        var rating = _context.Ratings
-            .Where(r => r.User == user)
-            .Where(r => r.Task == task)
-            .Any();
+        return await _context.Tasks.AnyAsync(task => task.NameTag == nameTag
+            && task.Solutions.Any(s => s.AuthorId == user.Id && s.Points == 100)
+            && !task.Ratings.Any(r => r.UserId == user.Id));
+    }
 
-        if(solved && !rating) return true;
+    // Counts unverified tasks and those not saved yet, so one competition can add several alike names.
+    public async Task<string> GenerateNameTagAsync(string name)
+    {
+        var prefix = name.Substring(0, 3).ToUpper();
+        var taken = (await _context.Tasks.Where(task => task.NameTag.StartsWith(prefix)).Select(task => task.NameTag).ToListAsync())
+            .Concat(_context.Tasks.Local.Select(task => task.NameTag))
+            .ToHashSet();
 
-        return false;
+        var nameTag = prefix;
+        for (int counter = 1; taken.Contains(nameTag); counter++) nameTag = $"{prefix}{counter}";
+        return nameTag;
     }
 }

@@ -8,10 +8,11 @@ public class NewTaskDto
     public string? Name { get; set; }
     [Required]
     public string? Content { get; set; }
-    [Required]
+    [Range(100, 10_000, ErrorMessage = "Time limit must be between 100 and 10000 ms")]
     public int TimeLimit { get; set; }
-    [Required]
+    [Range(16, 512, ErrorMessage = "Memory limit must be between 16 and 512 MB")]
     public int MemoryLimit { get; set; }
     [Required]
+    [MinLength(1, ErrorMessage = "Task needs at least one test group")]
     public ICollection<NewTestGroupDto>? TestGroups { get; set; }
 }

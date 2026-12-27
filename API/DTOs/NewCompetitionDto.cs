@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,6 +9,7 @@ public class NewCompetitionDto
 {
     public string? Name { get; set; }
     public string? Description { get; set; }
+    [Required]
     public IEnumerable<NewTaskDto>? Tasks { get; set; }
     public int SubmissionsLimit { get; set; }
     public DateTime StartDate { get; set; }
