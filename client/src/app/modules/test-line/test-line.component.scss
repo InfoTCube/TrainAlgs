@@ -1,0 +1,50 @@
+ol { display: flex; flex-wrap: wrap; row-gap: 1.25rem; }
+
+li {
+  --tone: var(--stop-bad);
+  position: relative;
+  display: flex;
+  flex: 1 0 3.5rem;
+  max-width: 9rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &.ok { --tone: var(--stop-ok); color: inherit; }
+  &.part { --tone: var(--stop-part); color: inherit; }
+  &.bad { color: inherit; }
+
+  // The track. It ends at the centre of the first and last stop.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.7rem;
+    inset-inline: 0;
+    height: 0.4rem;
+    background: var(--tone);
+  }
+  &:first-child::before { inset-inline-start: 50%; }
+  &:last-child::before { inset-inline-end: 50%; }
+  &:only-child::before { display: none; }
+}
+
+.stop {
+  position: relative;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 0.4rem solid var(--tone);
+  border-radius: 50%;
+  background: #fff;
+}
+
+// Not only colour: a failed stop is a square, a limit is a diamond.
+.bad .stop { border-radius: 3px; }
+.part .stop { border-radius: 3px; transform: rotate(45deg) scale(0.85); }
+
+.run li { animation: arrive 0.25s calc(0.4s + var(--i) * 0.18s) both; }
+
+@keyframes arrive {
+  from { --tone: #7f91e6; }
+}

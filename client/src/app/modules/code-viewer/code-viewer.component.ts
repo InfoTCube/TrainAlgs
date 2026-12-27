@@ -1,30 +1,17 @@
-import { AfterViewInit, Component, ElementRef, Input, OnChanges, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges } from '@angular/core';
 import * as Prism from 'prismjs';
 
 @Component({
     selector: 'app-code-viewer',
     templateUrl: './code-viewer.component.html',
-    styleUrls: ['./code-viewer.component.scss'],
     standalone: false
 })
-export class CodeViewerComponent implements AfterViewInit, OnChanges {
-  @ViewChild('codeEle') codeEle!: ElementRef;
-  @Input() code?: string;
-  @Input() language?: string;
+export class CodeViewerComponent implements OnChanges {
+  @Input() code = '';
+  @Input() language = 'cpp';
+  html = '';
 
-  constructor() { }
-
-  ngAfterViewInit() {
-    Prism.highlightElement(this.codeEle.nativeElement);
+  ngOnChanges(): void {
+    this.html = Prism.highlight(this.code ?? '', Prism.languages[this.language], this.language);
   }
-
-  ngOnChanges(changes: any): void {
-    if (changes?.code) {
-      if (this.codeEle?.nativeElement) {
-        this.codeEle.nativeElement.textContent = this.code;
-        Prism.highlightElement(this.codeEle.nativeElement);
-      }
-    }
-  }
-
 }

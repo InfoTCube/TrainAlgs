@@ -6,12 +6,27 @@ import { AccountService } from '../services/account.service';
 @Component({
     selector: 'app-sign-up',
     templateUrl: './sign-up.component.html',
-    styleUrls: ['./sign-up.component.scss'],
     standalone: false
 })
 export class SignUpComponent implements OnInit {
   signUpForm: UntypedFormGroup;
   validationErrors: string[] = [];
+  fields = [
+    { name: 'firstName', label: 'SignUp.FirstName', type: 'text', autocomplete: 'given-name', wide: false },
+    { name: 'lastName', label: 'SignUp.LastName', type: 'text', autocomplete: 'family-name', wide: false },
+    { name: 'email', label: 'SignUp.Email', type: 'email', autocomplete: 'email', wide: true },
+    { name: 'username', label: 'SignUp.Username', type: 'text', autocomplete: 'username', wide: true },
+    { name: 'password', label: 'SignUp.Password', type: 'password', autocomplete: 'new-password', wide: false },
+    { name: 'confirmPassword', label: 'SignUp.ConfirmPassword', type: 'password', autocomplete: 'new-password', wide: false }
+  ];
+  private messages = {
+    firstName: { required: 'SignUp.ProvideFirstName' },
+    lastName: { required: 'SignUp.ProvideLastName' },
+    email: { required: 'SignUp.ProvideCorrectEmail', email: 'SignUp.ProvideCorrectEmail' },
+    username: { required: 'SignUp.ProvideUsername', minlength: 'SignUp.UsernameMustHaveAtLeast', maxlength: 'SignUp.UsernameMustHaveAtMost' },
+    password: { required: 'SignUp.ProvidePassword', minlength: 'SignUp.PasswordMustHaveAtLeast', maxlength: 'SignUp.PasswordMustHaveAtMost', containsAllTypes: 'SignUp.PasswordMustContain' },
+    confirmPassword: { required: 'SignUp.ProvideConfirmPassword', isMatching: 'SignUp.PasswordsMustBeSame' }
+  };
 
   constructor(private accountService: AccountService, private router: Router) { }
 
@@ -46,11 +61,18 @@ export class SignUpComponent implements OnInit {
     }
   }
 
+  /** Translation key of the field's first error, once the user has been to the field. */
+  error(name: string): string {
+    const control = this.signUpForm.get(name);
+    return control.touched && control.errors ? this.messages[name][Object.keys(control.errors)[0]] : '';
+  }
+
   register() {
+    if(this.signUpForm.invalid) return this.signUpForm.markAllAsTouched();
     this.accountService.register(this.signUpForm.value).subscribe(response => {
       this.router.navigateByUrl('/');
     }, error => {
-      this.validationErrors = error;
+      this.validationErrors = Array.isArray(error) ? error : ['Errors.TryAgain'];
     });
   }
 }

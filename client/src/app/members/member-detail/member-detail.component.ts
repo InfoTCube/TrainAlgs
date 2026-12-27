@@ -24,7 +24,6 @@ export class MemberDetailComponent implements OnInit {
   currentUserUsername: string;
   calendarData: any[] = [];
   colorScheme: any;
-  heatmapMin: number = 0;
   heatmapMax: number = 10;
   years: string[] = [];
   countries: any = countries
@@ -49,7 +48,7 @@ export class MemberDetailComponent implements OnInit {
 
   loadMember() {
     this.accountService.currentUser$.subscribe(user => {
-      this.currentUserUsername = user.username;
+      this.currentUserUsername = user?.username;
     });
 
     this.membersService.getMember(this.route.snapshot.paramMap.get('username')).subscribe(member => {
@@ -65,7 +64,7 @@ export class MemberDetailComponent implements OnInit {
         this.router.navigateByUrl(`/members/${this.member.username}`);
       });
     }, error => {
-      this.validationErrors = error;
+      this.validationErrors = Array.isArray(error) ? error : ['Errors.TryAgain'];
     });
   }
 

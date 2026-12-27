@@ -1,141 +1,94 @@
 @if (member) {
-  <div class="mt-8 w-full lg:w-full lg:flex">
-    <div class="float-left border border-gray-300 dark:border-gray-600 bg-gray-200 dark:bg-gray-800 rounded mr-8 ml-8 p-10 flex flex-col justify-between leading-normal">
-      <div>
-        <div class="text-gray-900 dark:text-white font-bold text-5xl mb-2">
-          {{member.username}}
-          @if (member.isModerator == true) {
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 svg-icon" fill="none" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-            </svg>
-          }
-          @if (currentUserUsername == member.username) {
-            <button (click)="switchProfileEditing()" class="float-right">
-              <svg class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
-              </svg>
-            </button>
-          }
-        </div>
-        <p class="text base text-gray-900 dark:text-white">{{ "Members.MemberDetail.Description" | translate }}: {{member.description}}</p>
-        <p class="text-gray-900 dark:text-white text-base">{{ "Members.MemberDetail.Country" | translate }}: {{member.country}}</p>
-        <p class="text-gray-900 dark:text-white text-base">{{ "Members.MemberDetail.MemberSince" | translate }}: {{member.created | timeago}}</p>
-        <div>
-          <p class="text-gray-900 dark:text-white text-base">{{ "Members.MemberDetail.LastActive" | translate }}:
-            @if (!(presenceService.onlineUsers$ | async).includes(member.username) && member.username !== currentUserUsername) {
-              <span>
-                {{member.lastActive | timeago}}
-              </span>
-            }
-            @if ((presenceService.onlineUsers$ | async).includes(member.username) || member.username === currentUserUsername) {
-              <span class="is-online">
-                {{ "Members.MemberDetail.OnlineNow" | translate }}
-              </span>
-            }
-          </p>
-        </div>
-        <div class="mt-2">
-          <div>
-            @if (years) {
-              <select (change)="getCalendarData($event.target.value)" class="float-right mr-8 text-xs w-24 h-10 bg-gray-50 disabled:bg-gray-300 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-1 dark:disabled:bg-gray-800 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                <option value="Last year" selected>{{ "Members.MemberDetail.LastYear" | translate }}</option>
-                @for (year of years; track year) {
-                  <option value="{{year}}">{{year}}</option>
-                }
-              </select>
-            }
-            <ngx-charts-heat-map
-              [min]="heatmapMin"
-              [max]="heatmapMax"
-              [view]="[1000, 180]"
-              [scheme]="colorScheme"
-              [results]="calendarData"
-              [animations]="true"
-              [legend]="false"
-              [gradient]="false"
-              [xAxis]="true"
-              [yAxis]="true"
-              [xAxisTickFormatting]="calendarAxisTickFormatting"
-              [tooltipText]="calendarTooltipText"
-              [innerPadding]="2"
-              [trimXAxisTicks]="true"
-              [trimYAxisTicks]="true"
-              [rotateXAxisTicks]="true"
-              [maxXAxisTickLength]="16"
-              [maxYAxisTickLength]="16"
-              >
-            </ngx-charts-heat-map>
-          </div>
-          <div class="table text-gray-900 dark:text-white ml-2">
-            <div class="flex flexwrap justify-center">
-              <div class="p-3 w-40">
-                <p class="text-2xl">{{member.graphChart.solvedAllTime}} {{ "Members.MemberDetail.Tasks" | translate }}</p>
-                <p class="text-sm text-gray-500">{{ "Members.MemberDetail.SolvedAllTime" | translate }}</p>
-              </div>
-              <div class="p-3 w-40">
-                <p class="text-2xl">{{member.graphChart.solvedLastYear}} {{ "Members.MemberDetail.Tasks" | translate }}</p>
-                <p class="text-sm text-gray-500">{{ "Members.MemberDetail.SolvedLastYear" | translate }}</p>
-              </div>
-              <div class="p-3 w-40">
-                <p class="text-2xl">{{member.graphChart.solvedLastMonth}} {{ "Members.MemberDetail.Tasks" | translate }}</p>
-                <p class="text-sm text-gray-500">{{ "Members.MemberDetail.SolvedLastMonth" | translate }}</p>
-              </div>
-              <div class="p-3 w-40">
-                <p class="text-2xl">{{member.graphChart.solvedInRowAllTime}} {{ "Members.MemberDetail.Days" | translate }}</p>
-                <p class="text-sm text-gray-500">{{ "Members.MemberDetail.InRowAllTime" | translate }}</p>
-              </div>
-              <div class="p-3 w-40">
-                <p class="text-2xl">{{member.graphChart.solvedInRowLastYear}} {{ "Members.MemberDetail.Days" | translate }}</p>
-                <p class="text-sm text-gray-500">{{ "Members.MemberDetail.InRowLastYear" | translate }}</p>
-              </div>
-              <div class="p-3 w-40">
-                <p class="text-2xl">{{member.graphChart.solvedInRowLastMonth}} {{ "Members.MemberDetail.Days" | translate }}</p>
-                <p class="text-sm text-gray-500">{{ "Members.MemberDetail.InRowLastMonth" | translate }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+  <div class="page">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <h1 class="break-all">{{ member.username }}
+        @if (member.isModerator) {
+          <span class="plate align-middle text-xl">Moderator</span>
+        }
+      </h1>
+      @if (currentUserUsername == member.username) {
+        <button type="button" class="btn" [attr.aria-expanded]="profileEditing" (click)="switchProfileEditing()">{{ (profileEditing ? 'Members.MemberDetail.Cancel' : 'Members.MemberDetail.EditProfile') | translate }}</button>
+      }
     </div>
+
     @if (profileEditing) {
-      <div class="mr-8 border border-gray-300 dark:border-gray-600 bg-gray-200 dark:bg-gray-800 rounded p-10 w-full">
-        <div class="text-gray-900 dark:text-white font-bold text-5xl mb-2">
-          Edit profile:
+      <form [formGroup]="editProfileForm" (ngSubmit)="editProfile()" class="mt-6 max-w-xl space-y-5">
+        <div>
+          <label class="label" for="description">{{ 'Members.MemberDetail.Description' | translate }}</label>
+          <textarea class="field" formControlName="description" required maxlength="500" rows="5" id="description"></textarea>
         </div>
-        <form [formGroup]="editProfileForm" class="mt-8 space-y-6" (ngSubmit)="editProfile()">
-          <p class="text base text-gray-900 dark:text-white">{{ "Members.MemberDetail.Description" | translate }}:</p>
-          <textarea formControlName="description" required type="text" maxlength="500" rows="5" name="description" id="description" class="mb-4 appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded focus:outline-none focus:ring-blue-500 focus:border-blue-700 focus:z-10 sm:text-sm"></textarea>
-          <p class="text-gray-900 dark:text-white text-base">{{ "Members.MemberDetail.Country" | translate }}:</p>
-          <select class="form-control" formControlName="country" required name="country" id="country" class="text-xs w-64 h-10 bg-gray-50 disabled:bg-gray-300 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-1 dark:disabled:bg-gray-800 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-            <option value="" disabled selected>Select Country</option>
-            @for (country of countries; track country) {
-              <option [value]="country.name">{{country.name}}</option>
+        <div>
+          <label class="label" for="country">{{ 'Members.MemberDetail.Country' | translate }}</label>
+          <select class="field" formControlName="country" required id="country">
+            <option value="" disabled>{{ 'Members.MemberDetail.SelectCountry' | translate }}</option>
+            @for (country of countries; track country.code) {
+              <option [value]="country.name">{{ country.name }}</option>
             }
           </select>
-          <div class="m-1 text-red-600 text-sm">
-            <ol class="list-disc">
-              @if (validationErrors.length > 0) {
-                <div>
-                  @for (error of validationErrors; track error) {
-                    <li>
-                      {{error}}
-                    </li>
-                  }
-                </div>
-              }
-            </ol>
-          </div>
-          <button [disabled]="!editProfileForm.valid" type="submit" class="group flex justify-center my-4 py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-800">
-            {{ "Members.MemberDetail.UpdateProfile" | translate }}
-          </button>
-        </form>
-      </div>
+        </div>
+        @for (error of validationErrors; track error) {
+          <p class="error" role="alert">{{ error | translate }}</p>
+        }
+        <button class="btn btn-primary" [disabled]="editProfileForm.invalid" type="submit">{{ 'Members.MemberDetail.UpdateProfile' | translate }}</button>
+      </form>
+    } @else {
+      @if (member.description) {
+        <p class="mt-4 max-w-[70ch] whitespace-pre-line text-xl">{{ member.description }}</p>
+      }
+      <p class="mt-3 text-muted">
+        @if (member.country) {
+          {{ 'Members.MemberDetail.Country' | translate }}: {{ member.country }}.
+        }
+        {{ 'Members.MemberDetail.MemberSince' | translate }} {{ member.created | timeago }}.
+        @if (member.username === currentUserUsername || (presenceService.onlineUsers$ | async).includes(member.username)) {
+          <span class="ok">{{ 'Members.MemberDetail.OnlineNow' | translate }}</span>
+        } @else {
+          {{ 'Members.MemberDetail.LastActive' | translate }} {{ member.lastActive | timeago }}.
+        }
+      </p>
     }
-  </div>
-}
 
-@if (!member) {
-  <div class="flex justify-center">
-    <p class="text-gray-900 dark:text-white">{{ "Members.MemberDetail.ThisMemberDoesntExists" | translate }}</p>
+    <div class="mt-12 flex flex-wrap items-end justify-between gap-4">
+      <h2>{{ 'Members.MemberDetail.SolvedTasks' | translate }}</h2>
+      <select class="field w-auto" [attr.aria-label]="'Members.MemberDetail.Period' | translate" (change)="getCalendarData($event.target.value)">
+        <option value="Last year">{{ 'Members.MemberDetail.LastYear' | translate }}</option>
+        @for (year of years; track year) {
+          <option [value]="year">{{ year }}</option>
+        }
+      </select>
+    </div>
+    <div class="mt-3 overflow-x-auto" tabindex="0">
+      <ngx-charts-heat-map [min]="0" [max]="heatmapMax" [view]="[1080, 180]" [scheme]="colorScheme" [results]="calendarData" [animations]="false"
+        [legend]="false" [gradient]="false" [xAxis]="true" [yAxis]="true" [xAxisTickFormatting]="calendarAxisTickFormatting" [tooltipText]="calendarTooltipText"
+        [innerPadding]="3" [rotateXAxisTicks]="false">
+      </ngx-charts-heat-map>
+    </div>
+
+    <div class="mt-8 overflow-x-auto">
+      <table class="board">
+        <thead>
+          <tr>
+            <td class="border-b-2 border-ink"></td>
+            <th scope="col" class="num">{{ 'Members.MemberDetail.LastMonth' | translate }}</th>
+            <th scope="col" class="num">{{ 'Members.MemberDetail.LastYear' | translate }}</th>
+            <th scope="col" class="num">{{ 'Members.MemberDetail.AllTime' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ 'Members.MemberDetail.SolvedTasks' | translate }}</td>
+            <td class="num text-xl font-bold">{{ member.graphChart.solvedLastMonth }}</td>
+            <td class="num text-xl font-bold">{{ member.graphChart.solvedLastYear }}</td>
+            <td class="num text-xl font-bold">{{ member.graphChart.solvedAllTime }}</td>
+          </tr>
+          <tr>
+            <td>{{ 'Members.MemberDetail.DaysInRow' | translate }}</td>
+            <td class="num text-xl font-bold">{{ member.graphChart.solvedInRowLastMonth }}</td>
+            <td class="num text-xl font-bold">{{ member.graphChart.solvedInRowLastYear }}</td>
+            <td class="num text-xl font-bold">{{ member.graphChart.solvedInRowAllTime }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 }

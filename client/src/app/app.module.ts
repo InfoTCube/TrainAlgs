@@ -13,7 +13,6 @@ import { NotFoundComponent } from './errors/not-found/not-found.component';
 import { ServerErrorComponent } from './errors/server-error/server-error.component';
 import { JwtInterceptor } from './interceptors/jwt.interceptor';
 import { MemberDetailComponent } from './members/member-detail/member-detail.component';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { LoadingInterceptor } from './interceptors/loading.interceptor';
 import { TasksComponent } from './tasks/tasks/tasks.component';
@@ -23,7 +22,9 @@ import { FooterComponent } from './footer/footer.component';
 import { SolutionsComponent } from './solutions/solutions/solutions.component';
 import { SolutionDetailComponent } from './solutions/solution-detail/solution-detail.component';
 import { NgxPaginationModule } from 'ngx-pagination';
-import { DropdownComponent } from './modules/dropdown/dropdown.component';
+import { PagerComponent } from './modules/pager/pager.component';
+import { StatementComponent } from './modules/statement/statement.component';
+import { TestLineComponent } from './modules/test-line/test-line.component';
 import { CodeViewerComponent } from './modules/code-viewer/code-viewer.component';
 import { SharedModule } from './modules/shared.module';
 import { CodeEditorComponent } from './modules/code-editor/code-editor.component';
@@ -35,7 +36,6 @@ import { TaskAddingComponent } from './tasks/task-adding/task-adding.component';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { LangDropdownComponent } from "./modules/lang-dropdown/lang-dropdown.component";
 import { UsersComponent } from './admin/users/users.component';
 import { CompetitionsComponent } from './competitions/competitions/competitions.component';
 
@@ -53,8 +53,9 @@ import { CompetitionsComponent } from './competitions/competitions/competitions.
         FooterComponent,
         SolutionsComponent,
         SolutionDetailComponent,
-        DropdownComponent,
-        LangDropdownComponent,
+        PagerComponent,
+        StatementComponent,
+        TestLineComponent,
         CodeViewerComponent,
         CodeEditorComponent,
         HasRoleDirective,
@@ -68,7 +69,6 @@ import { CompetitionsComponent } from './competitions/competitions/competitions.
         AppRoutingModule,
         FormsModule,
         ReactiveFormsModule,
-        NgxSpinnerModule,
         NgxPaginationModule,
         BrowserAnimationsModule,
         SharedModule,

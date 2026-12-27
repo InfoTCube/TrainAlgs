@@ -1,78 +1,123 @@
+@import "@fontsource-variable/sofia-sans/index.css";
+@import "@fontsource-variable/sofia-sans-condensed/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "prismjs/themes/prism-okaidia.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import "prismjs/themes/prism-okaidia.css";
-
-.token.operator,
-.token.punctuation {
-  color: #93CAED;
+:root {
+  color-scheme: light;
+  --ground: #ffffff;
+  --panel: #f0f2fb;
+  --ink: #171b3d;
+  --muted: #595f83;
+  --line: #d3d8ec;
+  --rail: #2340c8;
+  --signal: #ffc52e;
+  --accent: #2340c8;
+  --ok: #0b7a48;
+  --part: #8a5a00;
+  --bad: #c01f37;
+  --stop-ok: #12a363;
+  --stop-part: #f0ac00;
+  --stop-bad: #dd3049;
+  --code: #171b3d;
 }
 
 .dark {
-    .dark\:dark-file-input::file-selector-button {
-        @apply bg-gray-700;
-        @apply text-white;
-    }
+  color-scheme: dark;
+  --ground: #12152e;
+  --panel: #1c2146;
+  --ink: #eceefb;
+  --muted: #a6acd3;
+  --line: #353c6e;
+  --rail: #2039b0;
+  --accent: #aebbff;
+  --ok: #5fe0a0;
+  --part: #ffd566;
+  --bad: #ff9aa5;
+  --code: #0b0d20;
 }
 
-.dark {
-    .dark\:dark-file-input {
-        @apply text-white;
-    }
+@layer base {
+  body { @apply min-h-screen bg-ground text-ink font-sans text-[17px] leading-relaxed; }
+  h1, h2, h3 { @apply font-display font-bold leading-tight text-balance; }
+  h1 { @apply text-4xl sm:text-5xl; }
+  h2 { @apply text-2xl; }
+  :focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 }
 
-.dark {
-    .dark\:styled-pagination .ngx-pagination {
-        .disabled {
-            @apply text-gray-600;
-        }
-        .current {
-            @apply bg-gray-800;
-        }
-        a {
-            @apply text-white;
-        }
-        a:hover {
-            @apply bg-gray-800;
-        }
-        li {
-            @apply text-white;
-        }
-    }
+@layer components {
+  .page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 py-10; }
+
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center rounded-md border border-line px-5 font-semibold text-ink transition-colors; }
+  .btn:hover:not(:disabled) { @apply border-ink; }
+  .btn:disabled { @apply cursor-not-allowed opacity-50; }
+  .btn-primary { @apply border-transparent bg-signal; color: #171b3d; }
+  .btn-primary:hover:not(:disabled) { border-color: transparent; filter: brightness(0.94); }
+  .btn-danger { @apply text-bad; }
+  .link { @apply text-accent underline underline-offset-4; }
+  .link:hover { text-decoration-thickness: 2px; }
+
+  .field { @apply block w-full min-h-[44px] rounded-md border border-line bg-ground px-3 py-2 text-ink; }
+  .field::file-selector-button { @apply mr-3 rounded border-0 bg-panel px-3 py-1 font-semibold text-ink; }
+  .field:hover { @apply border-muted; }
+  .label { @apply mb-1 block font-semibold; }
+  .error { @apply mt-1 text-bad; }
+
+  /* A route plate, like the line number on a train */
+  .plate { @apply inline-block whitespace-nowrap rounded bg-rail px-2 font-display font-bold text-white; }
+
+  .board { @apply w-full text-left; }
+  .board th { @apply whitespace-nowrap border-b-2 border-ink px-3 py-2 font-semibold; }
+  .board td { @apply border-b border-line px-3 py-3; }
+  .board .num { @apply text-right tabular-nums; }
+  .board tbody tr.go { @apply relative; }
+  .board tbody tr.go:hover { @apply bg-panel; }
+  /* The link covers its row, so the whole row is clickable and still a real link */
+  .board a.row::after { content: ""; position: absolute; inset: 0; }
+
+  .tabs { @apply flex gap-x-6 overflow-x-auto whitespace-nowrap border-b border-line; }
+  .tab { @apply min-h-[44px] border-b-4 border-transparent px-1 font-semibold text-muted; }
+  a.tab { @apply inline-flex items-center; }
+  .tab:hover { @apply text-ink; }
+  .tab.active { @apply border-accent text-ink; }
+
+  .ok { @apply font-semibold text-ok; }
+  .part { @apply font-semibold text-part; }
+  .bad { @apply font-semibold text-bad; }
+  .wait { @apply text-muted; }
+
+  .sample { @apply overflow-x-auto whitespace-pre-wrap rounded-md bg-panel px-3 py-2 font-mono text-[15px]; }
 }
 
-.styled-pagination .ngx-pagination {
-    .disabled {
-        @apply text-gray-400;
-    }
-    .current {
-        @apply bg-gray-200;
-    }
-    a {
-        @apply text-gray-900;
-    }
-    a:hover {
-        @apply bg-gray-200;
-    }
-    li {
-        @apply text-gray-900;
-    }
+dialog {
+  @apply w-[min(92vw,28rem)] rounded-lg border border-line bg-ground p-6 text-ink;
+  &::backdrop { background: rgb(11 13 32 / 0.6); }
 }
 
-body {
-  height: 100vh;
+/* Loaded after Prism's theme and more specific than it */
+pre[class*="language-"].code, .code[class*="language-"] {
+  @apply m-0 rounded-md font-mono text-[15px];
+  background: var(--code);
+  line-height: 1.6;
+  text-shadow: none;
+  code { @apply font-mono; text-shadow: none; }
+}
+.prose pre[class*="language-"], .prose pre { background: var(--code); }
+
+pagination-controls .ngx-pagination.ngx-pagination {
+  @apply mt-6 p-0;
+  li { @apply rounded-md; }
+  a, .current, .disabled { @apply px-3 py-2; }
+  a { @apply text-ink; }
+  a:hover { @apply bg-panel; }
+  .current { @apply bg-rail text-white; }
+  .disabled { @apply text-muted; }
 }
 
-::-webkit-scrollbar {
-  width: 12px;
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
 }
-
-::-webkit-scrollbar-track {
-  @apply bg-gray-400;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-gray-500;
-}
-

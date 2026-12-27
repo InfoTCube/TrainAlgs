@@ -1,35 +1,22 @@
-import { Directive, Input, OnInit, TemplateRef, ViewContainerRef } from '@angular/core';
-import { take } from 'rxjs';
-import { User } from '../models/user';
+import { DestroyRef, Directive, inject, Input, OnInit, TemplateRef, ViewContainerRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AccountService } from '../services/account.service';
 
 @Directive({
     selector: '[appHasRole]',
     standalone: false
 })
-export class HasRoleDirective implements OnInit{
+export class HasRoleDirective implements OnInit {
   @Input() appHasRole: string[];
-  user: User;
+  private destroyRef = inject(DestroyRef);
 
-  constructor(private viewContainerRef: ViewContainerRef,
-    private templateRef: TemplateRef<any>,
-    private accountService: AccountService) {
-      this.accountService.currentUser$.pipe(take(1)).subscribe(user => {
-        this.user = user;
-      })
-    }
+  constructor(private viewContainerRef: ViewContainerRef, private templateRef: TemplateRef<any>, private accountService: AccountService) {}
 
+  // Follows sign in and sign out, so the menu is right without reloading the page.
   ngOnInit(): void {
-    if(!this.user?.roles || this.user == null) {
+    this.accountService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user => {
       this.viewContainerRef.clear();
-      return;
-    }
-
-    if(this.user?.roles.some(r => this.appHasRole.includes(r))) {
-      this.viewContainerRef.createEmbeddedView(this.templateRef);
-      return;
-    }
-
-    this.viewContainerRef.clear();
+      if(user?.roles?.some(role => this.appHasRole.includes(role))) this.viewContainerRef.createEmbeddedView(this.templateRef);
+    });
   }
 }

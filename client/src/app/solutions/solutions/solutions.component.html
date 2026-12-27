@@ -1,70 +1,38 @@
-@if (solutions && solutions.length > 0) {
-  <div class="content-center flex items-center justify-center pb-4">
-    <div class="full relative overflow-x-auto shadow-md rounded-lg">
-      <table class="w-full text-sm text-left text-gray-700 dark:text-gray-200">
-        <thead class="text-xs text-gray-800 uppercase bg-gray-300 dark:bg-gray-700 dark:text-gray-300 text-center">
+<div [class.page]="!taskTag">
+  @if (!taskTag) {
+    <h1 class="mb-6">{{ 'Menu.Solutions' | translate }}</h1>
+  }
+  @if (solutions?.length && pagination) {
+    <div class="overflow-x-auto">
+      <table class="board">
+        <thead>
           <tr>
-            <th scope="col" class="px-6 py-3">
-              {{'Solutions.Solutions.Date' | translate}}
-            </th>
-            <th scope="col" class="px-6 py-3">
-              {{'Solutions.Solutions.Task' | translate}}
-            </th>
-            <th scope="col" class="px-4 py-3">
-              {{'Solutions.Solutions.Language' | translate}}
-            </th>
-            <th scope="col" class="px-6 py-3">
-              {{'Solutions.Solutions.Status' | translate}}
-            </th>
-            <th scope="col" class="px-4 py-3">
-              {{'Solutions.Solutions.Points' | translate}}
-            </th>
+            <th scope="col">{{ 'Solutions.Solutions.Date' | translate }}</th>
+            <th scope="col" class="w-full">{{ 'Solutions.Solutions.Task' | translate }}</th>
+            <th scope="col">{{ 'Solutions.Solutions.Language' | translate }}</th>
+            <th scope="col">{{ 'Solutions.Solutions.Status' | translate }}</th>
+            <th scope="col" class="num">{{ 'Solutions.Solutions.Points' | translate }}</th>
           </tr>
         </thead>
-        @if (pagination) {
-          <tbody>
-            @for (solution of solutions | paginate: {id: 'solutions', itemsPerPage: pagination.itemsPerPage, currentPage: pagination.currentPage, totalItems: pagination.totalItems}; track solution) {
-              <tr (click)="solutionPage(solution.id)"
-                class="text-center bg-gray-100 border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap" [ngClass]="{'good': solution.points == 100, 'wrong': solution.points == 0, 'ok': solution.points > 0 && solution.points < 100}">
-                  {{solution.date | date:'EE, d MMMM y HH:mm:ss':'GMT'}} GMT
-                </th>
-                <td class="px-6 py-4">
-                  <a class="hover:text-blue-500" href="tasks/{{solution.algTaskTag}}/statement">{{solution.algTaskName}} ({{solution.algTaskTag}})</a>
-                </td>
-                <td class="px-6 py-4">
-                  <span class="badge lang p-2 rounded-lg">
-                    {{solution.language}}
-                  </span>
-                </td>
-                <td class="px-6 py-4">
-                  <span class="text-white badge rounded-lg p-2" [ngClass]="{'goodPoints': solution.points == 100, 'wrongPoints': solution.points == 0, 'okPoints': solution.points > 0 && solution.points < 100}">
-                    {{solution.status}}
-                  </span>
-                </td>
-                <td class="px-6 py-4">
-                  <span class="text-white badge rounded-lg p-2" [ngClass]="{'goodPoints': solution.points == 100, 'wrongPoints': solution.points == 0, 'okPoints': solution.points > 0 && solution.points < 100}">
-                    {{solution.points}}
-                  </span>
-                </td>
-              </tr>
-            }
-          </tbody>
-        }
+        <tbody>
+          @for (solution of solutions | paginate: {id: 'solutions', itemsPerPage: pagination.itemsPerPage, currentPage: pagination.currentPage, totalItems: pagination.totalItems}; track solution.id) {
+            <tr class="go">
+              <td class="whitespace-nowrap"><a class="row tabular-nums" [routerLink]="['/solutions', solution.id]">{{ solution.date | date:'yyyy-MM-dd HH:mm' }}</a></td>
+              <td class="min-w-[12rem] font-semibold">{{ solution.algTaskName }}</td>
+              <td>{{ languageById(solution.language).name }}</td>
+              <td class="whitespace-nowrap">{{ solution.status }}</td>
+              <td class="num" [class]="tone(solution.points, solution.status)">{{ solution.points }}</td>
+            </tr>
+          }
+        </tbody>
       </table>
     </div>
-  </div>
-}
-
-@if (solutions && solutions.length == 0) {
-  <div class="text-center text-gray-900 dark:text-white">
-    {{'Solutions.Solutions.ThereAreNoSolutionsToDisplay' | translate}}...
-  </div>
-}
-
-@if (solutions && solutions.length != 0) {
-  <pagination-controls class="text-center styled-pagination dark:styled-pagination" id="solutions" (pageChange)="pageChanged($event)" (pageBoundsCorrection)="pageChanged($event)" maxSize="10"
-    directionLinks="true" autoHide="true" responsive="true" previousLabel="{{'Pagination.Previous' | translate}}" nextLabel="{{'Pagination.Next' | translate}}" screenReaderPaginationLabel="Pagination"
-    screenReaderPageLabel="page" screenReaderCurrentLabel="You're on page">
-  </pagination-controls>
-}
+    <app-pager name="solutions" (changed)="pageChanged($event)"></app-pager>
+  }
+  @if (solutions?.length === 0) {
+    <p>{{ 'Solutions.Solutions.ThereAreNoSolutionsToDisplay' | translate }}</p>
+    @if (!taskTag) {
+      <a routerLink="/tasks" class="btn btn-primary mt-4">{{ 'Home.Browse' | translate }}</a>
+    }
+  }
+</div>

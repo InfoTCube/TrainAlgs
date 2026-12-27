@@ -1,19 +1,53 @@
-.textarea {
-  height: 20em;
-  overflow: scroll;
-  overflow-x: hidden;
-  width: 40em;
-  position: relative;
-	display: block;
+.editor {
+  display: flex;
+  height: 26rem;
+  padding: 0;
+  overflow: auto;
+  resize: vertical;
+  color: #f8f8f2;
+
+  &:focus-within { outline: 3px solid var(--signal); outline-offset: 2px; }
 }
 
-.textarea:focus {
-  outline: 0px solid transparent;
+.numbers {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-height: 100%;
+  height: max-content;
+  padding: 1rem 0.75rem;
+  background: var(--code);
+  color: #8d94bd;
+  text-align: right;
 }
 
-.line-numbers {
-  position: relative;
+// The text area lies on the highlighted text and grows with it, so both always scroll together.
+.layers {
+  display: grid;
+  flex: 1 0 auto;
+  height: max-content;
+  min-height: 100%;
+
+  > * { grid-area: 1 / 1; margin: 0; padding: 1rem 1rem 1rem 0.5rem; }
+}
+
+pre, code, textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  tab-size: 4;
+  white-space: pre;
+}
+
+textarea {
+  width: 100%;
+  border: 0;
   overflow: hidden;
-  z-index: 10;
-  height: 20em;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: #fff;
+  outline: none;
+  box-shadow: none;
+
+  &::selection { background: rgb(140 160 255 / 0.4); }
 }

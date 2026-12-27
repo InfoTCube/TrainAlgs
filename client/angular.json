@@ -28,9 +28,7 @@
               "src/assets"
             ],
             "styles": [
-              "src/styles.scss",
-              "node_modules/ngx-spinner/animations/timer.css",
-              "node_modules/flag-icons/css/flag-icons.min.css"
+              "src/styles.scss"
             ],
             "scripts": []
           },

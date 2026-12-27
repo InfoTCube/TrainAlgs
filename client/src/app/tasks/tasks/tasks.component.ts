@@ -1,10 +1,11 @@
-import { ChangeDetectorRef, Component, OnChanges, OnInit, SimpleChanges } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { PaginatedResult, Pagination } from 'src/app/models/pagination';
+import { Component, OnInit } from '@angular/core';
+import { switchMap, take } from 'rxjs';
+import { Pagination } from 'src/app/models/pagination';
 import { ListedTask } from 'src/app/models/listedTask';
 import { TasksService } from 'src/app/services/tasks.service';
 import { AccountService } from 'src/app/services/account.service';
 import { TaskParams } from 'src/app/models/taskParams';
+import { pointsTone } from 'src/app/tone';
 
 @Component({
     selector: 'app-tasks',
@@ -16,47 +17,40 @@ export class TasksComponent implements OnInit {
   tasks: ListedTask[];
   pagination: Pagination;
   taskParams: TaskParams;
+  tone = pointsTone;
+  filters = [
+    { status: 'Default', label: 'Tasks.Tasks.All' },
+    { status: 'Solved', label: 'Tasks.Tasks.Solved' },
+    { status: 'Attempted', label: 'Tasks.Tasks.Attempted' },
+    { status: 'NotAttempted', label: 'Tasks.Tasks.NotAttempted' }
+  ];
 
-  constructor(private tasksService: TasksService, private router: Router, private route: ActivatedRoute, public accountService: AccountService) {
+  constructor(private tasksService: TasksService, public accountService: AccountService) {
     this.taskParams = this.tasksService.getTaskParams();
-    this.taskParams.taskStatus = "Default";
+    this.taskParams.taskStatus = 'Default';
   }
 
   ngOnInit(): void {
     this.loadTasks();
   }
 
-  async loadTasks() {
-    var userLoggedIn: boolean = false;
-    this.accountService.currentUser$.subscribe(user => {
-      userLoggedIn = user.username !== null ? true : false;
-    })
-
-    if(userLoggedIn) {
-      this.tasksService.getTasksForCurrentUser(this.taskParams).subscribe(response => {
-        this.tasks = response.result;
-        this.pagination = response.pagination;
-      })
-    } else {
-      this.tasksService.getTasks(this.taskParams).subscribe(response => {
-        this.tasks = response.result;
-        this.pagination = response.pagination;
-      })
-    }
+  loadTasks() {
+    this.accountService.currentUser$.pipe(
+      take(1),
+      switchMap(user => user ? this.tasksService.getTasksForCurrentUser(this.taskParams) : this.tasksService.getTasks(this.taskParams))
+    ).subscribe(response => {
+      this.tasks = response.result;
+      this.pagination = response.pagination;
+    });
   }
 
-  taskPage(nameTag: string) {
-    this.router.navigateByUrl('/tasks/' + nameTag + '/statement');
-  }
-
-  pageChanged(event: any) {
-    this.taskParams.pageNumber = event;
-    this.tasksService.setTaskParams(this.taskParams);
+  pageChanged(page: number) {
+    this.taskParams.pageNumber = page;
     this.loadTasks();
   }
 
   filterByProgress(status: string) {
     this.taskParams.taskStatus = status;
-    this.loadTasks();
+    this.pageChanged(1);
   }
 }

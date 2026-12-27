@@ -1,98 +1,103 @@
 {
   "Members": {
     "MemberDetail": {
-      "Description": "Description",
+      "Description": "About you",
       "Country": "Country",
       "MemberSince": "Member since",
       "LastActive": "Last active",
-      "Tasks": "tasks",
-      "Days": "days",
       "LastYear": "Last year",
-      "SolvedAllTime": "solved for all time",
-      "SolvedLastYear": "solved for the last year",
-      "SolvedLastMonth": "solved for the last month",
-      "InRowAllTime": "in a row max",
-      "InRowLastYear": "in a row max for the last year",
-      "InRowLastMonth": "in a row max for the last month",
       "OnlineNow": "Online now",
-      "ThisMemberDoesntExists": "This member doesn't exist",
-      "UpdateProfile": "Update profile"
+      "UpdateProfile": "Save profile",
+      "Cancel": "Cancel",
+      "EditProfile": "Edit profile",
+      "SelectCountry": "Choose a country",
+      "SolvedTasks": "Solved tasks",
+      "Period": "Period",
+      "LastMonth": "Last month",
+      "AllTime": "All time",
+      "DaysInRow": "Longest run of days in a row"
     }
   },
   "Menu": {
-    "Home": "Home",
     "Tasks": "Tasks",
     "Competitions": "Competitions",
     "Solutions": "Solutions",
     "Moderate": "Moderate",
     "Admin": "Admin",
-    "Account": "Account",
-    "Profile": "Profile",
     "SignOut": "Sign out",
-    "SignIn": "Sign in"
+    "SignIn": "Sign in",
+    "Skip": "Skip to content",
+    "Menu": "Menu",
+    "Close": "Close menu",
+    "Loading": "Loading",
+    "LightTheme": "Light theme",
+    "DarkTheme": "Dark theme"
   },
   "Pagination": {
     "Next": "Next",
-    "Previous": "Previous"
+    "Previous": "Previous",
+    "Label": "Pages",
+    "Page": "page",
+    "Current": "You're on page"
   },
   "Tasks": {
     "Tasks": {
-      "AddYourOwnTask": "Add your own task",
+      "AddYourOwnTask": "Add a task",
       "Tag": "Tag",
       "Name": "Name",
       "Submissions": "Submissions",
-      "Correct": "Of correct",
-      "Average": "Average",
+      "Correct": "Correct",
+      "Average": "Average score",
       "YourScore": "Your score",
-      "NoTasksToDisplay": "There are no tasks to display",
+      "NoTasksToDisplay": "No tasks here yet.",
       "All": "All",
       "Solved": "Solved",
       "Attempted": "Attempted",
-      "NotAttempted": "Not Attempted",
-      "Rating": "Rating",
-      "TooLittleDataToCalculateRating": "There is to little data to calculate rating for this task"
+      "NotAttempted": "Not attempted",
+      "Rating": "Difficulty",
+      "TooLittleDataToCalculateRating": "Not rated",
+      "Filter": "Filter by your progress"
     },
     "TaskDetail": {
       "ProblemStatement": "Problem statement",
-      "Solutions": "Solutions",
-      "Submit": "Submit",
+      "Solutions": "Your solutions",
+      "Submit": "Submit solution",
       "ExampleTests": "Example tests",
       "Input": "Input",
       "Output": "Output",
-      "File": "File",
+      "File": "Load from a file",
       "Code": "Code",
       "ProgrammingLanguage": "Programming language",
-      "PleaseProvideCode": "Please provide a code",
+      "PleaseProvideCode": "Write your code or choose a file first.",
       "SignInToSubmit": "Sign in to submit",
       "MemoryLimit": "Memory limit",
       "TimeLimit": "Time limit",
-      "HelpUsImproveThePortal": "Help us improve the portal!",
-      "CongratulationsYouSolvedIt": "Congratulations, you solved it!",
-      "ThankYou": "Thank you",
-      "TheTasksetIsntPerfect": "The taskset isn't perfect, but we always aim to make it better. To do that we need your help. Please, fill this form and rate difficulty of this task.",
-      "Difficulty": "Difficulty",
+      "CongratulationsYouSolvedIt": "You solved it. How hard was it?",
       "NoThanks": "No thanks",
-      "Author": "Author"
+      "Author": "Author",
+      "RateDifficulty": "0 is trivial, 5 is very hard. Your rating helps others choose tasks.",
+      "SendRating": "Send rating"
     },
     "TaskAdding": {
       "TaskName": "Task name",
       "Content": "Content",
-      "Submit": "Submit",
+      "Submit": "Send for verification",
       "Edit": "Edit",
       "Preview": "Preview",
-      "ProvideCode": "Please provide a code.",
-      "UniqueTagIsGenerated": "A unique tag is generated when the task is created",
-      "Tag": "tag",
       "Input": "Input",
       "Output": "Output",
-      "Group#": "Group #",
-      "Test#": "Test #",
       "TimeLimit": "Time limit",
       "MemoryLimit": "Memory limit",
-      "ExampleTestsInformation": "Group number 0 is group of example tests. It is initial feedback for user",
+      "ExampleTestsInformation": "Example tests are shown in the statement and give no points. The points of a group are earned by passing all its tests.",
       "AddTestGroup": "Add test group",
       "AddTest": "Add test",
-      "Points": "Points"
+      "Points": "Points",
+      "Title": "Add a task",
+      "Moderation": "A moderator checks every new task before it appears on the list.",
+      "Group": "Test group",
+      "DeleteTest": "Delete test",
+      "DeleteGroup": "Delete group",
+      "FillInAll": "Fill in the name, both limits and the content."
     }
   },
   "Solutions": {
@@ -102,7 +107,7 @@
       "Language": "Language",
       "Status": "Status",
       "Points": "Points",
-      "ThereAreNoSolutionsToDisplay": "There are no solutions to display"
+      "ThereAreNoSolutionsToDisplay": "You haven't submitted anything here yet."
     },
     "SolutionDetail": {
       "Test": "Test",
@@ -112,38 +117,37 @@
       "Points": "Points",
       "DownloadCode": "Download code",
       "ShowCode": "Show code",
-      "InitialTestingReport": "Initial testing report",
-      "FinalTestingReport": "Final testing report",
-      "Code": "Code",
-      "Close": "Close"
+      "InitialTestingReport": "Example tests",
+      "FinalTestingReport": "Scored tests",
+      "Waiting": "The judge is running your code. The result appears here by itself.",
+      "Score": "{{points}} of 100 points"
     }
   },
   "Competitions": {
     "Competitions": {
-      "CreateYourOwnCompetition": "Create your own competition",
-      "NoCompetitionsToDisplay": "No competitions to dispaly",
-      "Id": "ID",
+      "NoCompetitionsToDisplay": "No competitions are planned right now. Practise with the tasks meanwhile.",
       "Name": "Name",
       "Status": "Status",
       "Active": "Active",
       "Past": "Past",
-      "Future": "Future"
+      "Future": "Future",
+      "Start": "Start",
+      "End": "End"
     }
   },
   "SignIn": {
-    "SignInToYourAccount": "Sign in to your account",
     "RememberMe": "Remember me",
-    "ForgotYourPassword": "Forgot your password?",
     "SignIn": "Sign in",
     "Username": "Username",
     "Password": "Password",
     "DontHaveAccount": "Don't have an account yet?",
-    "SignUpNow": "Sign up now",
-    "ProvideUsername": "Please provide a username",
-    "ProvideValidPassword": "Please provide a valid password"
+    "SignUpNow": "Create one",
+    "ProvideUsername": "Enter your username.",
+    "ProvideValidPassword": "Enter your password.",
+    "Incorrect": "The username or password is incorrect."
   },
   "SignUp": {
-    "CreateNewAccount": "Create a new account",
+    "CreateNewAccount": "Create an account",
     "FirstName": "First name",
     "LastName": "Last name",
     "Email": "Email",
@@ -151,55 +155,72 @@
     "Password": "Password",
     "ConfirmPassword": "Confirm password",
     "AlreadyHaveAccount": "Already have an account?",
-    "SignInNow": "Sign in now",
-    "SignUp": "Sign up",
-    "ProvideFirstName": "Please provide a first name.",
-    "ProvideLastName": "Please provide a last name.",
-    "ProvideCorrectEmail": "Please provide an correct email.",
-    "ProvideUsername": "Please provide a username.",
-    "UsernameMustHaveAtLeast": "Username has to have at least 3 characters.",
-    "UsernameMustHaveAtMost": "Username has to have at most 32 characters.",
-    "ProvidePassword": "Please provide a password.",
-    "PasswordMustHaveAtLeast": "Password has to have at least 7 characters.",
-    "PasswordMustHaveAtMost": "Password has to have at most 32 characters.",
-    "PasswordMustContain": "Password must contain at least one lowercase letter, uppercase letter, digit and special character.",
-    "ProvideConfirmPassword": "Please provide a confirm password.",
-    "PasswordsMustBeSame": "Confirm password must be the same as password."
+    "SignInNow": "Sign in",
+    "SignUp": "Create account",
+    "ProvideFirstName": "Enter your first name.",
+    "ProvideLastName": "Enter your last name.",
+    "ProvideCorrectEmail": "Enter an email address, like name@example.com.",
+    "ProvideUsername": "Choose a username.",
+    "UsernameMustHaveAtLeast": "Use at least 3 characters.",
+    "UsernameMustHaveAtMost": "Use at most 32 characters.",
+    "ProvidePassword": "Choose a password.",
+    "PasswordMustHaveAtLeast": "Use at least 7 characters.",
+    "PasswordMustHaveAtMost": "Use at most 32 characters.",
+    "PasswordMustContain": "Use a lowercase letter, an uppercase letter, a digit and one of @$!%*#?&.",
+    "ProvideConfirmPassword": "Type the password again.",
+    "PasswordsMustBeSame": "The passwords are different."
   },
   "Moderator": {
     "VerifyTasks": {
       "Tag": "Tag",
       "Name": "Name",
-      "AuthorUsername": "Author username",
+      "AuthorUsername": "Author",
       "Verify": "Verify",
-      "Close": "Close",
-      "Confirmation": "Confirmation",
-      "AreYouSureYouWantToVerifyATask": "Are you sure, you want to verify a task?",
-      "ThereAreNoTasksToVerify": "There are no tasks to verify"
-    },
-    "VerifyTaskDetails": {
-      "Input": "Input",
-      "Output": "Output",
-      "ExampleTests": "Example tests"
+      "Close": "Cancel",
+      "AreYouSureYouWantToVerifyATask": "Everyone will see this task once you verify it.",
+      "ThereAreNoTasksToVerify": "Nothing is waiting for verification.",
+      "Title": "Tasks to verify"
     }
   },
   "Admin": {
     "Users": {
-      "Grant": "Grant",
-      "Close": "Close",
-      "Delete": "Delete",
-      "Confirmation": "Confirmation",
-      "AreYouSureDelete": "Are you sure you want to delete this user's account?",
-      "AreYouSureModerator": "Are you sure you want to grant this user with moderator role?",
-      "NoUsersFound": "No users found",
-      "GrantModerator": "Grant moderator",
+      "Close": "Cancel",
+      "AreYouSureDelete": "Delete this account? This can't be undone.",
+      "AreYouSureModerator": "Moderators can verify new tasks.",
+      "NoUsersFound": "No users found.",
+      "GrantModerator": "Make moderator",
       "DeleteUser": "Delete user",
       "OnlineNow": "Online now",
       "LastActive": "Last active",
       "MemberSince": "Member since",
       "Country": "Country",
-      "SearchForUsers": "Search for users",
-      "TypeUsername": "Type username"
+      "TypeUsername": "Find by username, at least 3 letters",
+      "Title": "Users"
     }
+  },
+  "Home": {
+    "Title": "Train for the next algorithm contest",
+    "Intro": "Pick a task, solve it in C++, C# or Python, and see how your code does on every test.",
+    "Browse": "Browse tasks",
+    "CreateAccount": "Create an account",
+    "Example": "A finished solution: every stop is a test. This one passed eight and ran out of time on the last.",
+    "Tasks": "Tasks to start with",
+    "Submissions": "Submissions: {{count}}",
+    "AllTasks": "See all tasks"
+  },
+  "Footer": {
+    "Source": "Source code on GitHub"
+  },
+  "Errors": {
+    "NotFoundTitle": "This page doesn't exist",
+    "NotFoundText": "The address may be mistyped, or the page was removed.",
+    "ServerErrorTitle": "Something broke on our side",
+    "ServerErrorText": "Try again in a moment. If it keeps happening, report it on GitHub.",
+    "Home": "Go to the home page",
+    "Report": "Report the problem",
+    "TryAgain": "That didn't work. Check your connection and try again."
+  },
+  "Editor": {
+    "LeaveHint": "Tab indents. To leave the editor with the keyboard, press Escape, then Tab."
   }
 }

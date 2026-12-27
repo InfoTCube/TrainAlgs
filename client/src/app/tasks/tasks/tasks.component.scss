@@ -1,20 +1,8 @@
-.full {
-    width: 98%;
-}
-
-.okPoints {
-  background: #E9D758;
-}
-
-.wrongPoints {
-  background: #FF5964;
-}
-
-.goodPoints {
-  background: #2CDA9D;
-}
-
-.badge {
-  color: #1e293b;
-  font-weight: bold;
+// Five blocks, filled up to the difficulty.
+.grade {
+  display: inline-block;
+  width: 5rem;
+  height: 0.75rem;
+  background: linear-gradient(90deg, var(--accent) calc(var(--grade) * 20%), var(--line) 0);
+  mask: repeating-linear-gradient(90deg, #000 0 0.8rem, transparent 0 1rem);
 }

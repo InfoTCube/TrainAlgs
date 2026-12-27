@@ -1,8 +1,8 @@
-import { Component, ElementRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { filter } from 'rxjs';
 import { AccountService } from '../services/account.service';
+import { BusyService } from '../services/busy.service';
 
 @Component({
     selector: 'app-nav',
@@ -10,26 +10,14 @@ import { AccountService } from '../services/account.service';
     styleUrls: ['./nav.component.scss'],
     standalone: false
 })
-export class NavComponent implements OnInit {
-  @Output() themeChangedEvent = new EventEmitter<string>();
-  @Output() langChangedEvent = new EventEmitter<string>();
-  page = "/";
-  theme = 'light';
-  lang = 'gb';
+export class NavComponent {
+  open = false;
+  dark = localStorage.theme ? localStorage.theme == 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  lang = localStorage.lang == 'pl' ? 'pl' : 'en';
 
-  constructor(public accountService: AccountService, private router: Router, private translate: TranslateService) {
-    router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe((event: NavigationEnd) => {
-      this.page = event.url.split("/").slice(0, 2).join('/');
-    });
-  }
-
-  ngOnInit(): void {
-    localStorage.theme = localStorage.theme == null ? 'light' : localStorage.theme;
-    localStorage.lang = localStorage.lang == null ? 'gb' : localStorage.lang;
-    this.theme = localStorage.theme;
-    this.lang = localStorage.lang;
+  constructor(public accountService: AccountService, public busy: BusyService, private router: Router, private translate: TranslateService) {
+    this.applyTheme();
+    this.applyLang();
   }
 
   logout() {
@@ -37,34 +25,23 @@ export class NavComponent implements OnInit {
     this.router.navigateByUrl('/sign_in');
   }
 
-  goToProfile() {
-    this.accountService.currentUser$.subscribe(user => {
-      this.router.navigateByUrl('/', {skipLocationChange: true}).then(()=>
-      this.router.navigateByUrl(`/members/${user.username}`));
-    });
+  switchLang() {
+    this.lang = localStorage.lang = this.lang == 'pl' ? 'en' : 'pl';
+    this.applyLang();
   }
 
-  takeAction($event) {
-
-    if($event == this.translate.instant("Menu.Profile")) this.goToProfile();
-    else if($event == this.translate.instant("Menu.SignOut")) this.logout();
+  switchTheme() {
+    this.dark = !this.dark;
+    localStorage.theme = this.dark ? 'dark' : 'light';
+    this.applyTheme();
   }
 
-  changeLang($event) {
-    localStorage.lang = $event;
-
-    this.lang = localStorage.lang;
-    this.langChangedEvent.emit(this.lang);
+  private applyLang() {
+    this.translate.use(this.lang);
+    document.documentElement.lang = this.lang;
   }
 
-  themeChanged() {
-    if(localStorage.theme == 'dark') {
-      localStorage.theme = 'light';
-    } else {
-      localStorage.theme = 'dark';
-    }
-    this.theme = localStorage.theme;
-    this.themeChangedEvent.emit(this.theme);
+  private applyTheme() {
+    document.documentElement.classList.toggle('dark', this.dark);
   }
 }
-

@@ -1,3 +1,22 @@
-.active {
-    border-color: rgb(59 130 246);
+.nav-link {
+  @apply flex min-h-[44px] w-full items-center whitespace-nowrap font-semibold text-white;
+  border-block: 4px solid transparent;
+
+  &:hover { text-decoration: underline; text-underline-offset: 6px; }
+  &.active { border-bottom-color: var(--signal); }
+
+  @screen md { @apply w-auto; min-height: 64px; }
+}
+
+.progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--signal), transparent) 0 0 / 40% 100% no-repeat;
+  animation: pass 1s linear infinite;
+}
+
+@keyframes pass {
+  from { background-position: -70% 0; }
+  to { background-position: 170% 0; }
 }
