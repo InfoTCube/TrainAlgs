@@ -107,7 +107,8 @@ public class Sandbox(IConfiguration config)
             catch (OperationCanceledException)
             {
                 // Cancelling only stops the docker client; the container has to be killed by name.
-                await Cli.Wrap("docker").WithArguments(["kill", name]).WithValidation(CommandResultValidation.None).ExecuteAsync();
+                await Cli.Wrap("docker").WithArguments(["kill", name]).WithValidation(CommandResultValidation.None)
+                    .ExecuteAsync(CancellationToken.None); // has to happen even when the judge is shutting down
                 ct.ThrowIfCancellationRequested();
                 throw new TimeoutException("Sandbox did not finish in time");
             }

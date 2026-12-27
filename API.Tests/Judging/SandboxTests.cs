@@ -42,8 +42,8 @@ public class SandboxTests
 {
     private static readonly Judge Judge = new(new Sandbox(new ConfigurationBuilder().Build()));
 
-    private static Task<SolutionDto> Run(string language, string code, string input = "", string output = "", int timeLimit = 2000, int tests = 1) =>
-        Judge.JudgeAsync(new AlgTaskDto
+    private static Task<SolutionDto> Run(string language, string code, string input = "", string output = "", int timeLimit = 2000, int tests = 1, Judge? judge = null) =>
+        (judge ?? Judge).JudgeAsync(new AlgTaskDto
         {
             SolutionId = 7,
             Language = language,
@@ -120,11 +120,12 @@ public class SandboxTests
     [SandboxFact]
     public async Task Tests_RunInParallel()
     {
+        // Sleeping needs no CPU, so four at once is fair on any machine. One after another would take at least 12 s.
+        var config = new ConfigurationBuilder().AddInMemoryCollection([new("MaxParallelRuns", "4")]).Build();
         var clock = Stopwatch.StartNew();
-        var result = await Run("PYTHON", "import time\ntime.sleep(1.5)\nprint(1)", "", "1", tests: 2 * Math.Max(1, Environment.ProcessorCount / 2));
+        var result = await Run("PYTHON", "import time\ntime.sleep(3)\nprint(1)", "", "1", timeLimit: 5000, tests: 4, judge: new Judge(new Sandbox(config)));
         result.Points.Should().Be(100);
-        if (Environment.ProcessorCount >= 4)
-            clock.Elapsed.TotalSeconds.Should().BeLessThan(1.5 * Environment.ProcessorCount * 0.75);
+        clock.Elapsed.TotalSeconds.Should().BeLessThan(9);
     }
 
     [Theory]

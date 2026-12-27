@@ -5,4 +5,4 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddSingleton<Sandbox>();
 builder.Services.AddSingleton<Judge>();
 builder.Services.AddHostedService<Worker>();
-builder.Build().Run();
+await builder.Build().RunAsync();
