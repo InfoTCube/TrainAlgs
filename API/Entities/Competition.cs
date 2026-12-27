@@ -12,4 +12,5 @@ public class Competition
     public ICollection<AppUserCompetition>? Participants { get; set; }
     public bool Verified { get; set; } = false;
     public AppUser? Organizer { get; set; }
+    public int OrganizerId { get; set; }
 }
