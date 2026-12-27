@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 
 @Component({
-  selector: 'app-lang-dropdown',
-  templateUrl: './lang-dropdown.component.html',
-  styleUrls: ['./lang-dropdown.component.scss']
+    selector: 'app-lang-dropdown',
+    templateUrl: './lang-dropdown.component.html',
+    styleUrls: ['./lang-dropdown.component.scss'],
+    standalone: false
 })
 export class LangDropdownComponent implements OnInit {
   @Input() Title: string = "Dropdown";

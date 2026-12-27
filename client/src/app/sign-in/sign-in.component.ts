@@ -6,9 +6,10 @@ import { User } from '../models/user';
 import { AccountService } from '../services/account.service';
 
 @Component({
-  selector: 'app-sign-in',
-  templateUrl: './sign-in.component.html',
-  styleUrls: ['./sign-in.component.scss']
+    selector: 'app-sign-in',
+    templateUrl: './sign-in.component.html',
+    styleUrls: ['./sign-in.component.scss'],
+    standalone: false
 })
 export class SignInComponent implements OnInit {
   signInForm: UntypedFormGroup;

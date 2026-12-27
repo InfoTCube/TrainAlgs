@@ -9,9 +9,10 @@ import { MembersService } from 'src/app/services/members.service';
 import { PresenceService } from 'src/app/services/presence.service';
 
 @Component({
-  selector: 'app-users',
-  templateUrl: './users.component.html',
-  styleUrls: ['./users.component.scss']
+    selector: 'app-users',
+    templateUrl: './users.component.html',
+    styleUrls: ['./users.component.scss'],
+    standalone: false
 })
 export class UsersComponent implements OnInit {
   @ViewChild('usersSearchInput', { static: true }) usersSearchInput: ElementRef;

@@ -6,9 +6,10 @@ import { Pagination } from 'src/app/models/pagination';
 import { ModeratorService } from 'src/app/services/moderator.service';
 
 @Component({
-  selector: 'app-verify-tasks',
-  templateUrl: './verify-tasks.component.html',
-  styleUrls: ['./verify-tasks.component.scss']
+    selector: 'app-verify-tasks',
+    templateUrl: './verify-tasks.component.html',
+    styleUrls: ['./verify-tasks.component.scss'],
+    standalone: false
 })
 export class VerifyTasksComponent implements OnInit {
   tasks: ListedTask[];

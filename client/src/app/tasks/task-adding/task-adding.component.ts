@@ -6,9 +6,10 @@ import { CodeEditorComponent } from 'src/app/modules/code-editor/code-editor.com
 import { TasksService } from 'src/app/services/tasks.service';
 
 @Component({
-  selector: 'app-task-adding',
-  templateUrl: './task-adding.component.html',
-  styleUrls: ['./task-adding.component.scss']
+    selector: 'app-task-adding',
+    templateUrl: './task-adding.component.html',
+    styleUrls: ['./task-adding.component.scss'],
+    standalone: false
 })
 export class TaskAddingComponent implements OnInit {
   @ViewChild('codeEditor') codeEditor: CodeEditorComponent;

@@ -4,7 +4,8 @@ import { User } from '../models/user';
 import { AccountService } from '../services/account.service';
 
 @Directive({
-  selector: '[appHasRole]'
+    selector: '[appHasRole]',
+    standalone: false
 })
 export class HasRoleDirective implements OnInit{
   @Input() appHasRole: string[];

@@ -6,9 +6,10 @@ import { TestSolutionResults } from 'src/app/models/testSolutionResults';
 import { SolutionsService } from 'src/app/services/solutions.service';
 
 @Component({
-  selector: 'app-solution-detail',
-  templateUrl: './solution-detail.component.html',
-  styleUrls: ['./solution-detail.component.scss']
+    selector: 'app-solution-detail',
+    templateUrl: './solution-detail.component.html',
+    styleUrls: ['./solution-detail.component.scss'],
+    standalone: false
 })
 export class SolutionDetailComponent implements OnInit {
   solution: Solution;
