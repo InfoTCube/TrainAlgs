@@ -1,3 +1,4 @@
+using System.Text;
 using JudgeAPI.DTOs;
 
 namespace JudgeAPI;
@@ -13,42 +14,48 @@ public static class Verdict
 
 public class Judge(Sandbox sandbox)
 {
+    private record Language(string FileName, string[] Command, string? CompileScript = null);
+
+    // Same names in API/DTOs/NewSolutionDto.cs
+    private static readonly Dictionary<string, Language> Languages = new()
+    {
+        ["C++"] = new("main", ["/work/main"], "g++ -O2 -x c++ - -o /tmp/main >&2 && cat /tmp/main"),
+        ["C#"] = new("main.dll", ["dotnet", "exec", "--runtimeconfig", "/opt/csharp/runtimeconfig.json", "/work/main.dll"],
+            "cat > /tmp/main.cs && dotnet /opt/csharp/csc.dll -nologo -optimize+ -unsafe+ -warn:0 -out:/tmp/main.dll " +
+            "@/opt/csharp/references.rsp /opt/csharp/Usings.cs /tmp/main.cs >&2 && cat /tmp/main.dll"),
+        ["PYTHON"] = new("main.py", ["python3", "/work/main.py"])
+    };
+
     public async Task<SolutionDto> JudgeAsync(AlgTaskDto job, CancellationToken ct)
     {
         var directory = Directory.CreateTempSubdirectory("trainalgs-");
         try
         {
-            string[] command;
-            if (job.Language == "C++")
+            if (!Languages.TryGetValue(job.Language ?? "", out var language))
+                throw new NotSupportedException($"Unknown language '{job.Language}'");
+
+            var program = Encoding.UTF8.GetBytes(job.Code ?? "");
+            if (language.CompileScript != null)
             {
-                var (binary, errors) = await sandbox.CompileCppAsync(job.Code ?? "", ct);
+                var (binary, errors) = await sandbox.CompileAsync(language.CompileScript, job.Code ?? "", ct);
                 if (binary == null)
                     return new SolutionDto
                     {
                         SolutionId = job.SolutionId,
                         Status = "Compilation error",
-                        ErrorMessage = Shorten(errors.Replace("<stdin>:", ""), 4000),
+                        ErrorMessage = Shorten(errors.Replace("<stdin>:", "").Replace("tmp/main.cs", ""), 4000),
                         TestGroups = []
                     };
-                await File.WriteAllBytesAsync(Path.Combine(directory.FullName, "main"), binary, ct);
-                command = ["/work/main"];
+                program = binary;
             }
-            else if (job.Language == "PYTHON")
-            {
-                await File.WriteAllTextAsync(Path.Combine(directory.FullName, "main.py"), job.Code, ct);
-                command = ["python3", "/work/main.py"];
-            }
-            else
-            {
-                throw new NotSupportedException($"Unknown language '{job.Language}'");
-            }
+            await File.WriteAllBytesAsync(Path.Combine(directory.FullName, language.FileName), program, ct);
 
             if (!OperatingSystem.IsWindows()) MakeReadable(directory);
 
             // Every test at once; the sandbox decides how many really run in parallel.
             var groups = await Task.WhenAll((job.TestGroups ?? []).Select(async group =>
             {
-                var tests = await Task.WhenAll((group.Tests ?? []).Select(test => RunTestAsync(job, group, test, directory.FullName, command, ct)));
+                var tests = await Task.WhenAll((group.Tests ?? []).Select(test => RunTestAsync(job, group, test, directory.FullName, language.Command, ct)));
                 return new TestGroupSolutionDto
                 {
                     Number = group.Number,
