@@ -100,11 +100,11 @@
                 <tbody>
                   @for (test of tests; track test) {
                     <tr class="text-center bg-gray-100 border-b dark:bg-gray-800 dark:border-gray-700">
-                      <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap" [ngClass]="{'good': test.status == 'Ok', 'wrong': test.status == 'Wrong answer' || test.status == 'Runtime error', 'ok': test.status == 'Time limit exceeded'}">
+                      <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap" [ngClass]="{'good': test.status == 'Ok', 'wrong': test.status == 'Wrong answer' || test.status == 'Runtime error', 'ok': test.status == 'Time limit exceeded' || test.status == 'Memory limit exceeded'}">
                         {{test.number}}
                       </th>
                       <td class="px-6 py-4">
-                        <span class="text-white badge rounded-lg p-2" [ngClass]="{'goodStatus': test.status == 'Ok', 'wrongStatus': test.status == 'Wrong answer' || test.status == 'Runtime error', 'okStatus': test.status == 'Time limit exceeded'}">
+                        <span class="text-white badge rounded-lg p-2" [ngClass]="{'goodStatus': test.status == 'Ok', 'wrongStatus': test.status == 'Wrong answer' || test.status == 'Runtime error', 'okStatus': test.status == 'Time limit exceeded' || test.status == 'Memory limit exceeded'}">
                           {{test.status}}
                         </span>
                       </td>
@@ -171,11 +171,11 @@
                 <tbody>
                   @for (test of exampleTests; track test) {
                     <tr class="text-center bg-gray-100 border-b dark:bg-gray-800 dark:border-gray-700">
-                      <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap" [ngClass]="{'good': test.status == 'Ok', 'wrong': test.status == 'Wrong answer' || test.status == 'Runtime error', 'ok': test.status == 'Time limit exceeded'}">
+                      <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap" [ngClass]="{'good': test.status == 'Ok', 'wrong': test.status == 'Wrong answer' || test.status == 'Runtime error', 'ok': test.status == 'Time limit exceeded' || test.status == 'Memory limit exceeded'}">
                         {{test.number}}
                       </th>
                       <td class="px-6 py-4">
-                        <span class="text-white badge rounded-lg p-2" [ngClass]="{'goodStatus': test.status == 'Ok', 'wrongStatus': test.status == 'Wrong answer' || test.status == 'Runtime error', 'okStatus': test.status == 'Time limit exceeded'}">
+                        <span class="text-white badge rounded-lg p-2" [ngClass]="{'goodStatus': test.status == 'Ok', 'wrongStatus': test.status == 'Wrong answer' || test.status == 'Runtime error', 'okStatus': test.status == 'Time limit exceeded' || test.status == 'Memory limit exceeded'}">
                           {{test.status}}
                         </span>
                       </td>

@@ -53,9 +53,10 @@ export class TaskDetailComponent implements OnInit {
     model.language = this.submitSolutionForm.get("language").value;
     model.algTaskTag = this.task.nameTag;
     delete model.file
-    const solutionSubscription = this.solutionsService.addSolution(model).subscribe(() => {});
-    solutionSubscription.unsubscribe();
-    this.router.navigateByUrl(`/solutions`);
+    this.solutionsService.addSolution(model).subscribe({
+      next: () => this.router.navigateByUrl(`/solutions`),
+      error: error => this.validationErrors = Array.isArray(error) ? error : ['Could not submit the solution']
+    });
   }
 
   replaceInlineCode(md: string) : string {

@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { Solution } from 'src/app/models/solution';
 import { TestSolutionResults } from 'src/app/models/testSolutionResults';
+import { PresenceService } from 'src/app/services/presence.service';
 import { SolutionsService } from 'src/app/services/solutions.service';
 
 @Component({
@@ -23,15 +25,24 @@ export class SolutionDetailComponent implements OnInit {
   fileUrl;
 
 
-  constructor(private solutionsService: SolutionsService, private route: ActivatedRoute, private sanitizer: DomSanitizer) { }
+  private destroyRef = inject(DestroyRef);
+
+  constructor(private solutionsService: SolutionsService, private presenceService: PresenceService, private route: ActivatedRoute, private sanitizer: DomSanitizer) { }
 
   ngOnInit(): void {
     this.getSolution();
+    this.presenceService.solutionJudged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
+      if(id === this.solution?.id) this.getSolution();
+    });
   }
 
   getSolution() {
     this.solutionsService.getSolution(parseInt(this.route.snapshot.paramMap.get('id'))).subscribe(response => {
       this.solution = response;
+      this.tests = [];
+      this.testsErrors = [];
+      this.exampleTests = [];
+      this.exampleTestsErrors = [];
       this.solution.testGroups.forEach(tg => {
         tg.tests.forEach(t => {
           var test: TestSolutionResults = {number: `${tg.number}.${t.number}`, time: t.time, memory: t.memory, timeLimit: t.timeLimit,

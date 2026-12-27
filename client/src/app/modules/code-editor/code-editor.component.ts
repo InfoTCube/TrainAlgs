@@ -125,6 +125,6 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges{
   }
 
   setCode(code: string) {
-    this.codeEle.nativeElement.innerText = code;
+    this.codeEle.nativeElement.textContent = code; // innerText would turn newlines into <br>, which Prism drops
   }
 }

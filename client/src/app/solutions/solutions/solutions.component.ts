@@ -1,9 +1,11 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, Input, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ListedSolution } from 'src/app/models/listedSolutions';
 import { ListingParams } from 'src/app/models/listingParams';
 import { Pagination } from 'src/app/models/pagination';
 import { AccountService } from 'src/app/services/account.service';
+import { PresenceService } from 'src/app/services/presence.service';
 import { SolutionsService } from 'src/app/services/solutions.service';
 
 @Component({
@@ -18,11 +20,18 @@ export class SolutionsComponent implements OnInit {
   solutionParams: ListingParams;
   @Input() taskTag: string = "";
 
-  constructor(private solutionsService: SolutionsService, private router: Router) {
+  private destroyRef = inject(DestroyRef);
+
+  constructor(private solutionsService: SolutionsService, private presenceService: PresenceService, private router: Router) {
     this.solutionParams = this.solutionsService.getSolutionParams();
   }
 
   ngOnInit(): void {
+    this.load();
+    this.presenceService.solutionJudged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load());
+  }
+
+  load() {
     if(this.taskTag == "")
       this.loadAllSolutions();
     else
@@ -33,7 +42,6 @@ export class SolutionsComponent implements OnInit {
     this.solutionsService.getSolutionsForCurrentUser(this.solutionParams).subscribe(response => {
       this.pagination = response.pagination;
       this.solutions = response.result;
-      console.log(this.pagination)
     });
   }
 
@@ -41,7 +49,6 @@ export class SolutionsComponent implements OnInit {
     this.solutionsService.getSolutionsForCurrentUserAndTask(this.solutionParams, this.taskTag).subscribe(response => {
       this.solutions = response.result;
       this.pagination = response.pagination;
-      console.log(this.pagination)
     })
   }
 
@@ -51,12 +58,8 @@ export class SolutionsComponent implements OnInit {
 
   pageChanged(event: any) {
     this.solutionParams.pageNumber = event;
-    console.log(event)
     this.solutionsService.setSolutionParams(this.solutionParams);
-    if(this.taskTag == "")
-      this.loadAllSolutions();
-    else
-      this.loadSolutionsForTask();
+    this.load();
   }
 
 }
