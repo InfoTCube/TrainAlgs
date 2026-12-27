@@ -14,7 +14,7 @@ public static class Verdict
 
 public class Judge(Sandbox sandbox)
 {
-    private record Language(string FileName, string[] Command, string? CompileScript = null);
+    private sealed record Language(string FileName, string[] Command, string? CompileScript = null);
 
     // Same names in API/DTOs/NewSolutionDto.cs
     private static readonly Dictionary<string, Language> Languages = new()

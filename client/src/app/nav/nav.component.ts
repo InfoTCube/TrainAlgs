@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { AccountService } from '../services/account.service';
 import { BusyService } from '../services/busy.service';
@@ -18,6 +18,9 @@ export class NavComponent {
   constructor(public accountService: AccountService, public busy: BusyService, private router: Router, private translate: TranslateService) {
     this.applyTheme();
     this.applyLang();
+    this.router.events.subscribe(event => {
+      if(event instanceof NavigationEnd) this.open = false;
+    });
   }
 
   logout() {
