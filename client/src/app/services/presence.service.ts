@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
-import { BehaviorSubject, take } from 'rxjs';
+import { BehaviorSubject, Subject, take } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { User } from '../models/user';
 
@@ -12,6 +12,9 @@ export class PresenceService {
   private hubConnection: HubConnection;
   private onlineUsersSource = new BehaviorSubject<string[]>([]);
   onlineUsers$ = this.onlineUsersSource.asObservable();
+
+  private solutionJudgedSource = new Subject<number>();
+  solutionJudged$ = this.solutionJudgedSource.asObservable();
 
   constructor() { }
 
@@ -39,6 +42,8 @@ export class PresenceService {
       });
     });
 
+
+    this.hubConnection.on('SolutionJudged', (id: number) => this.solutionJudgedSource.next(id));
 
     this.hubConnection.on('GetOnlineUsers', (usernames: string[]) => {
       this.onlineUsersSource.next(usernames);

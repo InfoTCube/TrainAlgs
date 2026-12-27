@@ -27,6 +27,23 @@
 ![SCSS](https://img.shields.io/badge/scss-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
 
+## Running locally
+You need the .NET 10 SDK, Node.js and Docker.
+
+```sh
+docker compose up -d                                      # RabbitMQ (http://localhost:15672, guest/guest)
+docker build -t trainalgs-runner JudgeAPI/Runner          # sandbox image submissions run in
+dotnet run --project API --launch-profile API             # https://localhost:7184
+dotnet run --project JudgeAPI                             # judge, start several to judge faster
+cd client && npm install && npm start                     # http://localhost:4200
+```
+
+The API saves each submission as pending and puts it on the `solutions.pending` queue. A judge runs every test in its own container (no network, read-only, limited CPU, memory and processes) and answers on `solutions.results`. The browser hears about it through SignalR.
+
+Judge settings: `MaxParallelRuns` (default: half the cores) and `RunnerImage`. Outside development set `ConnectionStrings:RabbitMq` for both apps.
+
+Tests: `dotnet test` (sandbox tests are skipped if the runner image isn't built).
+
 ## Team
 <table>
   <tr>
