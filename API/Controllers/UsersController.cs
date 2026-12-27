@@ -41,7 +41,10 @@ public class UsersController : BaseApiController
     [HttpGet("search/{searchText}")]
     public async Task<ActionResult<IEnumerable<SearchedMemberDto>>> SearchForUsers(string searchText, [FromQuery] ElementParams elementParams)
     {
-        return Ok(await _unitOfWork.UserRepository.SearchForMemberAsync(elementParams, searchText));
+        var users = await _unitOfWork.UserRepository.SearchForMemberAsync(elementParams, searchText);
+        Response.AddPaginationHeader(users.CurrentPage, users.PageSize, users.TotalCount, users.TotalPages);
+
+        return Ok(users);
     }
     
 }
