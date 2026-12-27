@@ -6,7 +6,6 @@ using API.Controllers;
 using API.DTOs;
 using API.Entities;
 using API.Interfaces;
-using AutoMapper;
 using FakeItEasy;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
@@ -17,11 +16,9 @@ namespace API.Tests.Controllers
     public class TasksControllerTests
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IMapper _mapper;
         public TasksControllerTests()
         {
             _unitOfWork = A.Fake<IUnitOfWork>();
-            _mapper = A.Fake<IMapper>();
         }
 
         [Theory]
@@ -31,7 +28,7 @@ namespace API.Tests.Controllers
             //Arrange
             var task = A.Fake<AlgTask>();
             A.CallTo(() => _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag)).Returns(task);
-            var controller = new TasksController(_unitOfWork, _mapper);
+            var controller = new TasksController(_unitOfWork);
 
             //Act
             var results = await controller.GetTask(nameTag);

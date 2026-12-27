@@ -4,6 +4,9 @@ namespace API.Entities;
 [Table("Solutions")]
 public class Solution
 {
+    /// <summary>Status of a solution the judge hasn't answered for yet.</summary>
+    public const string Pending = "Waiting for the results";
+
     public int Id { get; set; }
     public string? Code { get; set; }
     public string? Language { get; set; }

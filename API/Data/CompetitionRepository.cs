@@ -2,18 +2,14 @@ using API.DTOs;
 using API.Entities;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Data;
 public class CompetitionRepository : ICompetitionRepository
 {
     private readonly DataContext _context;
-    private readonly IMapper _mapper;
-    public CompetitionRepository(DataContext context, IMapper mapper)
+    public CompetitionRepository(DataContext context)
     {
-        _mapper = mapper;
         _context = context;
     }
 
@@ -26,7 +22,7 @@ public class CompetitionRepository : ICompetitionRepository
     {
         var query = _context.Competitions
             .Where(comp => comp.Verified == false)
-            .ProjectTo<ListedCompetitionDto>(_mapper.ConfigurationProvider);
+            .Select(Mappers.ListedCompetition);
 
         return await PagedList<ListedCompetitionDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
     }
@@ -37,7 +33,6 @@ public class CompetitionRepository : ICompetitionRepository
             .Include(comp => comp.Tasks)
             .Include("Tasks.Author")
             .Include("Tasks.TestGroups.Tests")
-            .Include("Tasks.Solutions")
             .Include(comp => comp.Organizer)
             .Where(comp => comp.Verified == true)
             .Where(comp => comp.Id == id).FirstOrDefaultAsync();
@@ -48,7 +43,7 @@ public class CompetitionRepository : ICompetitionRepository
         var query = _context.Competitions
             .Where(comp => comp.Verified == true)
             .OrderByDescending(comp => comp.EndDate)
-            .ProjectTo<ListedCompetitionDto>(_mapper.ConfigurationProvider);
+            .Select(Mappers.ListedCompetition);
 
         return await PagedList<ListedCompetitionDto>.CreateAsync(query, compParams.PageNumber, compParams.PageSize);
     }

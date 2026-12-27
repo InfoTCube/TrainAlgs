@@ -36,6 +36,10 @@ public class DataContext : IdentityDbContext<AppUser, AppRole, int, IdentityUser
             .HasForeignKey(ur => ur.RoleId)
             .IsRequired();
 
+        builder.Entity<AlgTask>()
+            .HasIndex(task => task.NameTag)
+            .IsUnique();
+
         builder.Entity<AppUserCompetition>()
             .HasKey(uc => new { uc.AppUserId, uc.CompetitionId });  
         builder.Entity<AppUserCompetition>()

@@ -8,7 +8,6 @@ using API.Entities;
 using API.Extensions;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
 using FakeItEasy;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -20,11 +19,9 @@ namespace API.Tests.Controllers;
 public class ModeratorControllerTests
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
     public ModeratorControllerTests()
     {
         _unitOfWork = A.Fake<IUnitOfWork>();
-        _mapper = A.Fake<IMapper>();
     }
 
 /*
@@ -36,7 +33,7 @@ public class ModeratorControllerTests
         var tasks = A.Fake<PagedList<ListedTaskDto>>();
         var Response = A.Fake<HttpResponse>();
         A.CallTo(() => _unitOfWork.TaskRepository.GetTasksToVerifyAsync(elementParams)).Returns(tasks);
-        var controller = new ModeratorController(_unitOfWork, _mapper);
+        var controller = new ModeratorController(_unitOfWork);
 
         //Act
         var results = await controller.GetTasksToVerify(elementParams);
@@ -54,9 +51,7 @@ public class ModeratorControllerTests
         //Arrange
         var task = A.Fake<AlgTask>();
         A.CallTo(() => _unitOfWork.TaskRepository.GetTaskToVerifyByNameTagAsync(nameTag)).Returns(task);
-        var taskDto = A.Fake<TaskDto>();
-        A.CallTo(() => _mapper.Map<TaskDto>(task)).Returns(taskDto);
-        var controller = new ModeratorController(_unitOfWork, _mapper);
+        var controller = new ModeratorController(_unitOfWork);
 
         //Act
         var results = await controller.GetTaskToVerify(nameTag);
@@ -74,7 +69,7 @@ public class ModeratorControllerTests
         A.CallTo(() => _unitOfWork.TaskRepository.GetTaskToVerifyByNameTagAsync(nameTag)).Returns(new AlgTask { Verified = false });
         A.CallTo(() => _unitOfWork.Complete());
         A.CallTo(() => _unitOfWork.Complete()).Returns(true);
-        var controller = new ModeratorController(_unitOfWork, _mapper);
+        var controller = new ModeratorController(_unitOfWork);
 
         //Act
         var results = await controller.VerifyTask(nameTag);

@@ -8,5 +8,4 @@ public class TaskDto
     public int MemoryLimit { get; set; }
     public string? AuthorUsername { get; set; }
     public TestGroupDto? ExampleTestGroup { get; set; }
-    public ICollection<SolutionDto>? Solutions { get; set; }
 }

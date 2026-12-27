@@ -1,9 +1,9 @@
+using System.ComponentModel.DataAnnotations;
 using API.DTOs;
 using API.Entities;
 using API.Extensions;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,10 +11,8 @@ namespace API.Controllers;
 public class TasksController : BaseApiController
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
-    public TasksController(IUnitOfWork unitOfWork, IMapper mapper)
+    public TasksController(IUnitOfWork unitOfWork)
     {
-        _mapper = mapper;
         _unitOfWork = unitOfWork;
     }
 
@@ -34,7 +32,7 @@ public class TasksController : BaseApiController
     public async Task<ActionResult<TaskDto>> GetTask(string nameTag)
     {
         var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag);
-        return _mapper.Map<TaskDto>(task);
+        return task is null ? NotFound("This task doesn't exist...") : task.ToDto();
     }
 
     [Authorize]
@@ -54,10 +52,8 @@ public class TasksController : BaseApiController
     [HttpPost]
     public async Task<ActionResult<NewTaskDto>> AddTask(NewTaskDto taskDto)
     {
-        string nametag = await GenerateNametag(taskDto.Name);
-
-        AlgTask task = _mapper.Map<AlgTask>(taskDto);
-        task.NameTag = nametag;
+        AlgTask task = taskDto.ToEntity();
+        task.NameTag = await _unitOfWork.TaskRepository.GenerateNameTagAsync(task.Name);
         string username = User.GetUsername();
         task.Author = await _unitOfWork.UserRepository.GetUserByUsernameAsync(username);
 
@@ -69,13 +65,15 @@ public class TasksController : BaseApiController
 
     [Authorize]
     [HttpPost("RateTask/{nameTag}")]
-    public async Task<ActionResult<int>> RateTask(string nameTag, int rating)
+    public async Task<ActionResult<int>> RateTask(string nameTag, [Range(0, 5)] int rating)
     {
         var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag);
         string username = User.GetUsername();
         var user = await _unitOfWork.UserRepository.GetUserByUsernameAsync(username);
 
-        if(await AlreadyRatedTask(user, task)) return BadRequest("You have already rated this task...");
+        if(task is null) return NotFound("This task doesn't exist...");
+        if(!await _unitOfWork.TaskRepository.CanRateTaskAsync(user, nameTag))
+            return BadRequest("You can rate a task once, after solving it");
 
         await _unitOfWork.TaskRepository.RateTaskAsync(user, task, rating);
         await _unitOfWork.Complete();
@@ -91,29 +89,5 @@ public class TasksController : BaseApiController
         var user = await _unitOfWork.UserRepository.GetUserByUsernameAsync(username);
 
         return await _unitOfWork.TaskRepository.CanRateTaskAsync(user, nameTag);
-    }
-
-    private async Task<bool> TaskExists(string nameTag)
-    {
-        return await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag) is not null;
-    }
-
-    private async Task<bool> AlreadyRatedTask(AppUser user, AlgTask task)
-    {
-        return await _unitOfWork.TaskRepository.GetRatingByTaskAndUser(user, task) is not null;
-    }
-
-    private async Task<string> GenerateNametag(string name)
-    {
-        name = name.Substring(0, 3).ToUpper();
-        string nametag = name;
-        int counter = 1;
-        while(await TaskExists(nametag))
-        {
-            nametag = $"{name}{counter}";
-            ++counter;
-        }
-
-        return nametag;
     }
 }

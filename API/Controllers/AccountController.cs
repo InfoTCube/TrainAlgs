@@ -1,8 +1,8 @@
+using API.Helpers;
 using API.Data;
 using API.DTOs;
 using API.Entities;
 using API.Interfaces;
-using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,12 +12,10 @@ public class AccountController : BaseApiController
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly SignInManager<AppUser> _signInManager;
-    private readonly IMapper _mapper;
     private readonly ITokenService _tokenService;
-    public AccountController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IMapper mapper, ITokenService tokenService)
+    public AccountController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, ITokenService tokenService)
     {
         _tokenService = tokenService;
-        _mapper = mapper;
         _signInManager = signInManager;
         _userManager = userManager;
     }
@@ -27,8 +25,7 @@ public class AccountController : BaseApiController
     {
         if (await UserExists(registerDto.Username)) return BadRequest("Username is taken");
 
-        var user = _mapper.Map<AppUser>(registerDto);
-        user.UserName = registerDto.Username.ToLower();
+        var user = registerDto.ToEntity();
 
         var result = await _userManager.CreateAsync(user, registerDto.Password);
         if (!result.Succeeded) return BadRequest(result.Errors);
@@ -52,7 +49,7 @@ public class AccountController : BaseApiController
         if(user == null) return Unauthorized("Invalid username");
 
         var result = await _signInManager
-            .CheckPasswordSignInAsync(user, loginDto.Password, false);
+            .CheckPasswordSignInAsync(user, loginDto.Password, lockoutOnFailure: true);
 
         if(!result.Succeeded) return Unauthorized();
 

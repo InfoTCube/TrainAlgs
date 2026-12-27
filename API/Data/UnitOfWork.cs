@@ -1,24 +1,21 @@
 using API.Interfaces;
-using AutoMapper;
 
 namespace API.Data;
 public class UnitOfWork : IUnitOfWork
 {
     private readonly DataContext _context;
-    private readonly IMapper _mapper;
-    public UnitOfWork(DataContext context, IMapper mapper)
+    public UnitOfWork(DataContext context)
     {
-        _mapper = mapper;
         _context = context;
     }
 
-    public IUserRepository UserRepository => new UserRepository(_context, _mapper);
+    public IUserRepository UserRepository => new UserRepository(_context);
 
-    public ITaskRepository TaskRepository => new TaskRepository(_context, _mapper);
+    public ITaskRepository TaskRepository => new TaskRepository(_context);
 
-    public ISolutionRepository SolutionRepository => new SolutionRepository(_context, _mapper);
+    public ISolutionRepository SolutionRepository => new SolutionRepository(_context);
 
-    public ICompetitionRepository CompetitionRepository => new CompetitionRepository(_context, _mapper);
+    public ICompetitionRepository CompetitionRepository => new CompetitionRepository(_context);
 
     public async Task<bool> Complete()
     {

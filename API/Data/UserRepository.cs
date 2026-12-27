@@ -2,18 +2,14 @@ using API.DTOs;
 using API.Entities;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Data;
 public class UserRepository : IUserRepository
 {
     private readonly DataContext _context;
-    private readonly IMapper _mapper;
-    public UserRepository(DataContext context, IMapper mapper)
+    public UserRepository(DataContext context)
     {
-        _mapper = mapper;
         _context = context;
     }
 
@@ -24,12 +20,29 @@ public class UserRepository : IUserRepository
 
     public async Task<MemberDto> GetMemberAsync(string username)
     {
-        return await _context.Users
+        var member = await _context.Users
             .Where(user => user.UserName == username)
-            .Include("Solutions.Author")
-            .Include("UserRoles.Role")
-            .ProjectTo<MemberDto>(_mapper.ConfigurationProvider)
+            .Select(user => new
+            {
+                user.Created,
+                user.LastActive,
+                user.Country,
+                user.Description,
+                IsModerator = user.UserRoles.Any(ur => ur.Role.Name == "Moderator"),
+                Solved = user.Solutions.Where(s => s.Points == 100).Select(s => s.Date).ToList()
+            })
             .SingleOrDefaultAsync();
+
+        return member is null ? null : new MemberDto
+        {
+            Username = username,
+            Created = member.Created,
+            LastActive = member.LastActive,
+            Country = member.Country,
+            Description = member.Description,
+            isModerator = member.IsModerator,
+            GraphChart = Mappers.ToGraphChart(member.Solved, DateTime.Today)
+        };
     }
 
     public async Task<AppUser> GetUserByIdAsync(int id)
@@ -47,7 +60,7 @@ public class UserRepository : IUserRepository
         var query = _context.Users
             .Where(user => user.NormalizedUserName.Contains(searchText.ToUpper()) == true)
             .Include("UserRoles.Role")
-            .ProjectTo<SearchedMemberDto>(_mapper.ConfigurationProvider);
+            .Select(Mappers.SearchedMember);
 
         return await PagedList<SearchedMemberDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
     }

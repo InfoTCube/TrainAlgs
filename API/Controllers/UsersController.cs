@@ -3,32 +3,33 @@ using API.Entities;
 using API.Extensions;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 public class UsersController : BaseApiController
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
-    public UsersController(IUnitOfWork unitOfWork, IMapper mapper)
+    public UsersController(IUnitOfWork unitOfWork)
     {
-        _mapper = mapper;
         _unitOfWork = unitOfWork;
     }
 
     [HttpGet("{username}")]
     public async Task<ActionResult<MemberDto>> GetUser(string username)
     {
-        return Ok(await _unitOfWork.UserRepository.GetMemberAsync(username));
+        var member = await _unitOfWork.UserRepository.GetMemberAsync(username);
+        return member is null ? NotFound("This user doesn't exist!") : Ok(member);
     }
 
+    [Authorize]
     [HttpPut]
     public async Task<ActionResult> UpdateUser(MemberUpdateDto memberUpdateDto)
     {
         var user = await _unitOfWork.UserRepository.GetUserByUsernameAsync(User.GetUsername());
 
-        _mapper.Map(memberUpdateDto, user);
+        user.Country = memberUpdateDto.Country;
+        user.Description = memberUpdateDto.Description;
 
         _unitOfWork.UserRepository.Update(user);
 
