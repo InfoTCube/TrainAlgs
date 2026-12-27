@@ -136,7 +136,8 @@ public class TaskRepository : ITaskRepository
             .ToHashSet();
 
         var nameTag = prefix;
-        for (int counter = 1; taken.Contains(nameTag); counter++) nameTag = $"{prefix}{counter}";
+        int counter = 1;
+        while (taken.Contains(nameTag)) nameTag = $"{prefix}{counter++}";
         return nameTag;
     }
 }

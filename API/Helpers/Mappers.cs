@@ -15,10 +15,10 @@ public static class Mappers
         AuthorUsername = task.Author!.UserName,
         TimeLimit = task.TimeLimit,
         MemoryLimit = task.MemoryLimit,
-        Submissions = task.Solutions!.Count(),
-        AverageResult = task.Solutions!.Any() ? (short)(task.Solutions!.Sum(s => s.Points) / task.Solutions!.Count()) : (short)0,
-        CorrectPercent = task.Solutions!.Any() ? (short)(task.Solutions!.Count(s => s.Points == 100) * 100 / task.Solutions!.Count()) : (short)0,
-        Rating = task.Ratings!.Count() < 3 ? 0 : task.Ratings!.Average(r => (double)r.Rate)
+        Submissions = task.Solutions!.Count,
+        AverageResult = task.Solutions!.Any() ? (short)(task.Solutions!.Sum(s => s.Points) / task.Solutions!.Count) : (short)0,
+        CorrectPercent = task.Solutions!.Any() ? (short)(task.Solutions!.Count(s => s.Points == 100) * 100 / task.Solutions!.Count) : (short)0,
+        Rating = task.Ratings!.Count < 3 ? 0 : task.Ratings!.Average(r => (double)r.Rate)
     };
 
     public static readonly Expression<Func<Solution, ListedSolutionDto>> ListedSolution = solution => new ListedSolutionDto
