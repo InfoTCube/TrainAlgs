@@ -1,0 +1,19 @@
+<markdown class="prose prose-lg block max-w-[72ch]" [data]="content"></markdown>
+
+@if (tests?.length) {
+  <section class="mt-10">
+    <h2>{{ 'Tasks.TaskDetail.ExampleTests' | translate }}</h2>
+    @for (test of tests; track test) {
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div class="min-w-0">
+          <h3 class="mb-1 font-sans text-base font-semibold">{{ 'Tasks.TaskDetail.Input' | translate }} {{ test.number }}</h3>
+          <pre class="sample" tabindex="0">{{ test.input }}</pre>
+        </div>
+        <div class="min-w-0">
+          <h3 class="mb-1 font-sans text-base font-semibold">{{ 'Tasks.TaskDetail.Output' | translate }} {{ test.number }}</h3>
+          <pre class="sample" tabindex="0">{{ test.output }}</pre>
+        </div>
+      </div>
+    }
+  </section>
+}

@@ -1,85 +1,40 @@
-@if (tasks && tasks.length > 0) {
-  <div class="content-center flex items-center justify-center pb-4">
-    <div class="full relative overflow-x-auto shadow-md rounded-lg">
-      <table class="w-full text-sm text-left text-gray-700 dark:text-gray-200">
-        <thead class="text-xs text-gray-800 uppercase bg-gray-300 dark:bg-gray-700 dark:text-gray-300 text-center">
+<div class="page">
+  <h1>{{ 'Moderator.VerifyTasks.Title' | translate }}</h1>
+  @if (tasks?.length && pagination) {
+    <div class="mt-6 overflow-x-auto">
+      <table class="board">
+        <thead>
           <tr>
-            <th scope="col" class="px-6 py-3">
-              {{'Moderator.VerifyTasks.Tag' | translate}}
-            </th>
-            <th scope="col" class="px-6 py-3">
-              {{'Moderator.VerifyTasks.Name' | translate}}
-            </th>
-            <th scope="col" class="px-6 py-3">
-              {{'Moderator.VerifyTasks.AuthorUsername' | translate}}
-            </th>
-            <th scope="col" class="px-6 py-3">
-              {{'Moderator.VerifyTasks.Verify' | translate}}
-            </th>
+            <th scope="col">{{ 'Moderator.VerifyTasks.Tag' | translate }}</th>
+            <th scope="col" class="w-full">{{ 'Moderator.VerifyTasks.Name' | translate }}</th>
+            <th scope="col">{{ 'Moderator.VerifyTasks.AuthorUsername' | translate }}</th>
+            <th></th>
           </tr>
         </thead>
-        @if (pagination) {
-          <tbody>
-            @for (task of tasks | paginate: {id: 'tasks', itemsPerPage: pagination.itemsPerPage, currentPage: pagination.currentPage, totalItems: pagination.totalItems}; track task) {
-              <tr (click)="taskPage(task.nameTag)"
-                class="bg-gray-100 border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer text-center">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap">
-                  {{task.nameTag}}
-                </th>
-                <td class="px-6 py-4">
-                  {{task.name}}
-                </td>
-                <td class="px-6 py-4">
-                  {{task.authorUsername}}
-                </td>
-                <td class="px-6 py-4">
-                  <a class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-3 md:mr-0 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800" type="button" (click)="toggleConfirm($event, task.nameTag)">{{'Moderator.VerifyTasks.Verify' | translate}}</a>
-                </td>
-              </tr>
-            }
-          </tbody>
-        }
+        <tbody>
+          @for (task of tasks | paginate: {id: 'verify', itemsPerPage: pagination.itemsPerPage, currentPage: pagination.currentPage, totalItems: pagination.totalItems}; track task.nameTag) {
+            <tr class="go">
+              <td><span class="plate">{{ task.nameTag }}</span></td>
+              <td><a class="row font-semibold" [routerLink]="['/moderator/verify-tasks', task.nameTag]">{{ task.name }}</a></td>
+              <td>{{ task.authorUsername }}</td>
+              <td><button type="button" class="btn relative z-10" (click)="selected = task; confirm.showModal()">{{ 'Moderator.VerifyTasks.Verify' | translate }}</button></td>
+            </tr>
+          }
+        </tbody>
       </table>
     </div>
-  </div>
-}
+    <app-pager name="verify" (changed)="pageChanged($event)"></app-pager>
+  }
+  @if (tasks?.length === 0) {
+    <p class="mt-6">{{ 'Moderator.VerifyTasks.ThereAreNoTasksToVerify' | translate }}</p>
+  }
+</div>
 
-@if (tasks && tasks.length == 0) {
-  <div class="text-center text-gray-900 dark:text-white">
-    {{'Moderator.VerifyTasks.ThereAreNoTasksToVerify' | translate}}...
-  </div>
-}
-
-<pagination-controls class="text-center styled-pagination dark:styled-pagination-dark" id="tasks" (pageChange)="pageChanged($event)" (pageBoundsCorrection)="pageChanged($event)" maxSize="10"
-  directionLinks="true" autoHide="true" responsive="true" previousLabel="Previous" nextLabel="Next" screenReaderPaginationLabel="Pagination"
-  screenReaderPageLabel="page" screenReaderCurrentLabel="You're on page">
-</pagination-controls>
-
-@if (confirm) {
-  <div class="overflow-x-hidden overflow-y-auto fixed inset-0 z-50 outline-none focus:outline-none justify-center items-center flex">
-    <div class="relative w-auto my-6 mx-auto max-w-6xl width-90p">
-      <div class="border-0 rounded-lg shadow-lg relative flex flex-col w-full bg-white outline-none focus:outline-none bg-gray-200 dark:bg-gray-700">
-        <div class="flex items-start justify-between p-5 border-b border-solid border-slate-200 dark:border-slate-500 rounded-t">
-          <h3 class="text-3xl font-semibold text-gray-900 dark:text-white">
-            {{'Moderator.VerifyTasks.Confirmation' | translate}}
-          </h3>
-        </div>
-        <div class="relative p-6 flex-auto">
-          <p class="text-gray-900 dark:text-white">{{'Moderator.VerifyTasks.AreYouSureYouWantToVerifyATask' | translate}}</p>
-        </div>
-        <div class="flex items-center justify-end p-6 border-t border-solid border-slate-200 dark:border-slate-500 rounded-b">
-          <button (click)="verifyTask($event)" class="mr-2 text-green-500 hover:text-white background-transparent font-bold uppercase px-6 py-2 mr-6 text-sm outline hover:bg-green-500 rounded-md focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150">
-            {{'Moderator.VerifyTasks.Verify' | translate}}
-          </button>
-          <button (click)="toggleConfirm($event)" class="ml-2 text-red-500 hover:text-white background-transparent font-bold uppercase px-6 py-2 text-sm outline hover:bg-red-500 rounded-md focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150">
-            {{'Moderator.VerifyTasks.Close' | translate}}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-}
-
-@if (confirm) {
-  <div class="opacity-25 fixed inset-0 z-40 bg-black"></div>
-}
+<dialog #confirm aria-labelledby="verify-title">
+  <h2 id="verify-title">{{ selected?.name }}</h2>
+  <p class="my-4">{{ 'Moderator.VerifyTasks.AreYouSureYouWantToVerifyATask' | translate }}</p>
+  <form method="dialog" class="flex flex-wrap gap-3">
+    <button class="btn btn-primary" (click)="verifyTask()">{{ 'Moderator.VerifyTasks.Verify' | translate }}</button>
+    <button class="btn">{{ 'Moderator.VerifyTasks.Close' | translate }}</button>
+  </form>
+</dialog>

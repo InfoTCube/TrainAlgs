@@ -1,0 +1,34 @@
+<section class="bg-rail text-white">
+  <div class="mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pt-20">
+    <h1 class="max-w-3xl text-5xl font-extrabold sm:text-7xl">{{ 'Home.Title' | translate }}</h1>
+    <p class="mt-5 max-w-xl text-xl">{{ 'Home.Intro' | translate }}</p>
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a routerLink="/tasks" class="btn btn-primary">{{ 'Home.Browse' | translate }}</a>
+      @if ((accountService.currentUser$ | async) === null) {
+        <a routerLink="/sign_up" class="font-semibold underline underline-offset-4">{{ 'Home.CreateAccount' | translate }}</a>
+      }
+    </div>
+    <figure class="mt-14">
+      <app-test-line [stops]="example" [animated]="true"></app-test-line>
+      <figcaption class="mt-5">{{ 'Home.Example' | translate }}</figcaption>
+    </figure>
+  </div>
+</section>
+
+@if (tasks.length > 0) {
+  <section class="page">
+    <h2 class="text-3xl">{{ 'Home.Tasks' | translate }}</h2>
+    <ul class="mt-4 grid gap-x-10 md:grid-cols-2">
+      @for (task of tasks; track task.nameTag) {
+        <li class="border-b border-line">
+          <a [routerLink]="['/tasks', task.nameTag, 'statement']" class="flex items-center gap-4 py-4 hover:underline">
+            <span class="plate">{{ task.nameTag }}</span>
+            <span class="min-w-0 flex-1 font-semibold">{{ task.name }}</span>
+            <span class="text-muted">{{ 'Home.Submissions' | translate: { count: task.submissions } }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+    <p class="mt-6"><a class="link" routerLink="/tasks">{{ 'Home.AllTasks' | translate }}</a></p>
+  </section>
+}

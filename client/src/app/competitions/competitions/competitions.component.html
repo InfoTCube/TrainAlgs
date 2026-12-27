@@ -1,77 +1,32 @@
-@if ((accountService.currentUser$ | async) !== null) {
-  <div>
-    <button routerLink="/tasks/create-competition" class="group flex justify-center m-4 py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-800">
-      <span class="left-0 inset-y-0 flex items-center pr-2">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-        </svg>
-      </span>
-      {{ "Competitions.Competitions.CreateYourOwnCompetition" | translate }}!
-    </button>
-  </div>
-}
-
-@if (comps && comps.length > 0) {
-  <div class="w-full content-center flex items-center justify-center pb-4">
-    <div class="w-10/12 relative overflow-x-auto shadow-md rounded-lg">
-      <table class="w-full text-sm text-left text-gray-700 dark:text-gray-200">
-        <thead class="text-xs text-gray-800 uppercase bg-gray-300 dark:bg-gray-700 dark:text-gray-300 text-center">
+<div class="page">
+  <h1>{{ 'Menu.Competitions' | translate }}</h1>
+  @if (comps?.length && pagination) {
+    <div class="mt-6 overflow-x-auto">
+      <table class="board">
+        <thead>
           <tr>
-            <th scope="col" class="px-6 py-3">
-              {{ "Competitions.Competitions.Id" | translate }}
-            </th>
-            <th scope="col" class="px-6 py-3">
-              {{ "Competitions.Competitions.Name" | translate }}
-            </th>
-            <th scope="col" class="px-6 py-3">
-              {{ "Competitions.Competitions.Status" | translate }}
-            </th>
+            <th scope="col" class="w-full">{{ 'Competitions.Competitions.Name' | translate }}</th>
+            <th scope="col">{{ 'Competitions.Competitions.Start' | translate }}</th>
+            <th scope="col">{{ 'Competitions.Competitions.End' | translate }}</th>
+            <th scope="col">{{ 'Competitions.Competitions.Status' | translate }}</th>
           </tr>
         </thead>
-        @if (pagination) {
-          <tbody>
-            @for (comp of comps | paginate: {id: 'competitions', itemsPerPage: pagination.itemsPerPage, currentPage: pagination.currentPage, totalItems: pagination.totalItems}; track comp) {
-              <tr (click)="compPage(comp.id)"
-                class="bg-gray-100 border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer text-center">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap">
-                  {{comp.id}}
-                </th>
-                <td class="px-6 py-4">
-                  {{comp.name}}
-                </td>
-                <td class="px-6 py-4">
-                  @if (statusCheck(comp.startDate, comp.endDate) == 1) {
-                    <div class="text-white badge rounded-lg p-2 bg-blue-600 activeStatus">
-                      {{ "Competitions.Competitions.Active" | translate }}
-                    </div>
-                  }
-                  @if (statusCheck(comp.startDate, comp.endDate) == 2) {
-                    <div class="text-white badge rounded-lg p-2 bg-gray-600">
-                      {{ "Competitions.Competitions.Past" | translate }}
-                    </div>
-                  }
-                  @if (statusCheck(comp.startDate, comp.endDate) == 3) {
-                    <div class="text-white badge rounded-lg p-2 bg-green-600">
-                      {{ "Competitions.Competitions.Future" | translate }}
-                    </div>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        }
+        <tbody>
+          @for (comp of comps | paginate: {id: 'competitions', itemsPerPage: pagination.itemsPerPage, currentPage: pagination.currentPage, totalItems: pagination.totalItems}; track comp.id) {
+            <tr>
+              <td class="font-semibold">{{ comp.name }}</td>
+              <td class="whitespace-nowrap tabular-nums">{{ comp.startDate | date:'yyyy-MM-dd HH:mm' }}</td>
+              <td class="whitespace-nowrap tabular-nums">{{ comp.endDate | date:'yyyy-MM-dd HH:mm' }}</td>
+              <td [class.ok]="status(comp) == 'Active'">{{ 'Competitions.Competitions.' + status(comp) | translate }}</td>
+            </tr>
+          }
+        </tbody>
       </table>
     </div>
-  </div>
-}
-
-@if (comps && comps.length == 0) {
-  <div class="text-center text-gray-900 dark:text-white">
-    {{ "Competitions.Competitions.NoCompetitionsToDisplay" | translate }}...
-  </div>
-}
-
-<pagination-controls class="text-center styled-pagination dark:styled-pagination-dark" id="competitions" (pageChange)="pageChanged($event)" (pageBoundsCorrection)="pageChanged($event)" maxSize="10"
-  directionLinks="true" autoHide="true" responsive="true" previousLabel="{{'Pagination.Previous' | translate}}" nextLabel="{{'Pagination.Next' | translate}}" screenReaderPaginationLabel="Pagination"
-  screenReaderPageLabel="page" screenReaderCurrentLabel="You're on page">
-</pagination-controls>
+    <app-pager name="competitions" (changed)="pageChanged($event)"></app-pager>
+  }
+  @if (comps?.length === 0) {
+    <p class="mt-6">{{ 'Competitions.Competitions.NoCompetitionsToDisplay' | translate }}</p>
+    <a routerLink="/tasks" class="btn btn-primary mt-4">{{ 'Home.Browse' | translate }}</a>
+  }
+</div>

@@ -1,15 +1,8 @@
-<div class="max-height" [ngClass]="{'dark': theme == 'dark'}">
-  <div class="max-height bg-white dark:bg-gray-900">
-    <ngx-spinner type="timer">
-      <h3 class="text-white text-xl">Loading...</h3>
-    </ngx-spinner>
-
-    <app-nav (themeChangedEvent)="changeTheme($event)" (langChangedEvent)="changeLang($event)"></app-nav>
-
-    <div class="mt-5 pb-16">
-      <router-outlet></router-outlet>
-    </div>
-
-    <app-footer class="ft"></app-footer>
-  </div>
+<a href="#main" (click)="skip($event, main)" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-ground focus:p-3">{{ 'Menu.Skip' | translate }}</a>
+<div class="flex min-h-screen flex-col">
+  <app-nav></app-nav>
+  <main #main id="main" tabindex="-1" class="flex-1 outline-none">
+    <router-outlet></router-outlet>
+  </main>
+  <app-footer></app-footer>
 </div>

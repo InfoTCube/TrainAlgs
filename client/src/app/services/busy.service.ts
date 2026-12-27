@@ -1,29 +1,17 @@
-import { Injectable } from '@angular/core';
-import { NgxSpinnerService } from 'ngx-spinner';
+import { computed, Injectable, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'
 })
 export class BusyService {
-  busyRequestCount = 0;
-
-  constructor(private spinnerService: NgxSpinnerService) { }
+  private requests = signal(0);
+  loading = computed(() => this.requests() > 0);
 
   busy() {
-    this.busyRequestCount++;
-    this.spinnerService.show(undefined, {
-      type: "timer",
-      size: "large",
-      bdColor: "rgba(70, 70, 70, 0.5)",
-      color: "white",
-    });
+    this.requests.update(count => count + 1);
   }
 
   idle() {
-    this.busyRequestCount--;
-    if(this.busyRequestCount <= 0) {
-      this.busyRequestCount = 0;
-      this.spinnerService.hide();
-    }
+    this.requests.update(count => Math.max(0, count - 1));
   }
 }

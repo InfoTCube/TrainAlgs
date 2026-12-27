@@ -14,7 +14,9 @@ export class ErrorInterceptor implements HttpInterceptor {
         if(error) {
           switch(error.status) {
             case 400:
-              if(error.error.errors) {
+              if(typeof error.error == 'string') throw [error.error];
+              if(Array.isArray(error.error)) throw error.error.map(problem => problem.description);
+              if(error.error?.errors) {
                 const modalStateError = [];
                 for(const key in error.error.errors) {
                   if(error.error.errors[key]) {

@@ -1,97 +1,103 @@
 {
   "Members": {
     "MemberDetail": {
-      "Description": "Opis",
-      "Country": "Narodowość",
+      "Description": "O Tobie",
+      "Country": "Kraj",
       "MemberSince": "Członek od",
       "LastActive": "Ostatnio aktywny",
-      "Tasks": "zadania",
-      "Days": "dni",
-      "LastYear": "Zeszły rok",
-      "SolvedAllTime": "rozwiązane łącznie",
-      "SolvedLastYear": "rozwiązane łącznie w ostatnim roku",
-      "SolvedLastMonth": "rozwiązane łącznie w ostatnim miesiącu",
-      "InRowAllTime": "najwięcej z rzędu",
-      "InRowLastYear": "najwięcej z rzędu w ostatnim roku",
-      "InRowLastMonth": "najwięcej z rzędu w ostatnim miesiącu",
+      "LastYear": "Ostatni rok",
       "OnlineNow": "Teraz aktywny",
-      "ThisMemberDoesntExists": "Taki użytkownik nie istnieje",
-      "UpdateProfile": "Zaaktualizuj profil"
+      "UpdateProfile": "Zapisz profil",
+      "Cancel": "Anuluj",
+      "EditProfile": "Edytuj profil",
+      "SelectCountry": "Wybierz kraj",
+      "SolvedTasks": "Rozwiązane zadania",
+      "Period": "Okres",
+      "LastMonth": "Ostatni miesiąc",
+      "AllTime": "Łącznie",
+      "DaysInRow": "Najdłuższa seria dni z rzędu"
     }
   },
   "Menu": {
-    "Home": "Strona główna",
     "Tasks": "Zadania",
     "Competitions": "Konkursy",
     "Solutions": "Rozwiązania",
     "Moderate": "Zarządzaj",
     "Admin": "Admin",
-    "Account": "Konto",
-    "Profile": "Profil",
     "SignOut": "Wyloguj",
-    "SignIn": "Zaloguj"
+    "SignIn": "Zaloguj",
+    "Skip": "Przejdź do treści",
+    "Menu": "Menu",
+    "Close": "Zamknij menu",
+    "Loading": "Ładowanie",
+    "LightTheme": "Jasny motyw",
+    "DarkTheme": "Ciemny motyw"
   },
   "Pagination": {
     "Next": "Następna",
-    "Previous": "Poprzednia"
+    "Previous": "Poprzednia",
+    "Label": "Strony",
+    "Page": "strona",
+    "Current": "Jesteś na stronie"
   },
   "Tasks": {
     "Tasks": {
-      "AddYourOwnTask": "Dodaj swoje własne zadanie",
+      "AddYourOwnTask": "Dodaj zadanie",
       "Tag": "Etykieta",
       "Name": "Nazwa",
       "Submissions": "Zgłoszenia",
-      "Correct": "Poprawnych",
-      "Average": "Średnio",
+      "Correct": "Poprawne",
+      "Average": "Średni wynik",
       "YourScore": "Twój wynik",
-      "NoTasksToDisplay": "Nie ma żadnych zadań do wyświetlenia",
+      "NoTasksToDisplay": "Nie ma tu jeszcze zadań.",
       "All": "Wszystkie",
       "Solved": "Rozwiązane",
       "Attempted": "Ruszone",
       "NotAttempted": "Nietknięte",
-      "Rating": "Poziom trudności",
-      "TooLittleDataToCalculateRating": "Jest zbyt mało danych by obliczyć trudność tego zadania"
+      "Rating": "Trudność",
+      "TooLittleDataToCalculateRating": "Bez oceny",
+      "Filter": "Filtruj według postępów"
     },
     "TaskDetail": {
       "ProblemStatement": "Treść zadania",
-      "Solutions": "Rozwiązania",
-      "Submit": "Zgłoś",
+      "Solutions": "Twoje rozwiązania",
+      "Submit": "Wyślij rozwiązanie",
       "ExampleTests": "Testy przykładowe",
       "Input": "Wejście",
       "Output": "Wyjście",
-      "File": "Plik",
+      "File": "Wczytaj z pliku",
       "Code": "Kod",
       "ProgrammingLanguage": "Język programowania",
       "SignInToSubmit": "Zaloguj się aby wysłać rozwiązanie",
       "MemoryLimit": "Limit pamięci",
       "TimeLimit": "Limit czasu",
-      "HelpUsImproveThePortal": "Pomóż nam ulepszyć tą stronę!",
-      "CongratulationsYouSolvedIt": "Brawo, za rozwiązanie tego zadania!",
-      "ThankYou": "Dziękujemy ci",
-      "TheTasksetIsntPerfect": "Baza zadań nie jest idealna, ale cały czas staramy się ją ulepszać. Aby robić to skutecznie, potrzebujemy twojej pomocy. Wypełnij ten formularz i oceń trudność zadania.",
-      "Difficulty": "Poziom trudności",
+      "CongratulationsYouSolvedIt": "Zadanie rozwiązane. Jak trudne było?",
       "NoThanks": "Nie, dziękuję",
-      "Author": "Autor"
+      "Author": "Autor",
+      "PleaseProvideCode": "Najpierw napisz kod lub wybierz plik.",
+      "RateDifficulty": "0 to banalne, 5 to bardzo trudne. Twoja ocena pomaga innym wybierać zadania.",
+      "SendRating": "Wyślij ocenę"
     },
     "TaskAdding": {
       "TaskName": "Nazwa zadania",
       "Content": "Treść",
-      "Submit": "Wyślij",
+      "Submit": "Wyślij do weryfikacji",
       "Edit": "Edytuj",
       "Preview": "Podgląd",
-      "ProvideCode": "Wprowadź kod.",
-      "UniqueTagIsGenerated": "Unikatowa etykieta jest generowana podczas tworzenia zadania",
-      "Tag": "etykieta",
       "Input": "Wejście",
       "Output": "Wyjście",
-      "Group#": "Nr. grupy",
-      "Test#": "Nr. testu",
       "TimeLimit": "Limit czasu",
       "MemoryLimit": "Limit pamięci",
-      "ExampleTestsInformation": "Grupa o numerze 0 to grupa testów przykładowych. Stanowi ona wstępną informację zwrotną dla użytkownika",
+      "ExampleTestsInformation": "Testy przykładowe widać w treści zadania i nie dają punktów. Punkty za grupę przyznawane są za przejście wszystkich jej testów.",
       "AddTestGroup": "Dodaj grupę testów",
       "AddTest": "Dodaj test",
-      "Points": "Punkty"
+      "Points": "Punkty",
+      "Title": "Dodaj zadanie",
+      "Moderation": "Moderator sprawdza każde nowe zadanie, zanim pojawi się ono na liście.",
+      "Group": "Grupa testów",
+      "DeleteTest": "Usuń test",
+      "DeleteGroup": "Usuń grupę",
+      "FillInAll": "Uzupełnij nazwę, oba limity i treść."
     }
   },
   "Solutions": {
@@ -101,7 +107,7 @@
       "Language": "Język",
       "Status": "Status",
       "Points": "Punkty",
-      "ThereAreNoSolutionsToDisplay": "Nie ma jeszcze żadnych twoich rozwiązań tego zadania"
+      "ThereAreNoSolutionsToDisplay": "Nie masz tu jeszcze żadnych zgłoszeń."
     },
     "SolutionDetail": {
       "Test": "Test",
@@ -111,39 +117,37 @@
       "Points": "Punkty",
       "DownloadCode": "Pobierz kod",
       "ShowCode": "Pokaż kod",
-      "InitialTestingReport": "Wstępne sprawozdanie z testowania",
-      "FinalTestingReport": "Końcowe sprawozdanie z testowania",
-      "PleaseProvideCode": "Proszę napisać kod",
-      "Code": "Kod",
-      "Close": "Zamknij"
+      "InitialTestingReport": "Testy przykładowe",
+      "FinalTestingReport": "Testy punktowane",
+      "Waiting": "Sprawdzaczka uruchamia Twój kod. Wynik pojawi się tu automatycznie.",
+      "Score": "{{points}} na 100 punktów"
     }
   },
   "Competitions": {
     "Competitions": {
-      "CreateYourOwnCompetition": "Stwórz swój własny konkurs",
-      "NoCompetitionsToDisplay": "Brak konkursów do wyświetlenia",
-      "Id": "ID",
+      "NoCompetitionsToDisplay": "Na razie nie ma zaplanowanych konkursów. Tymczasem poćwicz na zadaniach.",
       "Name": "Nazwa",
       "Status": "Status",
       "Active": "Aktywny",
       "Past": "Odbyty",
-      "Future": "Przyszły"
+      "Future": "Przyszły",
+      "Start": "Początek",
+      "End": "Koniec"
     }
   },
   "SignIn": {
-    "SignInToYourAccount": "Zaloguj się do swojego konta",
     "RememberMe": "Pamiętaj mnie",
-    "ForgotYourPassword": "Zapomniałeś hasła?",
     "SignIn": "Zaloguj",
     "Username": "Nazwa użytkownika",
     "Password": "Hasło",
     "DontHaveAccount": "Nie masz jeszcze konta?",
-    "SignUpNow": "Zarejestruj się już teraz",
-    "ProvideUsername": "Wprowadź prawidłową nazwę użytkownika",
-    "ProvideValidPassword": "Wprowadź prawidłowe hasło"
+    "SignUpNow": "Załóż je",
+    "ProvideUsername": "Wpisz nazwę użytkownika.",
+    "ProvideValidPassword": "Wpisz hasło.",
+    "Incorrect": "Nazwa użytkownika lub hasło są nieprawidłowe."
   },
   "SignUp": {
-    "CreateNewAccount": "Utwórz nowe konto",
+    "CreateNewAccount": "Załóż konto",
     "FirstName": "Imię",
     "LastName": "Nazwisko",
     "Email": "Email",
@@ -151,20 +155,20 @@
     "Password": "Hasło",
     "ConfirmPassword": "Powtórz hasło",
     "AlreadyHaveAccount": "Masz już konto?",
-    "SignInNow": "Zaloguj się już teraz",
-    "SignUp": "Zarejestruj",
+    "SignInNow": "Zaloguj się",
+    "SignUp": "Załóż konto",
     "ProvideFirstName": "Podaj imię.",
     "ProvideLastName": "Podaj nazwisko.",
-    "ProvideCorrectEmail": "Podaj prawidłowy email.",
-    "ProvideUsername": "Podaj nazwę użytkownika.",
-    "UsernameMustHaveAtLeast": "Nazwa użytkownika musi mieć przynajmniej 3 znaki.",
-    "UsernameMustHaveAtMost": "Nazwa użytkownika może mieć co najwyżej 32 znaki.",
-    "ProvidePassword": "Podaj hasło.",
-    "PasswordMustHaveAtLeast": "Hasło musi mieć przynajmniej 7 znaki.",
-    "PasswordMustHaveAtMost": "Hasło może mieć co najwyżej 32 znaki.",
-    "PasswordMustContain": "Hasło musi zawierać przynajmniej: jedną małą literę, jedną dużą literę, cyfrę i znak specjalny.",
-    "ProvideConfirmPassword": "Powtórz hasło.",
-    "PasswordsMustBeSame": "\"Hasło\" i \"Powtórz hasło\" muszą być takie same."
+    "ProvideCorrectEmail": "Podaj adres email, np. nazwa@example.com.",
+    "ProvideUsername": "Wybierz nazwę użytkownika.",
+    "UsernameMustHaveAtLeast": "Użyj co najmniej 3 znaków.",
+    "UsernameMustHaveAtMost": "Użyj co najwyżej 32 znaków.",
+    "ProvidePassword": "Wybierz hasło.",
+    "PasswordMustHaveAtLeast": "Użyj co najmniej 7 znaków.",
+    "PasswordMustHaveAtMost": "Użyj co najwyżej 32 znaków.",
+    "PasswordMustContain": "Użyj małej litery, dużej litery, cyfry i jednego ze znaków @$!%*#?&.",
+    "ProvideConfirmPassword": "Wpisz hasło ponownie.",
+    "PasswordsMustBeSame": "Hasła się różnią."
   },
   "Moderator": {
     "VerifyTasks": {
@@ -172,34 +176,51 @@
       "Name": "Nazwa",
       "AuthorUsername": "Autor",
       "Verify": "Zweryfikuj",
-      "Close": "Zamknij",
-      "Confirmation": "Potwierdzenie",
-      "AreYouSureYouWantToVerifyATask": "Czy na pewno chcesz zweryfikować zadanie?",
-      "ThereAreNoTasksToVerify": "Nie ma żadnych zadań do weryfikacji"
-    },
-    "VerifyTaskDetails": {
-      "Input": "Wejście",
-      "Output": "Wyjście",
-      "ExampleTests": "Testy przykładowe"
+      "Close": "Anuluj",
+      "AreYouSureYouWantToVerifyATask": "Po weryfikacji to zadanie zobaczą wszyscy.",
+      "ThereAreNoTasksToVerify": "Nic nie czeka na weryfikację.",
+      "Title": "Zadania do weryfikacji"
     }
   },
   "Admin": {
     "Users": {
-      "Grant": "Nadaj",
-      "Close": "Zamknij",
-      "Delete": "Usuń",
-      "Confirmation": "Potwierdzenie",
-      "AreYouSureDelete": "Czy jesteś pewny, że chcesz usunąć konto tego użytkownika?",
-      "AreYouSureModerator": "Czy jesteś pewny, że chcesz nadać temu użytkownikowi uprawnienia moderatora?",
-      "NoUsersFound": "Nie znaleziono żadnych użytkowników",
-      "GrantModerator": "Nadaj rolę moderator",
+      "Close": "Anuluj",
+      "AreYouSureDelete": "Usunąć to konto? Tego nie można cofnąć.",
+      "AreYouSureModerator": "Moderatorzy mogą weryfikować nowe zadania.",
+      "NoUsersFound": "Nie znaleziono użytkowników.",
+      "GrantModerator": "Nadaj rolę moderatora",
       "DeleteUser": "Usuń użytkownika",
       "OnlineNow": "Teraz aktywny",
       "LastActive": "Ostatnio aktywny",
       "MemberSince": "Członek od",
-      "Country": "Narodowość",
-      "SearchForUsers": "Wyszukaj użytkowników",
-      "TypeUsername": "Wpisz nazwę użytkownika"
+      "Country": "Kraj",
+      "TypeUsername": "Szukaj po nazwie, co najmniej 3 litery",
+      "Title": "Użytkownicy"
     }
+  },
+  "Home": {
+    "Title": "Trenuj przed następnym konkursem algorytmicznym",
+    "Intro": "Wybierz zadanie, rozwiąż je w C++, C# lub Pythonie i zobacz, jak Twój kod radzi sobie z każdym testem.",
+    "Browse": "Przeglądaj zadania",
+    "CreateAccount": "Załóż konto",
+    "Example": "Sprawdzone rozwiązanie: każdy przystanek to test. To przeszło osiem, a na ostatnim zabrakło mu czasu.",
+    "Tasks": "Zadania na początek",
+    "Submissions": "Zgłoszenia: {{count}}",
+    "AllTasks": "Zobacz wszystkie zadania"
+  },
+  "Footer": {
+    "Source": "Kod źródłowy na GitHubie"
+  },
+  "Errors": {
+    "NotFoundTitle": "Tej strony nie ma",
+    "NotFoundText": "Adres może zawierać błąd albo strona została usunięta.",
+    "ServerErrorTitle": "Coś zepsuło się po naszej stronie",
+    "ServerErrorText": "Spróbuj ponownie za chwilę. Jeśli problem wraca, zgłoś go na GitHubie.",
+    "Home": "Przejdź na stronę główną",
+    "Report": "Zgłoś problem",
+    "TryAgain": "Nie udało się. Sprawdź połączenie i spróbuj ponownie."
+  },
+  "Editor": {
+    "LeaveHint": "Tab wstawia wcięcie. Aby wyjść z edytora klawiaturą, naciśnij Escape, a potem Tab."
   }
 }

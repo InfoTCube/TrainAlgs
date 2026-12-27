@@ -1,30 +1,29 @@
 import { Component, DestroyRef, inject, Input, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { languageById } from 'src/app/languages';
 import { ListedSolution } from 'src/app/models/listedSolutions';
 import { ListingParams } from 'src/app/models/listingParams';
 import { Pagination } from 'src/app/models/pagination';
-import { AccountService } from 'src/app/services/account.service';
 import { PresenceService } from 'src/app/services/presence.service';
 import { SolutionsService } from 'src/app/services/solutions.service';
+import { pointsTone } from 'src/app/tone';
 
 @Component({
     selector: 'app-solutions',
     templateUrl: './solutions.component.html',
-    styleUrls: ['./solutions.component.scss'],
     standalone: false
 })
 export class SolutionsComponent implements OnInit {
+  /** Only solutions of this task. Empty: all of the user's solutions, as a page of its own. */
+  @Input() taskTag = '';
   solutions: ListedSolution[];
   pagination: Pagination;
-  solutionParams: ListingParams;
-  @Input() taskTag: string = "";
-
+  params = new ListingParams();
+  tone = pointsTone;
+  languageById = languageById;
   private destroyRef = inject(DestroyRef);
 
-  constructor(private solutionsService: SolutionsService, private presenceService: PresenceService, private router: Router) {
-    this.solutionParams = this.solutionsService.getSolutionParams();
-  }
+  constructor(private solutionsService: SolutionsService, private presenceService: PresenceService) { }
 
   ngOnInit(): void {
     this.load();
@@ -32,34 +31,17 @@ export class SolutionsComponent implements OnInit {
   }
 
   load() {
-    if(this.taskTag == "")
-      this.loadAllSolutions();
-    else
-      this.loadSolutionsForTask();
-  }
-
-  async loadAllSolutions() {
-    this.solutionsService.getSolutionsForCurrentUser(this.solutionParams).subscribe(response => {
-      this.pagination = response.pagination;
+    const page = this.taskTag
+      ? this.solutionsService.getSolutionsForCurrentUserAndTask(this.params, this.taskTag)
+      : this.solutionsService.getSolutionsForCurrentUser(this.params);
+    page.subscribe(response => {
       this.solutions = response.result;
+      this.pagination = response.pagination;
     });
   }
 
-  async loadSolutionsForTask() {
-    this.solutionsService.getSolutionsForCurrentUserAndTask(this.solutionParams, this.taskTag).subscribe(response => {
-      this.solutions = response.result;
-      this.pagination = response.pagination;
-    })
-  }
-
-  solutionPage(id: number) {
-    this.router.navigateByUrl('/solutions/' + id);
-  }
-
-  pageChanged(event: any) {
-    this.solutionParams.pageNumber = event;
-    this.solutionsService.setSolutionParams(this.solutionParams);
+  pageChanged(page: number) {
+    this.params.pageNumber = page;
     this.load();
   }
-
 }

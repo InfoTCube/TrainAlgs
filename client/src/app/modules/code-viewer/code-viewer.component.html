@@ -1,5 +1,1 @@
-@if (language) {
-  <pre class="language-{{ language }} dark:bg-gray-800 rounded-md">
-    <code #codeEle class="language-{{ language }}">{{code}}</code>
-  </pre>
-}
+<pre class="code language-{{ language }} max-h-[70vh] overflow-auto p-4" tabindex="0"><code [innerHTML]="html"></code></pre>

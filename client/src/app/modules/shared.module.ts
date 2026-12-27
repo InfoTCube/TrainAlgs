@@ -1,11 +1,13 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CodeViewerComponent } from './code-viewer/code-viewer.component';
+import * as Prism from 'prismjs';
 import 'prismjs/components/prism-c';
 import 'prismjs/components/prism-cpp';
+import 'prismjs/components/prism-csharp';
 import 'prismjs/components/prism-python';
 import 'prismjs/components/prism-markdown';
-import { CodeEditorComponent } from './code-editor/code-editor.component';
+
+Prism.manual = true; // the components highlight, not Prism on page load
 
 @NgModule({
   declarations: [

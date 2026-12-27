@@ -12,7 +12,8 @@ export class AdminGuard  {
   canActivate(): Observable<boolean> {
     return this.accountService.currentUser$.pipe(
       map(user => {
-        if(user.roles.includes('Admin')) return true;
+        if(user?.roles.includes('Admin')) return true;
+        return false;
       })
     )
   }

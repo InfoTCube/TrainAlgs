@@ -12,7 +12,8 @@ export class ModeratorGuard  {
   canActivate(): Observable<boolean> {
     return this.accountService.currentUser$.pipe(
       map(user => {
-        if(user.roles.includes('Admin') || user.roles.includes('Moderator')) return true;
+        if(user?.roles.includes('Admin') || user?.roles.includes('Moderator')) return true;
+        return false;
       })
     )
   }

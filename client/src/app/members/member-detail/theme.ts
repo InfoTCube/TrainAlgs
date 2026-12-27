@@ -4,6 +4,6 @@ export let theme =
     selectable: true,
     group: 'Ordinal',
     domain: [
-      '#A2A2A2', '#84FF77', '#14C301'
+      'rgba(91, 116, 240, 0.15)', 'rgba(91, 116, 240, 0.6)', 'rgba(91, 116, 240, 1)'
     ]
   }
