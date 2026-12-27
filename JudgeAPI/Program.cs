@@ -1,30 +1,8 @@
-using JudgeAPI.Interfaces;
-using JudgeAPI.Services;
+using JudgeAPI;
 
-var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-
-builder.Services.AddControllers();
-builder.Services.AddScoped<ICppService, CppService>();
-builder.Services.AddScoped<IPythonService, PythonService>();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
-
-app.Run();
+// A queue worker, not a web API: it listens on no port, so jobs can only arrive through RabbitMQ.
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddSingleton<Sandbox>();
+builder.Services.AddSingleton<Judge>();
+builder.Services.AddHostedService<Worker>();
+builder.Build().Run();
