@@ -1,3 +1,5 @@
-<pre *ngIf="language" class="language-{{ language }} dark:bg-gray-800 rounded-md">
-<code #codeEle class="language-{{ language }}">{{code}}</code>
-</pre>
+@if (language) {
+  <pre class="language-{{ language }} dark:bg-gray-800 rounded-md">
+    <code #codeEle class="language-{{ language }}">{{code}}</code>
+  </pre>
+}

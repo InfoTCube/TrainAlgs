@@ -7,9 +7,10 @@ import { AccountService } from 'src/app/services/account.service';
 import { TaskParams } from 'src/app/models/taskParams';
 
 @Component({
-  selector: 'app-tasks',
-  templateUrl: './tasks.component.html',
-  styleUrls: ['./tasks.component.scss']
+    selector: 'app-tasks',
+    templateUrl: './tasks.component.html',
+    styleUrls: ['./tasks.component.scss'],
+    standalone: false
 })
 export class TasksComponent implements OnInit {
   tasks: ListedTask[];

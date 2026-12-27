@@ -5,9 +5,10 @@ import { filter } from 'rxjs';
 import { AccountService } from '../services/account.service';
 
 @Component({
-  selector: 'app-nav',
-  templateUrl: './nav.component.html',
-  styleUrls: ['./nav.component.scss']
+    selector: 'app-nav',
+    templateUrl: './nav.component.html',
+    styleUrls: ['./nav.component.scss'],
+    standalone: false
 })
 export class NavComponent implements OnInit {
   @Output() themeChangedEvent = new EventEmitter<string>();

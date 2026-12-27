@@ -7,9 +7,10 @@ import { AccountService } from 'src/app/services/account.service';
 import { CompetitionsService } from 'src/app/services/competitions.service';
 
 @Component({
-  selector: 'app-competitions',
-  templateUrl: './competitions.component.html',
-  styleUrl: './competitions.component.scss'
+    selector: 'app-competitions',
+    templateUrl: './competitions.component.html',
+    styleUrl: './competitions.component.scss',
+    standalone: false
 })
 export class CompetitionsComponent implements OnInit {
   comps: ListedCompetitions[];

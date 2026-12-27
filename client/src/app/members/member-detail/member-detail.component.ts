@@ -14,9 +14,10 @@ const monthName = new Intl.DateTimeFormat("en-us", { month: "short" });
 const weekdayName = new Intl.DateTimeFormat("en-us", { weekday: "short" });
 
 @Component({
-  selector: 'app-member-detail',
-  templateUrl: './member-detail.component.html',
-  styleUrls: ['./member-detail.component.scss']
+    selector: 'app-member-detail',
+    templateUrl: './member-detail.component.html',
+    styleUrls: ['./member-detail.component.scss'],
+    standalone: false
 })
 export class MemberDetailComponent implements OnInit {
   member: Member;

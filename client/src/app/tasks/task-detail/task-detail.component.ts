@@ -7,9 +7,10 @@ import { SolutionsService } from 'src/app/services/solutions.service';
 import { TasksService } from 'src/app/services/tasks.service';
 
 @Component({
-  selector: 'app-task-detail',
-  templateUrl: './task-detail.component.html',
-  styleUrls: ['./task-detail.component.scss']
+    selector: 'app-task-detail',
+    templateUrl: './task-detail.component.html',
+    styleUrls: ['./task-detail.component.scss'],
+    standalone: false
 })
 export class TaskDetailComponent implements OnInit {
   task: AlgTask;

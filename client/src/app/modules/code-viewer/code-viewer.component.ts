@@ -2,9 +2,10 @@ import { AfterViewInit, Component, ElementRef, Input, OnChanges, ViewChild } fro
 import * as Prism from 'prismjs';
 
 @Component({
-  selector: 'app-code-viewer',
-  templateUrl: './code-viewer.component.html',
-  styleUrls: ['./code-viewer.component.scss']
+    selector: 'app-code-viewer',
+    templateUrl: './code-viewer.component.html',
+    styleUrls: ['./code-viewer.component.scss'],
+    standalone: false
 })
 export class CodeViewerComponent implements AfterViewInit, OnChanges {
   @ViewChild('codeEle') codeEle!: ElementRef;
