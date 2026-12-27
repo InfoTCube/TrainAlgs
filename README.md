@@ -6,12 +6,14 @@
 <details>
   <summary>📸 Screenshots</summary>
   <div align="center">
-    <img src="./Screenshots/SolutionDetails.png"/>
-    <img src="./Screenshots/Solutions.png"/>
-    <img src="./Screenshots/TaskAdding.png"/>
-    <img src="./Screenshots/TaskDetails.png"/>
-    <img src="./Screenshots/UserDetails.png"/>
-    <img src="./Screenshots/SubmittingSolution.png"/>
+    <img src="./Screenshots/Home.png" alt="Home page"/>
+    <img src="./Screenshots/Tasks.png" alt="Task list"/>
+    <img src="./Screenshots/TaskDetails.png" alt="Problem statement"/>
+    <img src="./Screenshots/SubmittingSolution.png" alt="Submitting a C# solution"/>
+    <img src="./Screenshots/SolutionDetails.png" alt="Result of every test"/>
+    <img src="./Screenshots/Solutions.png" alt="List of solutions, dark theme"/>
+    <img src="./Screenshots/TaskAdding.png" alt="Adding a task"/>
+    <img src="./Screenshots/UserDetails.png" alt="User profile"/>
   </div>
 </details>
 
