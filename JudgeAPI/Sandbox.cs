@@ -25,13 +25,13 @@ public class Sandbox(IConfiguration config)
     // Shared by all submissions. Half the cores, so parallel tests don't slow each other into the time limit.
     private readonly SemaphoreSlim _slots = new(config.GetValue("MaxParallelRuns", Math.Max(1, Environment.ProcessorCount / 2)));
 
-    /// <summary>Returns the compiled binary, or the compiler's errors.</summary>
-    public async Task<(byte[]? Binary, string Errors)> CompileCppAsync(string code, CancellationToken ct)
+    /// <summary>Runs a shell script that reads code from stdin and writes the binary to stdout. Returns the binary, or the compiler's errors.</summary>
+    public async Task<(byte[]? Binary, string Errors)> CompileAsync(string script, string code, CancellationToken ct)
     {
         try
         {
             var (exitCode, binary, errors) = await RunContainerAsync(CompileMemoryMb, "64m", null, code, CompileTimeout,
-                ["sh", "-c", "g++ -O2 -x c++ - -o /tmp/a >&2 && cat /tmp/a"], ct);
+                ["sh", "-c", script], ct);
             return exitCode == 0 ? (binary, "") : (null, Encoding.UTF8.GetString(errors));
         }
         catch (TimeoutException)

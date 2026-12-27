@@ -72,6 +72,27 @@ public class SandboxTests
         (await Verdict("PYTHON", "print(int(input())+int(input()))", "1 2", "3")).Should().Be("Ok");
 
     [SandboxFact]
+    public async Task CorrectCSharp_Passes() =>
+        (await Verdict("C#", "var n = Console.ReadLine()!.Split().Select(int.Parse); Console.WriteLine(n.Sum() + 0.5);", "1 2", "3.5")).Should().Be("Ok");
+
+    [SandboxFact]
+    public async Task CSharpCompilationError_ReportsLine()
+    {
+        var result = await Run("C#", "class P { static int Main() => x; }");
+        result.Status.Should().Be("Compilation error");
+        result.ErrorMessage.Should().StartWith("(1,32): error CS0103");
+    }
+
+    [SandboxFact]
+    public async Task CSharpException_IsRuntimeError() =>
+        (await Verdict("C#", "throw new Exception();")).Should().Be("Runtime error");
+
+    [SandboxFact]
+    public async Task CSharpMemoryBomb_IsStopped() =>
+        (await Verdict("C#", "var l = new List<byte[]>(); while (true) { var b = new byte[1 << 20]; Array.Fill(b, (byte)1); l.Add(b); }", timeLimit: 5000))
+            .Should().Be("Memory limit exceeded");
+
+    [SandboxFact]
     public async Task WrongAnswer_ScoresNothing()
     {
         var result = await Run("PYTHON", "print(4)", "", "3");

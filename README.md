@@ -32,7 +32,7 @@ You need the .NET 10 SDK, Node.js and Docker.
 
 ```sh
 docker compose up -d                                      # RabbitMQ (http://localhost:15672, guest/guest)
-docker build -t trainalgs-runner JudgeAPI/Runner          # sandbox image submissions run in
+docker build -t trainalgs-runner JudgeAPI/Runner          # sandbox image submissions run in (C++, C#, Python)
 dotnet run --project API --launch-profile API             # https://localhost:7184
 dotnet run --project JudgeAPI                             # judge, start several to judge faster
 cd client && npm install && npm start                     # http://localhost:4200
