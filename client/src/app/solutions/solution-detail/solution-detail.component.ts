@@ -1,6 +1,5 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { Language, languageById } from 'src/app/languages';
 import { Solution } from 'src/app/models/solution';
@@ -22,15 +21,14 @@ export class SolutionDetailComponent implements OnInit {
   /** The result came in while the page was open */
   live = false;
   language: Language;
-  fileUrl: SafeUrl;
+  fileUrl = '';
   tone = pointsTone;
   verdict = verdictTone;
   private route = inject(ActivatedRoute);
   private id = Number(this.route.snapshot.paramMap.get('id'));
-  private objectUrl = '';
   private destroyRef = inject(DestroyRef);
 
-  constructor(private solutionsService: SolutionsService, private presenceService: PresenceService, private sanitizer: DomSanitizer) { }
+  constructor(private solutionsService: SolutionsService, private presenceService: PresenceService) { }
 
   ngOnInit(): void {
     this.getSolution();
@@ -39,7 +37,7 @@ export class SolutionDetailComponent implements OnInit {
       this.live = true;
       this.getSolution();
     });
-    this.destroyRef.onDestroy(() => URL.revokeObjectURL(this.objectUrl));
+    this.destroyRef.onDestroy(() => URL.revokeObjectURL(this.fileUrl));
   }
 
   getSolution() {
@@ -53,9 +51,8 @@ export class SolutionDetailComponent implements OnInit {
         { title: 'Solutions.SolutionDetail.InitialTestingReport', scored: false, groups: groups.filter(group => group.number == 0) }
       ].filter(report => report.groups.length);
 
-      URL.revokeObjectURL(this.objectUrl);
-      this.objectUrl = URL.createObjectURL(new Blob([solution.code]));
-      this.fileUrl = this.sanitizer.bypassSecurityTrustUrl(this.objectUrl);
+      URL.revokeObjectURL(this.fileUrl);
+      this.fileUrl = URL.createObjectURL(new Blob([solution.code]));
     });
   }
 }

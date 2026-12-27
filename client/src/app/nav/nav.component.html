@@ -8,7 +8,7 @@
       {{ (open ? 'Menu.Close' : 'Menu.Menu') | translate }}
     </button>
 
-    <nav id="menu" (click)="open = false" [class.hidden]="!open" class="w-full pb-3 md:flex md:w-auto md:flex-1 md:items-center md:gap-6 md:pb-0">
+    <nav id="menu" [class.hidden]="!open" class="w-full pb-3 md:flex md:w-auto md:flex-1 md:items-center md:gap-6 md:pb-0">
       <a class="nav-link" routerLink="/tasks" routerLinkActive="active">{{ 'Menu.Tasks' | translate }}</a>
       <a class="nav-link" routerLink="/competitions" routerLinkActive="active">{{ 'Menu.Competitions' | translate }}</a>
       @if (accountService.currentUser$ | async) {
