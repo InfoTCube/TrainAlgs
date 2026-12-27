@@ -1,76 +1,50 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { map } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { PaginatedResult } from '../models/pagination';
 import { ListedTask } from '../models/listedTask';
-import { AlgTask } from '../models/task';
-import { getPaginatedResult, getPaginationHeaders } from './paginationHelper';
 import { ListingParams } from '../models/listingParams';
-import { AccountService } from './account.service';
-import { take } from 'rxjs/operators';
-import { User } from '../models/user';
+import { AlgTask } from '../models/task';
 import { TaskParams } from '../models/taskParams';
+import { TestGroup } from '../models/testGroup';
+import { getPage } from './page';
+
+export interface NewTask {
+  name: string;
+  content: string;
+  timeLimit: number;
+  memoryLimit: number;
+  testGroups: TestGroup[];
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class TasksService {
-  baseUrl = environment.apiUrl;
-  tasks: ListedTask[] = [];
-  taskParams: TaskParams;
+  private baseUrl = environment.apiUrl + 'tasks';
 
-  constructor(private http: HttpClient) {
-      this.taskParams = new TaskParams();
+  constructor(private http: HttpClient) { }
+
+  getTasks(params: ListingParams) {
+    return getPage<ListedTask>(this.http, this.baseUrl, params);
   }
 
-  getTaskParams() {
-    return this.taskParams;
-  }
-
-  setTaskParams(params: TaskParams) {
-    this.taskParams = params;
-  }
-
-  resetTaskParams() {
-    this.taskParams = new TaskParams();
-    return this.taskParams;
-  }
-
-  getTasks(taskParams: TaskParams) {
-    let params = getPaginationHeaders(taskParams.pageNumber, taskParams.pageSize)
-
-    return getPaginatedResult<ListedTask[]>(this.baseUrl + 'tasks', params, this.http).pipe(
-      map(response => {
-        return response;
-      })
-    );
+  getTasksForCurrentUser(params: TaskParams) {
+    return getPage<ListedTask>(this.http, this.baseUrl + '/forCurrentUser', params);
   }
 
   getTask(nameTag: string) {
-    return this.http.get<AlgTask>(this.baseUrl + 'tasks/' + nameTag);
+    return this.http.get<AlgTask>(this.baseUrl + '/' + nameTag);
   }
 
-  getTasksForCurrentUser(taskParams: TaskParams) {
-    let params = getPaginationHeaders(taskParams.pageNumber, taskParams.pageSize)
-    params = params.append('taskStatus', taskParams.taskStatus.toString());
-
-    return getPaginatedResult<ListedTask[]>(this.baseUrl + 'tasks/forCurrentUser', params, this.http).pipe(
-      map(response => {
-        return response;
-      })
-    );
+  addTask(task: NewTask) {
+    return this.http.post(this.baseUrl, task);
   }
 
   canRateTask(nameTag: string) {
-    return this.http.get<boolean>(this.baseUrl + 'tasks/canRateTask/' + nameTag);
+    return this.http.get<boolean>(this.baseUrl + '/canRateTask/' + nameTag);
   }
 
-  addTask(model: any) {
-    return this.http.post(this.baseUrl + 'tasks', model);
-  }
-
-  rateTask(nameTag: string, rate: number) {
-    return this.http.post(this.baseUrl + 'tasks/rateTask/' + nameTag + '?rating=' + rate, {});
+  rateTask(nameTag: string, rating: number) {
+    return this.http.post(this.baseUrl + '/rateTask/' + nameTag, {}, { params: { rating } });
   }
 }

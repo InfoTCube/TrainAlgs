@@ -1,3 +1,5 @@
+import { SolvedDay } from '../members/member-detail/calendar';
+
 export interface Member {
     username: string;
     created: Date;
@@ -9,7 +11,7 @@ export interface Member {
 }
 
 export interface GraphChart {
-  solutions: object[];
+  solutions: SolvedDay[];
   solvedAllTime: number;
   solvedLastYear: number;
   solvedLastMonth: number;

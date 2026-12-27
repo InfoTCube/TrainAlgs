@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TestGroup } from 'src/app/models/testGroup';
 import { TasksService } from 'src/app/services/tasks.service';
@@ -9,44 +9,37 @@ import { TasksService } from 'src/app/services/tasks.service';
     templateUrl: './task-adding.component.html',
     standalone: false
 })
-export class TaskAddingComponent implements OnInit {
-  addTaskForm: UntypedFormGroup;
-  validationErrors: string[] = [];
+export class TaskAddingComponent {
+  addTaskForm = new FormGroup({
+    name: new FormControl('', Validators.required),
+    timeLimit: new FormControl<number>(1000, Validators.required),
+    memoryLimit: new FormControl<number>(128, Validators.required),
+    content: new FormControl('', Validators.required)
+  });
+  errors: string[] = [];
   tab = 'editor';
-  testGroups: TestGroup[] = [];
+  testGroups: TestGroup[] = [0, 1].map(number => this.newGroup(number));
 
   constructor(private router: Router, private tasksService: TasksService) { }
-
-  ngOnInit(): void {
-    this.initializeForm();
-  }
 
   addTask() {
     if(this.addTaskForm.invalid) {
       this.addTaskForm.markAllAsTouched();
-      this.validationErrors = ['Tasks.TaskAdding.FillInAll'];
+      this.errors = ['Tasks.TaskAdding.FillInAll'];
       return;
     }
-    this.tasksService.addTask({ ...this.addTaskForm.value, testGroups: this.testGroups }).subscribe({
+    this.tasksService.addTask({ ...this.addTaskForm.getRawValue(), testGroups: this.testGroups }).subscribe({
       next: () => this.router.navigateByUrl('/tasks'),
-      error: error => this.validationErrors = Array.isArray(error) ? error : ['Errors.TryAgain']
+      error: error => this.errors = error
     });
   }
 
-  initializeForm() {
-    this.addTaskForm = new UntypedFormGroup({
-      name: new UntypedFormControl('', Validators.required),
-      timeLimit: new UntypedFormControl('', Validators.required),
-      memoryLimit: new UntypedFormControl('', Validators.required),
-      content: new UntypedFormControl('', Validators.required),
-    });
-
-    this.testGroups.push({number: 0, points: 0, tests: [{number: 1, input: "", output: ""}]});
-    this.testGroups.push({number: 1, points: 0, tests: [{number: 1, input: "", output: ""}]});
+  private newGroup(number: number): TestGroup {
+    return { number, points: 0, tests: [{ number: 1, input: '', output: '' }] };
   }
 
   addTestGroup() {
-    this.testGroups.push({number: this.testGroups.length, points: 0, tests: [{number: 1, input: "", output: ""}]});
+    this.testGroups.push(this.newGroup(this.testGroups.length));
   }
 
   addTest(groupIndex: number) {
@@ -59,9 +52,8 @@ export class TaskAddingComponent implements OnInit {
   }
 
   deleteTest(groupIndex: number, testIndex: number) {
-    this.testGroups[groupIndex].tests.splice(testIndex, 1);
-    this.testGroups[groupIndex].tests.forEach((element, index) => { element.number = index+1});
-    this.testGroups.forEach((element, index) => { if(element.tests.length == 0) this.testGroups.splice(index, 1)});
-    this.testGroups.forEach((element, index) => { element.number = index});
+    const tests = this.testGroups[groupIndex].tests;
+    tests.splice(testIndex, 1);
+    tests.forEach((test, index) => test.number = index + 1);
   }
 }

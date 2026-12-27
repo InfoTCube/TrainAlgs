@@ -14,7 +14,7 @@
       @if (accountService.currentUser$ | async) {
         <a class="nav-link" routerLink="/solutions" routerLinkActive="active">{{ 'Menu.Solutions' | translate }}</a>
       }
-      <a *appHasRole="['Moderator']" class="nav-link" routerLink="/moderator/verify-tasks" routerLinkActive="active">{{ 'Menu.Moderate' | translate }}</a>
+      <a *appHasRole="['Admin', 'Moderator']" class="nav-link" routerLink="/moderator/verify-tasks" routerLinkActive="active">{{ 'Menu.Moderate' | translate }}</a>
       <a *appHasRole="['Admin']" class="nav-link" routerLink="/admin/users" routerLinkActive="active">{{ 'Menu.Admin' | translate }}</a>
 
       <span class="hidden flex-1 md:block"></span>

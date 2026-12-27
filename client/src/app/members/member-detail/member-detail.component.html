@@ -6,12 +6,12 @@
           <span class="plate align-middle text-xl">Moderator</span>
         }
       </h1>
-      @if (currentUserUsername == member.username) {
-        <button type="button" class="btn" [attr.aria-expanded]="profileEditing" (click)="switchProfileEditing()">{{ (profileEditing ? 'Members.MemberDetail.Cancel' : 'Members.MemberDetail.EditProfile') | translate }}</button>
+      @if ((accountService.currentUser$ | async)?.username == member.username) {
+        <button type="button" class="btn" [attr.aria-expanded]="!!editProfileForm" (click)="toggleEditing()">{{ (editProfileForm ? 'Members.MemberDetail.Cancel' : 'Members.MemberDetail.EditProfile') | translate }}</button>
       }
     </div>
 
-    @if (profileEditing) {
+    @if (editProfileForm) {
       <form [formGroup]="editProfileForm" (ngSubmit)="editProfile()" class="mt-6 max-w-xl space-y-5">
         <div>
           <label class="label" for="description">{{ 'Members.MemberDetail.Description' | translate }}</label>
@@ -26,7 +26,7 @@
             }
           </select>
         </div>
-        @for (error of validationErrors; track error) {
+        @for (error of errors; track error) {
           <p class="error" role="alert">{{ error | translate }}</p>
         }
         <button class="btn btn-primary" [disabled]="editProfileForm.invalid" type="submit">{{ 'Members.MemberDetail.UpdateProfile' | translate }}</button>
@@ -40,7 +40,7 @@
           {{ 'Members.MemberDetail.Country' | translate }}: {{ member.country }}.
         }
         {{ 'Members.MemberDetail.MemberSince' | translate }} {{ member.created | timeago }}.
-        @if (member.username === currentUserUsername || (presenceService.onlineUsers$ | async).includes(member.username)) {
+        @if ((accountService.currentUser$ | async)?.username == member.username || (presenceService.onlineUsers$ | async).includes(member.username)) {
           <span class="ok">{{ 'Members.MemberDetail.OnlineNow' | translate }}</span>
         } @else {
           {{ 'Members.MemberDetail.LastActive' | translate }} {{ member.lastActive | timeago }}.
@@ -50,16 +50,16 @@
 
     <div class="mt-12 flex flex-wrap items-end justify-between gap-4">
       <h2>{{ 'Members.MemberDetail.SolvedTasks' | translate }}</h2>
-      <select class="field w-auto" [attr.aria-label]="'Members.MemberDetail.Period' | translate" (change)="getCalendarData($event.target.value)">
-        <option value="Last year">{{ 'Members.MemberDetail.LastYear' | translate }}</option>
-        @for (year of years; track year) {
-          <option [value]="year">{{ year }}</option>
+      <select class="field w-auto" [attr.aria-label]="'Members.MemberDetail.Period' | translate" #year (change)="showYear(year.value)">
+        <option value="">{{ 'Members.MemberDetail.LastYear' | translate }}</option>
+        @for (item of years; track item) {
+          <option [value]="item">{{ item }}</option>
         }
       </select>
     </div>
     <div class="mt-3 overflow-x-auto" tabindex="0">
-      <ngx-charts-heat-map [min]="0" [max]="heatmapMax" [view]="[1080, 180]" [scheme]="colorScheme" [results]="calendarData" [animations]="false"
-        [legend]="false" [gradient]="false" [xAxis]="true" [yAxis]="true" [xAxisTickFormatting]="calendarAxisTickFormatting" [tooltipText]="calendarTooltipText"
+      <ngx-charts-heat-map [min]="0" [max]="heatmapMax" [view]="[1080, 180]" [scheme]="colorScheme" [results]="calendar" [animations]="false"
+        [legend]="false" [gradient]="false" [xAxis]="true" [yAxis]="true" [xAxisTickFormatting]="monthLabel" [tooltipText]="tooltip"
         [innerPadding]="3" [rotateXAxisTicks]="false">
       </ngx-charts-heat-map>
     </div>

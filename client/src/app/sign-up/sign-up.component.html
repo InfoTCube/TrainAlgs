@@ -10,7 +10,7 @@
       </div>
     }
     <div class="sm:col-span-2" role="alert">
-      @for (error of validationErrors; track error) {
+      @for (error of errors; track error) {
         <p class="error">{{ error | translate }}</p>
       }
     </div>

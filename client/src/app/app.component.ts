@@ -1,7 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { User } from './models/user';
 import { AccountService } from './services/account.service';
-import { PresenceService } from './services/presence.service';
 
 @Component({
     selector: 'app-root',
@@ -9,14 +7,10 @@ import { PresenceService } from './services/presence.service';
     standalone: false
 })
 export class AppComponent implements OnInit {
-  constructor(private accountService: AccountService, private presenceService: PresenceService) {}
+  constructor(private accountService: AccountService) {}
 
   ngOnInit(): void {
-    const user: User = JSON.parse(sessionStorage.getItem('user') ?? localStorage.getItem('user'));
-    if(user) {
-      this.accountService.setCurrentUser(user, false);
-      this.presenceService.createHubConnection(user);
-    }
+    this.accountService.restore();
   }
 
   // A plain #main link would go to the home page because of <base href="/">.
