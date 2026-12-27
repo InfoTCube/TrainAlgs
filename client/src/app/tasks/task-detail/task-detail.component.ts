@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { filter, switchMap, take } from 'rxjs';
+import { map } from 'rxjs';
 import { languageByFile, languages } from 'src/app/languages';
 import { AlgTask } from 'src/app/models/task';
 import { AccountService } from 'src/app/services/account.service';
@@ -16,7 +16,8 @@ export class TaskDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private nameTag = this.route.snapshot.paramMap.get('nameTag');
   task: AlgTask;
-  tab = this.route.snapshot.url.at(-1).path;
+  /** Changes without leaving the page, so the code in the editor is kept */
+  tab$ = this.route.paramMap.pipe(map(params => params.get('tab')));
   languages = languages;
   language = languages[0];
   accept = languages.flatMap(language => language.extensions.map(extension => '.' + extension)).join();
@@ -32,8 +33,7 @@ export class TaskDetailComponent implements OnInit {
   ngOnInit(): void {
     this.tasksService.getTask(this.nameTag).subscribe(task => this.task = task);
     // Guests can't rate, and asking for them would answer 401 and send them to the home page.
-    this.accountService.currentUser$.pipe(take(1), filter(user => !!user), switchMap(() => this.tasksService.canRateTask(this.nameTag)))
-      .subscribe(canRate => this.canRate = canRate);
+    if(this.accountService.currentUser) this.tasksService.canRateTask(this.nameTag).subscribe(canRate => this.canRate = canRate);
   }
 
   /** Puts the chosen file into the editor, so it can be checked before it is sent. */
@@ -53,9 +53,9 @@ export class TaskDetailComponent implements OnInit {
     this.sending = true;
     this.solutionsService.addSolution({ code: this.code, language: this.language.id, algTaskTag: this.nameTag }).subscribe({
       next: () => this.router.navigateByUrl('/solutions'),
-      error: error => {
+      error: errors => {
         this.sending = false;
-        this.errors = Array.isArray(error) ? error : ['Errors.TryAgain'];
+        this.errors = errors;
       }
     });
   }

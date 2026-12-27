@@ -18,7 +18,7 @@
     <label class="flex min-h-[44px] items-center gap-3">
       <input formControlName="rememberMe" type="checkbox" class="h-5 w-5">{{ 'SignIn.RememberMe' | translate }}
     </label>
-    @if (error) {
+    @for (error of errors; track error) {
       <p class="error" role="alert">{{ error | translate }}</p>
     }
     <button type="submit" class="btn btn-primary w-full">{{ 'SignIn.SignIn' | translate }}</button>

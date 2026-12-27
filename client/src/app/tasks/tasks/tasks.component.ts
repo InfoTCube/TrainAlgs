@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { switchMap, take } from 'rxjs';
 import { Pagination } from 'src/app/models/pagination';
 import { ListedTask } from 'src/app/models/listedTask';
 import { TasksService } from 'src/app/services/tasks.service';
@@ -16,7 +15,7 @@ import { pointsTone } from 'src/app/tone';
 export class TasksComponent implements OnInit {
   tasks: ListedTask[];
   pagination: Pagination;
-  taskParams: TaskParams;
+  taskParams = new TaskParams();
   tone = pointsTone;
   filters = [
     { status: 'Default', label: 'Tasks.Tasks.All' },
@@ -25,20 +24,15 @@ export class TasksComponent implements OnInit {
     { status: 'NotAttempted', label: 'Tasks.Tasks.NotAttempted' }
   ];
 
-  constructor(private tasksService: TasksService, public accountService: AccountService) {
-    this.taskParams = this.tasksService.getTaskParams();
-    this.taskParams.taskStatus = 'Default';
-  }
+  constructor(private tasksService: TasksService, public accountService: AccountService) { }
 
   ngOnInit(): void {
     this.loadTasks();
   }
 
   loadTasks() {
-    this.accountService.currentUser$.pipe(
-      take(1),
-      switchMap(user => user ? this.tasksService.getTasksForCurrentUser(this.taskParams) : this.tasksService.getTasks(this.taskParams))
-    ).subscribe(response => {
+    const page = this.accountService.currentUser ? this.tasksService.getTasksForCurrentUser(this.taskParams) : this.tasksService.getTasks(this.taskParams);
+    page.subscribe(response => {
       this.tasks = response.result;
       this.pagination = response.pagination;
     });

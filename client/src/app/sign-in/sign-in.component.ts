@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AccountService } from '../services/account.service';
 
@@ -9,23 +9,20 @@ import { AccountService } from '../services/account.service';
     standalone: false
 })
 export class SignInComponent {
-  error = '';
-  signInForm = new UntypedFormGroup({
-    username: new UntypedFormControl('', Validators.required),
-    password: new UntypedFormControl('', Validators.required),
-    rememberMe: new UntypedFormControl(false)
+  errors: string[] = [];
+  signInForm = new FormGroup({
+    username: new FormControl('', Validators.required),
+    password: new FormControl('', Validators.required),
+    rememberMe: new FormControl(false)
   });
 
   constructor(private accountService: AccountService, private router: Router) { }
 
   login() {
     if(this.signInForm.invalid) return this.signInForm.markAllAsTouched();
-    this.accountService.login(this.signInForm.value).subscribe({
+    this.accountService.login(this.signInForm.getRawValue()).subscribe({
       next: () => this.router.navigateByUrl('/tasks'),
-      error: status => {
-        this.router.navigateByUrl('/sign_in'); // the error interceptor sends every 401 to the home page
-        this.error = status == 401 ? 'SignIn.Incorrect' : 'Errors.TryAgain';
-      }
+      error: errors => this.errors = errors
     });
   }
 }

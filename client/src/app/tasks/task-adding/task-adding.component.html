@@ -55,7 +55,7 @@
       <button type="button" class="btn" (click)="addTestGroup()">{{ 'Tasks.TaskAdding.AddTestGroup' | translate }}</button>
 
       <div role="alert">
-        @for (error of validationErrors; track error) {
+        @for (error of errors; track error) {
           <p class="error">{{ error | translate }}</p>
         }
       </div>

@@ -1,51 +1,43 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { BehaviorSubject, tap } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { User } from '../models/user';
 import { PresenceService } from './presence.service';
+
+/** The API puts one role into the token as text and several as a list. */
+export function rolesFromToken(token: string): string[] {
+  // Tokens use base64url, atob only knows plain base64
+  const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  return [JSON.parse(atob(payload)).role ?? []].flat();
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AccountService {
-  baseUrl = environment.apiUrl;
+  private baseUrl = environment.apiUrl + 'account/';
   private currentUserSource = new BehaviorSubject<User>(null);
   currentUser$ = this.currentUserSource.asObservable();
 
   constructor(private http: HttpClient, private presenceService: PresenceService) { }
 
-  login(model: any) {
-    return this.http.post(this.baseUrl + 'account/login', model).pipe(
-      map((response: User) => {
-        const user = response;
-        if(user) {
-          this.setCurrentUser(user, model.rememberMe);
-          this.presenceService.createHubConnection(user);
-        }
-      })
-    );
+  get currentUser(): User | null {
+    return this.currentUserSource.value;
   }
 
-  register(model: any) {
-    return this.http.post(this.baseUrl + 'account/register', model).pipe(
-      map((user: User) => {
-        if(user) {
-          this.setCurrentUser(user, false);
-          this.presenceService.createHubConnection(user);
-        }
-      })
-    );
+  login(model: { username: string, password: string, rememberMe: boolean }) {
+    return this.http.post<User>(this.baseUrl + 'login', model).pipe(tap(user => this.signIn(user, model.rememberMe)));
   }
 
-  setCurrentUser(user: User, rememberMe: boolean) {
-    user.roles = [];
-    const roles = this.getDecodedToken(user.token).role;
-    Array.isArray(roles) ? user.roles = roles : user.roles.push(roles);
-    sessionStorage.setItem('user', JSON.stringify(user));
-    if(rememberMe) localStorage.setItem('user', JSON.stringify(user));
-    this.currentUserSource.next(user);
+  register(model: object) {
+    return this.http.post<User>(this.baseUrl + 'register', model).pipe(tap(user => this.signIn(user)));
+  }
+
+  /** Signs in the user this browser remembers, if there is one. */
+  restore() {
+    const user: User = JSON.parse(sessionStorage.getItem('user') ?? localStorage.getItem('user'));
+    if(user) this.signIn(user);
   }
 
   logout() {
@@ -55,7 +47,11 @@ export class AccountService {
     this.presenceService.stopHubConnection();
   }
 
-  getDecodedToken(token) {
-    return JSON.parse(atob(token.split('.')[1]));
+  private signIn(user: User, rememberMe = false) {
+    user.roles = rolesFromToken(user.token);
+    sessionStorage.setItem('user', JSON.stringify(user));
+    if(rememberMe) localStorage.setItem('user', JSON.stringify(user));
+    this.currentUserSource.next(user);
+    this.presenceService.createHubConnection(user);
   }
 }

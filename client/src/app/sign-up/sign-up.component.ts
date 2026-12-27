@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { AbstractControl, UntypedFormControl, UntypedFormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AccountService } from '../services/account.service';
 
@@ -9,8 +9,8 @@ import { AccountService } from '../services/account.service';
     standalone: false
 })
 export class SignUpComponent implements OnInit {
-  signUpForm: UntypedFormGroup;
-  validationErrors: string[] = [];
+  signUpForm: FormGroup;
+  errors: string[] = [];
   fields = [
     { name: 'firstName', label: 'SignUp.FirstName', type: 'text', autocomplete: 'given-name', wide: false },
     { name: 'lastName', label: 'SignUp.LastName', type: 'text', autocomplete: 'family-name', wide: false },
@@ -35,13 +35,13 @@ export class SignUpComponent implements OnInit {
   }
 
   initializeForm() {
-    this.signUpForm = new UntypedFormGroup({
-      firstName: new UntypedFormControl('', Validators.required),
-      lastName: new UntypedFormControl('', Validators.required),
-      email: new UntypedFormControl('', [Validators.required, Validators.email]),
-      username: new UntypedFormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(32)]),
-      password: new UntypedFormControl('', [Validators.required, Validators.minLength(7), Validators.maxLength(32), this.containsAllTypes()]),
-      confirmPassword: new UntypedFormControl('', [Validators.required, this.matchValues('password')])
+    this.signUpForm = new FormGroup({
+      firstName: new FormControl('', Validators.required),
+      lastName: new FormControl('', Validators.required),
+      email: new FormControl('', [Validators.required, Validators.email]),
+      username: new FormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(32)]),
+      password: new FormControl('', [Validators.required, Validators.minLength(7), Validators.maxLength(32), this.containsAllTypes()]),
+      confirmPassword: new FormControl('', [Validators.required, this.matchValues('password')])
     });
     this.signUpForm.controls.password.valueChanges.subscribe(() => {
       this.signUpForm.controls.confirmPassword.updateValueAndValidity();
@@ -72,7 +72,7 @@ export class SignUpComponent implements OnInit {
     this.accountService.register(this.signUpForm.value).subscribe(response => {
       this.router.navigateByUrl('/');
     }, error => {
-      this.validationErrors = Array.isArray(error) ? error : ['Errors.TryAgain'];
+      this.errors = error;
     });
   }
 }

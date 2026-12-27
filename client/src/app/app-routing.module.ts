@@ -3,10 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { UsersComponent } from './admin/users/users.component';
 import { NotFoundComponent } from './errors/not-found/not-found.component';
 import { ServerErrorComponent } from './errors/server-error/server-error.component';
-import { AdminGuard } from './guards/admin.guard';
-import { AuthGuard } from './guards/auth.guard';
-import { ModeratorGuard } from './guards/moderator.guard';
-import { UnauthGuard } from './guards/unauth.guard';
+import { guest, hasRole, signedIn, taskTab } from './guards/guards';
 import { HomeComponent } from './home/home.component';
 import { MemberDetailComponent } from './members/member-detail/member-detail.component';
 import { VerifyTaskDetailComponent } from './moderator/verify-task-detail/verify-task-detail.component';
@@ -24,29 +21,27 @@ const routes: Routes = [
   {path: '', component: HomeComponent},
   {path: 'tasks', component: TasksComponent},
   {path: 'competitions', component: CompetitionsComponent},
-  {path: 'tasks/:nameTag/statement', component: TaskDetailComponent},
-  {path: 'tasks/add-task', component: TaskAddingComponent},
+  {path: 'tasks/:nameTag/:tab', component: TaskDetailComponent, canActivate: [taskTab]},
   {path: 'not-found', component: NotFoundComponent},
   {path: 'server-error', component: ServerErrorComponent},
   {path: 'members/:username', component: MemberDetailComponent},
   {
     path: '',
     runGuardsAndResolvers: 'always',
-    canActivate: [AuthGuard],
+    canActivate: [signedIn],
     children: [
       {path: 'solutions', component: SolutionsComponent},
       {path: 'solutions/:id', component: SolutionDetailComponent},
-      {path: 'tasks/:nameTag/solutions', component: TaskDetailComponent},
-      {path: 'tasks/:nameTag/submit', component: TaskDetailComponent},
-      {path: 'moderator/verify-tasks', component: VerifyTasksComponent, canActivate: [ModeratorGuard]},
-      {path: 'moderator/verify-tasks/:nameTag', component: VerifyTaskDetailComponent, canActivate: [ModeratorGuard]},
-      {path: 'admin/users', component: UsersComponent, canActivate: [AdminGuard]}
+      {path: 'tasks/add-task', component: TaskAddingComponent},
+      {path: 'moderator/verify-tasks', component: VerifyTasksComponent, canActivate: [hasRole('Admin', 'Moderator')]},
+      {path: 'moderator/verify-tasks/:nameTag', component: VerifyTaskDetailComponent, canActivate: [hasRole('Admin', 'Moderator')]},
+      {path: 'admin/users', component: UsersComponent, canActivate: [hasRole('Admin')]}
     ]
   },
   {
     path: '',
     runGuardsAndResolvers: 'always',
-    canActivate: [UnauthGuard],
+    canActivate: [guest],
     children: [
       {path: 'sign_up', component: SignUpComponent},
       {path: 'sign_in', component: SignInComponent},
