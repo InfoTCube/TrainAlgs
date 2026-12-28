@@ -54,6 +54,46 @@ public class TaskRepository : ITaskRepository
         return task;
     }
 
+    public async Task<DailyTaskDto> GetDailyTaskAsync(string username, DateOnly today)
+    {
+        if(!await _context.DailyTasks.AnyAsync(daily => daily.Date == today))
+        {
+            // The one that waited longest, at random among those that never had their day
+            var next = await _context.Tasks.Where(VisibleToAll(DateTime.UtcNow))
+                .OrderBy(task => _context.DailyTasks.Where(daily => daily.TaskId == task.Id).Max(daily => (DateOnly?)daily.Date))
+                .ThenBy(task => EF.Functions.Random())
+                .Select(task => task.Id).FirstOrDefaultAsync();
+            if(next == 0) return null;
+            var picked = new DailyTask { Date = today, TaskId = next };
+            _context.DailyTasks.Add(picked);
+            try { await _context.SaveChangesAsync(); }
+            catch(DbUpdateException) { _context.Entry(picked).State = EntityState.Detached; } // somebody else asked at the same moment
+        }
+
+        var task = await _context.DailyTasks.Where(daily => daily.Date == today)
+            .Select(daily => new DailyTaskDto { NameTag = daily.Task.NameTag, Name = daily.Task.Name, Tags = daily.Task.Tags }).SingleOrDefaultAsync();
+        if(task is null || username is null) return task;
+
+        var solved = (await _context.DailyTasks
+            .SelectMany(daily => daily.Task.Solutions.Where(s => s.Author.UserName == username && s.Points == 100), (daily, s) => new { daily.Date, Sent = s.Date })
+            .ToListAsync())
+            .Where(s => DateOnly.FromDateTime(s.Sent) == s.Date).Select(s => s.Date).ToHashSet();
+        task.SolvedToday = solved.Contains(today);
+        for(var day = task.SolvedToday ? today : today.AddDays(-1); solved.Contains(day); day = day.AddDays(-1)) task.Streak++;
+        return task;
+    }
+
+    // ponytail: every task at once, fine for a few hundred
+    public Task<List<StationDto>> GetMapAsync(string username) => _context.Tasks
+        .Where(VisibleToAll(DateTime.UtcNow))
+        .OrderByDescending(task => task.Solutions.Any() ? task.Solutions.Average(s => (double)s.Points) : 0).ThenBy(task => task.Id)
+        .Select(task => new StationDto
+        {
+            NameTag = task.NameTag, Name = task.Name, Tags = task.Tags,
+            Solved = task.Solutions.Any(s => s.Author.UserName == username && s.Points == 100)
+        })
+        .ToListAsync();
+
     public Task<AlgTask> GetTaskToEditAsync(string nameTag) => _context.Tasks
         .Include("TestGroups.Tests")
         .Include(task => task.Author)
