@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, Input, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { filter, interval } from 'rxjs';
 import { countdown } from '../models/competition';
 import { Duel } from '../models/duel';
@@ -28,7 +28,7 @@ export class DuelComponent implements OnInit {
   private readonly pageCode = inject(ActivatedRoute).snapshot.paramMap.get('code');
   private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private readonly duelsService: DuelsService, private readonly presenceService: PresenceService) { }
+  constructor(private readonly duelsService: DuelsService, private readonly presenceService: PresenceService, private readonly router: Router) { }
 
   ngOnInit(): void {
     if(!this.code) {
@@ -48,6 +48,13 @@ export class DuelComponent implements OnInit {
     });
   }
 
+  cancel() {
+    this.duelsService.cancel(this.code).subscribe({
+      next: () => this.router.navigateByUrl('/duels'),
+      error: errors => this.errors = errors
+    });
+  }
+
   async copy(input: HTMLInputElement) {
     input.select();
     // Browsers give the clipboard only to HTTPS pages. Elsewhere the link stays selected, ready for Ctrl+C.
@@ -60,7 +67,10 @@ export class DuelComponent implements OnInit {
         this.duel = duel;
         this.tick(0);
       },
-      error: errors => this.errors = errors
+      error: errors => {
+        this.errors = errors;
+        if(this.duel?.state == 'Waiting') this.duel = undefined; // declined or taken back
+      }
     });
   }
 

@@ -8,13 +8,19 @@
     }
   } @else if (duel.state == 'Waiting') {
     @if (duel.players[0].username == me) {
-      <h1>{{ 'Duels.Invite' | translate }}</h1>
-      <p class="mt-3 max-w-[70ch]">{{ 'Duels.InviteAbout' | translate: { minutes: duel.minutes } }}</p>
-      <div class="mt-6 flex max-w-2xl flex-wrap gap-3">
-        <input class="field min-w-0 flex-1" readonly [value]="link" [attr.aria-label]="'Duels.Link' | translate" #input (focus)="input.select()">
-        <button type="button" class="btn btn-primary" (click)="copy(input)">{{ (copied ? 'Duels.Copied' : 'Duels.Copy') | translate }}</button>
-      </div>
+      <h1>{{ (duel.invited ? 'Duels.InvitedFriend' : 'Duels.Invite') | translate: { username: duel.invited } }}</h1>
+      <p class="mt-3 max-w-[70ch]">{{ (duel.invited ? 'Duels.InvitedFriendAbout' : 'Duels.InviteAbout') | translate: { username: duel.invited, minutes: duel.minutes } }}</p>
+      @if (!duel.invited) {
+        <div class="mt-6 flex max-w-2xl flex-wrap gap-3">
+          <input class="field min-w-0 flex-1" readonly [value]="link" [attr.aria-label]="'Duels.Link' | translate" #input (focus)="input.select()">
+          <button type="button" class="btn btn-primary" (click)="copy(input)">{{ (copied ? 'Duels.Copied' : 'Duels.Copy') | translate }}</button>
+        </div>
+      }
       <output class="mt-6 block text-muted">{{ 'Duels.WaitingForRival' | translate }}</output>
+      <button type="button" class="btn mt-6" (click)="cancel()">{{ 'Duels.Cancel' | translate }}</button>
+      @for (error of errors; track error) {
+        <p class="error" role="alert">{{ error | translate }}</p>
+      }
     } @else {
       <h1>{{ 'Duels.Invites' | translate: { username: duel.players[0].username } }}</h1>
       <p class="mt-3 max-w-[70ch]">{{ 'Duels.JoinAbout' | translate: { minutes: duel.minutes } }}
@@ -22,7 +28,12 @@
           {{ 'Tasks.Tasks.Topic' | translate }}: {{ 'Tags.' + duel.tag | translate }}.
         }
       </p>
-      <button type="button" class="btn btn-primary mt-6" (click)="join()">{{ 'Duels.Join' | translate }}</button>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="button" class="btn btn-primary" (click)="join()">{{ 'Duels.Join' | translate }}</button>
+        @if (duel.invited) {
+          <button type="button" class="btn" (click)="cancel()">{{ 'Friends.Decline' | translate }}</button>
+        }
+      </div>
       @for (error of errors; track error) {
         <p class="error" role="alert">{{ error | translate }}</p>
       }

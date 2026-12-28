@@ -5,7 +5,13 @@
   &:hover { text-decoration: underline; text-underline-offset: 6px; }
   &.active { border-bottom-color: var(--signal); }
 
-  @screen md { @apply w-auto; min-height: 64px; }
+  @screen lg { @apply w-auto; min-height: 64px; }
+}
+
+/* How many requests or invitations wait for an answer */
+.badge {
+  @apply ml-1.5 inline-block min-w-[1.5rem] rounded-full bg-signal px-1.5 text-center text-[15px] font-bold leading-6;
+  color: #171b3d;
 }
 
 progress {

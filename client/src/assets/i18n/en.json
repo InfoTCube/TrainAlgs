@@ -334,7 +334,7 @@
   },
   "Duels": {
     "Title": "Duels",
-    "About": "Invite somebody with a link. You both get the same task at the same moment, and whoever solves it first wins. When the time is up, more points win.",
+    "About": "Invite a friend, or anybody with a link. You both get the same task at the same moment, and whoever solves it first wins. When the time is up, more points win.",
     "Length": "Time",
     "AnyTopic": "Any",
     "Create": "Create a duel",
@@ -363,7 +363,13 @@
     "Checking": "Checking a solution…",
     "Solve": "Solve the task",
     "SeeTask": "Open the task",
-    "Another": "Play another one"
+    "Another": "Play another one",
+    "Invitations": "Invitations",
+    "See": "See the invitation",
+    "Anybody": "Anybody with the link",
+    "InvitedFriend": "You invited {{username}}",
+    "InvitedFriendAbout": "{{username}} will find the invitation under Duels. The duel starts as soon as they accept, and you will have {{minutes}} minutes.",
+    "Cancel": "Cancel the duel"
   },
   "Map": {
     "Title": "Map of topics",
@@ -388,5 +394,25 @@
     "Competition": "Competition",
     "Change": "Change",
     "Rating": "Rating"
+  },
+  "Friends": {
+    "Title": "Friends",
+    "Yours": "Your friends",
+    "Incoming": "They want to be your friends",
+    "Sent": "Waiting for their answer",
+    "Nobody": "Nobody yet. Find somebody below.",
+    "Find": "Find people",
+    "Search": "Search",
+    "You": "That's you",
+    "Add": "Add friend",
+    "Accept": "Accept",
+    "Decline": "Decline",
+    "RequestSent": "Request sent",
+    "TakeBack": "Take back",
+    "Remove": "Remove friend",
+    "AreYouSure": "You will disappear from each other's friends.",
+    "Duel": "Invite to a duel",
+    "DuelShort": "Duel",
+    "Waiting": "Waiting for your answer"
   }
 }

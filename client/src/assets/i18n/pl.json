@@ -334,7 +334,7 @@
   },
   "Duels": {
     "Title": "Pojedynki",
-    "About": "Zaproś kogoś linkiem. Dostaniecie to samo zadanie w tej samej chwili, a wygra ta osoba, która rozwiąże je pierwsza. Gdy skończy się czas, liczą się punkty.",
+    "About": "Zaproś kogoś ze znajomych albo dowolną osobę linkiem. Dostaniecie to samo zadanie w tej samej chwili, a wygra ta osoba, która rozwiąże je pierwsza. Gdy skończy się czas, liczą się punkty.",
     "Length": "Czas",
     "AnyTopic": "Dowolny",
     "Create": "Utwórz pojedynek",
@@ -363,7 +363,13 @@
     "Checking": "Sprawdzanie rozwiązania…",
     "Solve": "Rozwiąż zadanie",
     "SeeTask": "Otwórz zadanie",
-    "Another": "Zagraj jeszcze raz"
+    "Another": "Zagraj jeszcze raz",
+    "Invitations": "Zaproszenia",
+    "See": "Zobacz zaproszenie",
+    "Anybody": "Dowolna osoba z linkiem",
+    "InvitedFriend": "Zaproszenie dla {{username}} wysłane",
+    "InvitedFriendAbout": "{{username}} znajdzie zaproszenie w zakładce Pojedynki. Pojedynek zacznie się od razu po jego przyjęciu i potrwa {{minutes}} min.",
+    "Cancel": "Odwołaj pojedynek"
   },
   "Map": {
     "Title": "Mapa tematów",
@@ -388,5 +394,25 @@
     "Competition": "Konkurs",
     "Change": "Zmiana",
     "Rating": "Rating"
+  },
+  "Friends": {
+    "Title": "Znajomi",
+    "Yours": "Twoi znajomi",
+    "Incoming": "Chcą dodać Cię do znajomych",
+    "Sent": "Czekasz na ich odpowiedź",
+    "Nobody": "Jeszcze nikogo tu nie ma. Znajdź kogoś poniżej.",
+    "Find": "Znajdź ludzi",
+    "Search": "Szukaj",
+    "You": "To Ty",
+    "Add": "Dodaj do znajomych",
+    "Accept": "Przyjmij",
+    "Decline": "Odrzuć",
+    "RequestSent": "Zaproszenie wysłane",
+    "TakeBack": "Cofnij",
+    "Remove": "Usuń ze znajomych",
+    "AreYouSure": "Znikniecie ze swoich list znajomych.",
+    "Duel": "Zaproś na pojedynek",
+    "DuelShort": "Pojedynek",
+    "Waiting": "Czeka na Twoją odpowiedź"
   }
 }

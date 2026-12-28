@@ -6,6 +6,7 @@ import { ResetPasswordComponent } from './account/reset-password.component';
 import { MyWorkComponent } from './my-work/my-work.component';
 import { DuelComponent } from './duels/duel.component';
 import { DuelsComponent } from './duels/duels.component';
+import { FriendsComponent } from './friends/friends.component';
 import { MapComponent } from './map/map.component';
 import { UsersComponent } from './admin/users/users.component';
 import { NotFoundComponent } from './errors/not-found/not-found.component';
@@ -51,6 +52,7 @@ const routes: Routes = [
     children: [
       {path: 'duels', component: DuelsComponent},
       {path: 'duels/:code', component: DuelComponent},
+      {path: 'friends', component: FriendsComponent},
       {path: 'my-work', component: MyWorkComponent},
       {path: 'solutions', component: SolutionsComponent},
       {path: 'solutions/:id', component: SolutionDetailComponent},

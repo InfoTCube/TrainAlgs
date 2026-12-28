@@ -2,8 +2,33 @@
   <h1>{{ 'Duels.Title' | translate }}</h1>
   <p class="mt-3 max-w-[70ch]">{{ 'Duels.About' | translate }}</p>
 
+  @let friends = friends$ | async;
+  @if (friends?.duels.length) {
+    <h2 class="mb-2 mt-10">{{ 'Duels.Invitations' | translate }}</h2>
+    <ul class="border-t border-line">
+      @for (duel of friends.duels; track duel.code) {
+        <li class="flex flex-wrap items-center justify-between gap-4 border-b border-line py-4">
+          <p class="text-xl font-semibold">{{ 'Duels.Invites' | translate: { username: duel.username } }}, {{ duel.minutes }} min</p>
+          <div class="flex flex-wrap gap-3">
+            <a class="btn btn-primary" [routerLink]="['/duels', duel.code]">{{ 'Duels.See' | translate }}</a>
+            <button type="button" class="btn" (click)="decline(duel.code)">{{ 'Friends.Decline' | translate }}</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
   <form class="mt-8 flex flex-wrap items-end gap-4" (ngSubmit)="create()">
-    <div class="w-full sm:w-48">
+    <div class="w-full sm:w-64">
+      <label class="label" for="friend">{{ 'Duels.Rival' | translate }}</label>
+      <select class="field" id="friend" name="friend" [(ngModel)]="friend">
+        <option [ngValue]="null">{{ 'Duels.Anybody' | translate }}</option>
+        @for (item of friends?.friends; track item.username) {
+          <option [ngValue]="item.username">{{ item.username }}</option>
+        }
+      </select>
+    </div>
+    <div class="w-full sm:w-32">
       <label class="label" for="minutes">{{ 'Duels.Length' | translate }}</label>
       <select class="field" id="minutes" name="minutes" [(ngModel)]="minutes">
         @for (value of [15, 30, 60, 90]; track value) {

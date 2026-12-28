@@ -1,0 +1,84 @@
+<div class="page">
+  <h1>{{ 'Friends.Title' | translate }}</h1>
+  @let friends = friends$ | async;
+  @if (friends) {
+    @for (list of [{ title: 'Friends.Incoming', names: friends.incoming }, { title: 'Friends.Sent', names: friends.sent }]; track list.title) {
+      @if (list.names.length) {
+        <h2 class="mb-2 mt-10">{{ list.title | translate }}</h2>
+        <ul class="border-t border-line">
+          @for (name of list.names; track name) {
+            <li class="flex flex-wrap items-center justify-between gap-4 border-b border-line py-4">
+              <a class="link text-xl font-semibold" [routerLink]="['/members', name]">{{ name }}</a>
+              <app-friend-button [username]="name"></app-friend-button>
+            </li>
+          }
+        </ul>
+      }
+    }
+
+    <h2 class="mb-2 mt-10">{{ 'Friends.Yours' | translate }}</h2>
+    @if (friends.friends.length) {
+      <div class="overflow-x-auto">
+        <table class="board">
+          <thead>
+            <tr>
+              <th scope="col" class="w-full">{{ 'SignIn.Username' | translate }}</th>
+              <th scope="col" class="num hidden sm:table-cell">{{ 'Ranks.Rating' | translate }}</th>
+              <th scope="col" class="num hidden sm:table-cell">{{ 'Members.MemberDetail.SolvedTasks' | translate }}</th>
+              <th scope="col"><span class="sr-only">{{ 'Friends.Duel' | translate }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (friend of friends.friends; track friend.username) {
+              <tr>
+                <td>
+                  <a class="link font-semibold" [routerLink]="['/members', friend.username]">{{ friend.username }}</a>
+                  <span class="block text-[15px] text-muted">
+                    @if ((onlineUsers$ | async).includes(friend.username)) {
+                      <span class="ok">{{ 'Members.MemberDetail.OnlineNow' | translate }}</span>
+                    } @else {
+                      {{ 'Members.MemberDetail.LastActive' | translate }} {{ friend.lastActive | timeago }}
+                    }
+                  </span>
+                </td>
+                <td class="num hidden sm:table-cell">{{ friend.rating ?? '–' }}</td>
+                <td class="num hidden sm:table-cell">{{ friend.solved }}</td>
+                <td><a class="btn whitespace-nowrap" routerLink="/duels" [queryParams]="{ friend: friend.username }" [attr.aria-label]="('Friends.Duel' | translate) + ': ' + friend.username">{{ 'Friends.DuelShort' | translate }}</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p>{{ 'Friends.Nobody' | translate }}</p>
+    }
+  }
+
+  <h2 class="mt-12">{{ 'Friends.Find' | translate }}</h2>
+  <form class="mt-3 flex max-w-xl flex-wrap items-end gap-3" (ngSubmit)="search()">
+    <div class="min-w-0 flex-1">
+      <label class="label" for="search">{{ 'Admin.Users.TypeUsername' | translate }}</label>
+      <input class="field" id="search" name="search" type="search" autocomplete="off" [(ngModel)]="text">
+    </div>
+    <button type="submit" class="btn btn-primary" [disabled]="text.trim().length < 3">{{ 'Friends.Search' | translate }}</button>
+  </form>
+  <div aria-live="polite">
+    @if (found?.length) {
+      <ul class="mt-6 border-t border-line">
+        @for (user of found | paginate: {id: 'people', itemsPerPage: pagination.itemsPerPage, currentPage: pagination.currentPage, totalItems: pagination.totalItems}; track user.username) {
+          <li class="flex min-h-[77px] flex-wrap items-center justify-between gap-4 border-b border-line py-4">
+            <a class="link text-xl font-semibold" [routerLink]="['/members', user.username]">{{ user.username }}</a>
+            @if (user.username == me) {
+              <span class="text-muted">{{ 'Friends.You' | translate }}</span>
+            } @else {
+              <app-friend-button [username]="user.username"></app-friend-button>
+            }
+          </li>
+        }
+      </ul>
+      <app-pager name="people" (changed)="pageChanged($event)"></app-pager>
+    } @else if (found) {
+      <p class="mt-6">{{ 'Admin.Users.NoUsersFound' | translate }}</p>
+    }
+  </div>
+</div>
