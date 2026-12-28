@@ -5,7 +5,9 @@
     <p class="mt-3 text-muted">{{ language.name }}, {{ solution.date | date:'yyyy-MM-dd HH:mm:ss' }}</p>
 
     <p class="mt-6 font-display text-3xl font-bold" aria-live="polite">
-      @if (tone(solution.points, solution.status) != 'wait') {
+      @if (solution.resultsDate) {
+        <span class="mr-4">{{ 'Solutions.SolutionDetail.HiddenUntil' | translate: { date: solution.resultsDate | date:'yyyy-MM-dd HH:mm' } }}</span>
+      } @else if (tone(solution.points, solution.status) != 'wait') {
         <span class="mr-4 tabular-nums" [class]="tone(solution.points)">{{ 'Solutions.SolutionDetail.Score' | translate: { points: solution.points } }}</span>
       }
       @if (!stops.length) {
@@ -15,7 +17,7 @@
 
     @if (stops.length) {
       <app-test-line class="mt-6 block" [stops]="stops" [animated]="live"></app-test-line>
-    } @else if (tone(solution.points, solution.status) == 'wait') {
+    } @else if (solution.status.startsWith('Waiting')) {
       <p class="mt-2">{{ 'Solutions.SolutionDetail.Waiting' | translate }}</p>
     }
 

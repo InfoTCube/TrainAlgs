@@ -1,9 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { ListedCompetitions } from '../models/listedCompetitions';
+import { Competition, ListedCompetition, RankingRow } from '../models/competition';
 import { ListingParams } from '../models/listingParams';
 import { getPage } from './page';
+import { NewTask } from './tasks.service';
+
+export interface NewCompetition {
+  name: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  submissionsLimit: number;
+  tasks: NewTask[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +24,22 @@ export class CompetitionsService {
   constructor(private http: HttpClient) { }
 
   getCompetitions(params: ListingParams) {
-    return getPage<ListedCompetitions>(this.http, this.baseUrl, params);
+    return getPage<ListedCompetition>(this.http, this.baseUrl, params);
+  }
+
+  getCompetition(id: number) {
+    return this.http.get<Competition>(this.baseUrl + '/' + id);
+  }
+
+  getRanking(id: number) {
+    return this.http.get<RankingRow[]>(this.baseUrl + '/' + id + '/ranking');
+  }
+
+  join(id: number) {
+    return this.http.post(this.baseUrl + '/' + id + '/join', {});
+  }
+
+  addCompetition(competition: NewCompetition) {
+    return this.http.post(this.baseUrl, competition);
   }
 }

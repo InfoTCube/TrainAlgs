@@ -4,6 +4,10 @@ import { UsersComponent } from './admin/users/users.component';
 import { NotFoundComponent } from './errors/not-found/not-found.component';
 import { ServerErrorComponent } from './errors/server-error/server-error.component';
 import { guest, hasRole, signedIn, taskTab } from './guards/guards';
+import { CompetitionAddingComponent } from './competitions/competition-adding/competition-adding.component';
+import { CompetitionDetailComponent } from './competitions/competition-detail/competition-detail.component';
+import { VerifyCompetitionsComponent } from './moderator/verify-competitions/verify-competitions.component';
+import { VerifyCompetitionDetailComponent } from './moderator/verify-competition-detail/verify-competition-detail.component';
 import { HomeComponent } from './home/home.component';
 import { MemberDetailComponent } from './members/member-detail/member-detail.component';
 import { VerifyTaskDetailComponent } from './moderator/verify-task-detail/verify-task-detail.component';
@@ -22,6 +26,8 @@ const routes: Routes = [
   {path: 'tasks', component: TasksComponent},
   {path: 'competitions', component: CompetitionsComponent},
   {path: 'tasks/:nameTag/:tab', component: TaskDetailComponent, canActivate: [taskTab]},
+  {path: 'competitions/add', component: CompetitionAddingComponent, canActivate: [signedIn]},
+  {path: 'competitions/:id', component: CompetitionDetailComponent},
   {path: 'not-found', component: NotFoundComponent},
   {path: 'server-error', component: ServerErrorComponent},
   {path: 'members/:username', component: MemberDetailComponent},
@@ -35,6 +41,8 @@ const routes: Routes = [
       {path: 'tasks/add-task', component: TaskAddingComponent},
       {path: 'moderator/verify-tasks', component: VerifyTasksComponent, canActivate: [hasRole('Admin', 'Moderator')]},
       {path: 'moderator/verify-tasks/:nameTag', component: VerifyTaskDetailComponent, canActivate: [hasRole('Admin', 'Moderator')]},
+      {path: 'moderator/verify-competitions', component: VerifyCompetitionsComponent, canActivate: [hasRole('Admin', 'Moderator')]},
+      {path: 'moderator/verify-competitions/:id', component: VerifyCompetitionDetailComponent, canActivate: [hasRole('Admin', 'Moderator')]},
       {path: 'admin/users', component: UsersComponent, canActivate: [hasRole('Admin')]}
     ]
   },

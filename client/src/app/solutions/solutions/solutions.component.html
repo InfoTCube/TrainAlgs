@@ -21,7 +21,7 @@
               <td class="min-w-[12rem] font-semibold">{{ solution.algTaskName }}</td>
               <td>{{ languageById(solution.language).name }}</td>
               <td class="whitespace-nowrap">{{ solution.status }}</td>
-              <td class="num" [class]="tone(solution.points, solution.status)">{{ solution.points }}</td>
+              <td class="num" [class]="tone(solution.points, solution.status)">{{ solution.points ?? ('Solutions.Solutions.Hidden' | translate) }}</td>
             </tr>
           }
         </tbody>

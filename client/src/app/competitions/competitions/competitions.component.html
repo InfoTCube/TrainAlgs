@@ -1,5 +1,10 @@
 <div class="page">
-  <h1>{{ 'Menu.Competitions' | translate }}</h1>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1>{{ 'Menu.Competitions' | translate }}</h1>
+    @if (accountService.currentUser$ | async) {
+      <a routerLink="/competitions/add" class="btn">{{ 'Competitions.Adding.Title' | translate }}</a>
+    }
+  </div>
   @if (comps?.length && pagination) {
     <div class="mt-6 overflow-x-auto">
       <table class="board">
@@ -13,8 +18,8 @@
         </thead>
         <tbody>
           @for (comp of comps | paginate: {id: 'competitions', itemsPerPage: pagination.itemsPerPage, currentPage: pagination.currentPage, totalItems: pagination.totalItems}; track comp.id) {
-            <tr>
-              <td class="font-semibold">{{ comp.name }}</td>
+            <tr class="go">
+              <td><a class="row font-semibold" [routerLink]="['/competitions', comp.id]">{{ comp.name }}</a></td>
               <td class="whitespace-nowrap tabular-nums">{{ comp.startDate | date:'yyyy-MM-dd HH:mm' }}</td>
               <td class="whitespace-nowrap tabular-nums">{{ comp.endDate | date:'yyyy-MM-dd HH:mm' }}</td>
               <td [class.ok]="status(comp) == 'Active'">{{ 'Competitions.Competitions.' + status(comp) | translate }}</td>

@@ -36,6 +36,12 @@ import { TaskAddingComponent } from './tasks/task-adding/task-adding.component';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { CompetitionAddingComponent } from './competitions/competition-adding/competition-adding.component';
+import { CompetitionDetailComponent } from './competitions/competition-detail/competition-detail.component';
+import { ModeratorTabsComponent } from './moderator/moderator-tabs.component';
+import { VerifyCompetitionsComponent } from './moderator/verify-competitions/verify-competitions.component';
+import { VerifyCompetitionDetailComponent } from './moderator/verify-competition-detail/verify-competition-detail.component';
+import { TaskFormComponent } from './modules/task-form/task-form.component';
 import { UsersComponent } from './admin/users/users.component';
 import { CompetitionsComponent } from './competitions/competitions/competitions.component';
 
@@ -63,6 +69,12 @@ import { CompetitionsComponent } from './competitions/competitions/competitions.
         VerifyTaskDetailComponent,
         TaskAddingComponent,
         CompetitionsComponent,
+        CompetitionAddingComponent,
+        CompetitionDetailComponent,
+        ModeratorTabsComponent,
+        VerifyCompetitionsComponent,
+        VerifyCompetitionDetailComponent,
+        TaskFormComponent,
         UsersComponent
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,

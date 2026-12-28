@@ -1,0 +1,29 @@
+<div class="page">
+  <app-moderator-tabs></app-moderator-tabs>
+  @if (competitions?.length && pagination) {
+    <div class="mt-6 overflow-x-auto">
+      <table class="board">
+        <thead>
+          <tr>
+            <th scope="col" class="w-full">{{ 'Competitions.Competitions.Name' | translate }}</th>
+            <th scope="col">{{ 'Competitions.Competitions.Start' | translate }}</th>
+            <th scope="col">{{ 'Competitions.Competitions.End' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (comp of competitions | paginate: {id: 'verify-competitions', itemsPerPage: pagination.itemsPerPage, currentPage: pagination.currentPage, totalItems: pagination.totalItems}; track comp.id) {
+            <tr class="go">
+              <td><a class="row font-semibold" [routerLink]="['/moderator/verify-competitions', comp.id]">{{ comp.name }}</a></td>
+              <td class="whitespace-nowrap tabular-nums">{{ comp.startDate | date:'yyyy-MM-dd HH:mm' }}</td>
+              <td class="whitespace-nowrap tabular-nums">{{ comp.endDate | date:'yyyy-MM-dd HH:mm' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pager name="verify-competitions" (changed)="pageChanged($event)"></app-pager>
+  }
+  @if (competitions?.length === 0) {
+    <p class="mt-6">{{ 'Moderator.VerifyTasks.ThereAreNoTasksToVerify' | translate }}</p>
+  }
+</div>

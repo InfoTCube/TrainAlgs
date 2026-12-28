@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { ListedCompetitions } from 'src/app/models/listedCompetitions';
+import { ListedCompetition, statusOf } from 'src/app/models/competition';
+import { AccountService } from 'src/app/services/account.service';
 import { ListingParams } from 'src/app/models/listingParams';
 import { Pagination } from 'src/app/models/pagination';
 import { CompetitionsService } from 'src/app/services/competitions.service';
@@ -10,11 +11,12 @@ import { CompetitionsService } from 'src/app/services/competitions.service';
     standalone: false
 })
 export class CompetitionsComponent implements OnInit {
-  comps: ListedCompetitions[];
+  comps: ListedCompetition[];
   pagination: Pagination;
   params = new ListingParams();
+  status = statusOf;
 
-  constructor(private competitionsService: CompetitionsService) { }
+  constructor(private competitionsService: CompetitionsService, public accountService: AccountService) { }
 
   ngOnInit(): void {
     this.load();
@@ -30,11 +32,5 @@ export class CompetitionsComponent implements OnInit {
   pageChanged(page: number) {
     this.params.pageNumber = page;
     this.load();
-  }
-
-  status(comp: ListedCompetitions): 'Active' | 'Past' | 'Future' {
-    const now = Date.now();
-    if(now < Date.parse(comp.startDate.toString())) return 'Future';
-    return now > Date.parse(comp.endDate.toString()) ? 'Past' : 'Active';
   }
 }

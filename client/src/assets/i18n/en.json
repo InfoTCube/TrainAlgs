@@ -107,7 +107,8 @@
       "Language": "Language",
       "Status": "Status",
       "Points": "Points",
-      "ThereAreNoSolutionsToDisplay": "You haven't submitted anything here yet."
+      "ThereAreNoSolutionsToDisplay": "You haven't submitted anything here yet.",
+      "Hidden": "Hidden"
     },
     "SolutionDetail": {
       "Test": "Test",
@@ -120,7 +121,8 @@
       "InitialTestingReport": "Example tests",
       "FinalTestingReport": "Scored tests",
       "Waiting": "The judge is running your code. The result appears here by itself.",
-      "Score": "{{points}} of 100 points"
+      "Score": "{{points}} of 100 points",
+      "HiddenUntil": "Your score appears on {{date}}"
     }
   },
   "Competitions": {
@@ -133,6 +135,34 @@
       "Future": "Future",
       "Start": "Start",
       "End": "End"
+    },
+    "Adding": {
+      "Title": "Create a competition",
+      "Moderation": "A moderator checks every competition before it appears on the list. Nobody sees the tasks before the start.",
+      "Limit": "Submissions per task",
+      "Description": "Description",
+      "Task": "Task",
+      "AddTask": "Add another task",
+      "DeleteTask": "Delete task",
+      "FillInAll": "Fill in the name, description, dates, limit and every task's name, limits and content."
+    },
+    "Detail": {
+      "Participants": "Participants",
+      "Organizer": "Organizer",
+      "StartsIn": "Starts in",
+      "EndsIn": "Ends in",
+      "Ended": "This competition has ended",
+      "Join": "Join",
+      "SignInToJoin": "Sign in to join",
+      "Joined": "You're taking part",
+      "Rules": "You can submit {{limit}} times to each task, and your best result counts. You see the example tests right away and the score when the competition ends.",
+      "SubmissionsLeft": "Submissions left: {{count}}",
+      "ResultsAtEnd": "Scores appear when the competition ends.",
+      "TasksAtStart": "The tasks appear when the competition starts.",
+      "TasksForParticipants": "Join to see the tasks. Everyone else can solve them after the end.",
+      "Ranking": "Ranking",
+      "Place": "Place",
+      "NobodyJoined": "Nobody took part."
     }
   },
   "SignIn": {
@@ -178,9 +208,10 @@
       "Verify": "Verify",
       "Close": "Cancel",
       "AreYouSureYouWantToVerifyATask": "Everyone will see this task once you verify it.",
-      "ThereAreNoTasksToVerify": "Nothing is waiting for verification.",
-      "Title": "Tasks to verify"
-    }
+      "ThereAreNoTasksToVerify": "Nothing is waiting for verification."
+    },
+    "Title": "Waiting for verification",
+    "VerifyCompetition": "Everyone will see this competition once you verify it. Its tasks stay hidden until the start."
   },
   "Admin": {
     "Users": {

@@ -7,5 +7,9 @@ export interface AlgTask {
     timeLimit: number;
     memoryLimit: number;
     authorUsername: string;
+    /** The running competition the task belongs to */
+    competitionId: number | null;
+    competitionName: string | null;
+    submissionsLeft: number | null;
     exampleTestGroup: TestGroup;
 }
