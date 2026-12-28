@@ -2,7 +2,10 @@
   <div class="flex flex-wrap items-center justify-between gap-4">
     <h1>{{ 'Menu.Competitions' | translate }}</h1>
     @if (accountService.currentUser$ | async) {
-      <a routerLink="/competitions/add" class="btn">{{ 'Competitions.Adding.Title' | translate }}</a>
+      <div class="flex flex-wrap gap-3">
+        <a routerLink="/my-work" class="btn">{{ 'MyWork.Title' | translate }}</a>
+        <a routerLink="/competitions/add" class="btn">{{ 'Competitions.Adding.Title' | translate }}</a>
+      </div>
     }
   </div>
   @if (comps?.length && pagination) {

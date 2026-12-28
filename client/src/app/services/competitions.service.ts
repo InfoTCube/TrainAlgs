@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { Competition, ListedCompetition, RankingRow } from '../models/competition';
 import { ListingParams } from '../models/listingParams';
+import { OwnItem } from '../models/ownItem';
 import { getPage } from './page';
 import { NewTask } from './tasks.service';
 
@@ -37,6 +38,18 @@ export class CompetitionsService {
 
   join(id: number) {
     return this.http.post(this.baseUrl + '/' + id + '/join', {});
+  }
+
+  getOwnCompetitions() {
+    return this.http.get<OwnItem[]>(this.baseUrl + '/createdByMe');
+  }
+
+  getCompetitionToEdit(id: string) {
+    return this.http.get<NewCompetition>(this.baseUrl + '/' + id + '/edit');
+  }
+
+  editCompetition(id: string, competition: NewCompetition) {
+    return this.http.put(this.baseUrl + '/' + id, competition);
   }
 
   addCompetition(competition: NewCompetition) {

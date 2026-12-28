@@ -21,6 +21,8 @@ export interface RankingRow {
     place: number;
     username: string;
     points: number;
+    /** Minutes */
+    penalty: number;
     taskPoints: { [nameTag: string]: number };
 }
 

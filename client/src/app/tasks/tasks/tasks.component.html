@@ -2,7 +2,10 @@
   <div class="flex flex-wrap items-center justify-between gap-4">
     <h1>{{ 'Menu.Tasks' | translate }}</h1>
     @if (accountService.currentUser$ | async) {
-      <a routerLink="/tasks/add-task" class="btn">{{ 'Tasks.Tasks.AddYourOwnTask' | translate }}</a>
+      <div class="flex flex-wrap gap-3">
+        <a routerLink="/my-work" class="btn">{{ 'MyWork.Title' | translate }}</a>
+        <a routerLink="/tasks/add-task" class="btn">{{ 'Tasks.Tasks.AddYourOwnTask' | translate }}</a>
+      </div>
     }
   </div>
 
@@ -14,6 +17,22 @@
       }
     </div>
   }
+
+  <div class="mt-6 flex flex-wrap gap-4">
+    <div class="w-full sm:w-72">
+      <label class="label" for="search">{{ 'Tasks.Tasks.Search' | translate }}</label>
+      <input class="field" id="search" type="search" autocomplete="off" #search (input)="search$.next(search.value.trim())">
+    </div>
+    <div class="w-full sm:w-56">
+      <label class="label" for="tag">{{ 'Tasks.Tasks.Topic' | translate }}</label>
+      <select class="field" id="tag" [(ngModel)]="taskParams.tag" (ngModelChange)="pageChanged(1)">
+        <option value="">{{ 'Tasks.Tasks.AllTopics' | translate }}</option>
+        @for (tag of tags; track tag) {
+          <option [value]="tag">{{ 'Tags.' + tag | translate }}</option>
+        }
+      </select>
+    </div>
+  </div>
 
   @if (tasks?.length && pagination) {
     <div class="mt-4 overflow-x-auto">
@@ -35,7 +54,13 @@
           @for (task of tasks | paginate: {id: 'tasks', itemsPerPage: pagination.itemsPerPage, currentPage: pagination.currentPage, totalItems: pagination.totalItems}; track task.nameTag) {
             <tr class="go">
               <td><span class="plate">{{ task.nameTag }}</span></td>
-              <td><a class="row font-semibold" [routerLink]="['/tasks', task.nameTag, 'statement']">{{ task.name }}</a></td>
+              <td><a class="row font-semibold" [routerLink]="['/tasks', task.nameTag, 'statement']">{{ task.name }}</a>
+                @if (task.tags.length) {
+                  <span class="block text-[15px] text-muted">
+                    @for (tag of task.tags; track tag) {{{ 'Tags.' + tag | translate }}{{ $last ? '' : ', ' }}}
+                  </span>
+                }
+              </td>
               <td class="whitespace-nowrap">
                 @if (task.rating) {
                   <span class="grade" [style.--grade]="task.rating" aria-hidden="true"></span>
@@ -63,6 +88,6 @@
   }
 
   @if (tasks?.length === 0) {
-    <p class="mt-8">{{ 'Tasks.Tasks.NoTasksToDisplay' | translate }}</p>
+    <p class="mt-8">{{ (taskParams.search || taskParams.tag ? 'Tasks.Tasks.NothingFound' : 'Tasks.Tasks.NoTasksToDisplay') | translate }}</p>
   }
 </div>

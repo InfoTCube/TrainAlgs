@@ -7,6 +7,8 @@ import { ListingParams } from '../models/listingParams';
 import { AlgTask } from '../models/task';
 import { getPage } from './page';
 
+export type ReviewKind = 'tasks' | 'competitions';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -24,8 +26,16 @@ export class ModeratorService {
     return this.http.get<AlgTask>(this.tasksUrl + '/' + nameTag);
   }
 
-  verifyTask(nameTag: string) {
-    return this.http.put(this.tasksUrl + '/' + nameTag, {});
+  verify(kind: ReviewKind, id: string | number) {
+    return this.http.put(this.urlOf(kind) + '/' + id, {});
+  }
+
+  sendBack(kind: ReviewKind, id: string | number, comment: string) {
+    return this.http.put(this.urlOf(kind) + '/' + id + '/sendBack', { comment });
+  }
+
+  private urlOf(kind: ReviewKind) {
+    return kind == 'tasks' ? this.tasksUrl : this.competitionsUrl;
   }
 
   getCompetitionsToVerify(params: ListingParams) {
@@ -34,9 +44,5 @@ export class ModeratorService {
 
   getCompetitionToVerify(id: number) {
     return this.http.get<Competition>(this.competitionsUrl + '/' + id);
-  }
-
-  verifyCompetition(id: number) {
-    return this.http.put(this.competitionsUrl + '/' + id, {});
   }
 }

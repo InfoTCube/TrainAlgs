@@ -1,49 +1,51 @@
-<div class="page">
-  <h1>{{ 'Competitions.Adding.Title' | translate }}</h1>
-  <p class="mt-3 max-w-[70ch] text-muted">{{ 'Competitions.Adding.Moderation' | translate }}</p>
+@if (competition) {
+  <div class="page">
+    <h1>{{ (id ? 'Competitions.Adding.EditTitle' : 'Competitions.Adding.Title') | translate }}</h1>
+    <p class="mt-3 max-w-[70ch] text-muted">{{ 'Competitions.Adding.Moderation' | translate }}</p>
 
-  <div class="mt-8 grid gap-5 sm:grid-cols-3">
-    <div class="sm:col-span-2">
-      <label class="label" for="name">{{ 'Competitions.Competitions.Name' | translate }}</label>
-      <input class="field" id="name" type="text" maxlength="50" [(ngModel)]="name">
-    </div>
-    <div>
-      <label class="label" for="limit">{{ 'Competitions.Adding.Limit' | translate }}</label>
-      <input class="field" id="limit" type="number" min="1" max="100" [(ngModel)]="submissionsLimit">
-    </div>
-    <div>
-      <label class="label" for="start">{{ 'Competitions.Competitions.Start' | translate }}</label>
-      <input class="field" id="start" type="datetime-local" [(ngModel)]="start">
-    </div>
-    <div>
-      <label class="label" for="end">{{ 'Competitions.Competitions.End' | translate }}</label>
-      <input class="field" id="end" type="datetime-local" [min]="start" [(ngModel)]="end">
-    </div>
-    <div class="sm:col-span-3">
-      <label class="label" for="description">{{ 'Competitions.Adding.Description' | translate }} (Markdown)</label>
-      <textarea class="field" id="description" rows="4" [(ngModel)]="description"></textarea>
-    </div>
-  </div>
-
-  @for (task of tasks; track task; let i = $index) {
-    <details class="mt-6 rounded-md border border-line" open>
-      <summary class="cursor-pointer p-4 font-display text-2xl font-bold">{{ 'Competitions.Adding.Task' | translate }} {{ i + 1 }}{{ task.name && ': ' + task.name }}</summary>
-      <div class="px-4 pb-5">
-        <app-task-form [task]="task" [prefix]="'task' + i + '-'"></app-task-form>
-        @if (tasks.length > 1) {
-          <button type="button" class="btn btn-danger mt-6" (click)="tasks.splice(i, 1)">{{ 'Competitions.Adding.DeleteTask' | translate }}</button>
-        }
+    <div class="mt-8 grid gap-5 sm:grid-cols-3">
+      <div class="sm:col-span-2">
+        <label class="label" for="name">{{ 'Competitions.Competitions.Name' | translate }}</label>
+        <input class="field" id="name" type="text" maxlength="50" [(ngModel)]="competition.name">
       </div>
-    </details>
-  }
-  @if (tasks.length < 20) {
-    <button type="button" class="btn mt-6" (click)="addTask()">{{ 'Competitions.Adding.AddTask' | translate }}</button>
-  }
+      <div>
+        <label class="label" for="limit">{{ 'Competitions.Adding.Limit' | translate }}</label>
+        <input class="field" id="limit" type="number" min="1" max="100" [(ngModel)]="competition.submissionsLimit">
+      </div>
+      <div>
+        <label class="label" for="start">{{ 'Competitions.Competitions.Start' | translate }}</label>
+        <input class="field" id="start" type="datetime-local" [(ngModel)]="competition.startDate">
+      </div>
+      <div>
+        <label class="label" for="end">{{ 'Competitions.Competitions.End' | translate }}</label>
+        <input class="field" id="end" type="datetime-local" [min]="competition.startDate" [(ngModel)]="competition.endDate">
+      </div>
+      <div class="sm:col-span-3">
+        <label class="label" for="description">{{ 'Competitions.Adding.Description' | translate }} (Markdown)</label>
+        <textarea class="field" id="description" rows="4" [(ngModel)]="competition.description"></textarea>
+      </div>
+    </div>
 
-  <div class="mt-6" role="alert">
-    @for (error of errors; track error) {
-      <p class="error">{{ error | translate }}</p>
+    @for (task of competition.tasks; track task; let i = $index) {
+      <details class="mt-6 rounded-md border border-line" open>
+        <summary class="cursor-pointer p-4 font-display text-2xl font-bold">{{ 'Competitions.Adding.Task' | translate }} {{ i + 1 }}{{ task.name && ': ' + task.name }}</summary>
+        <div class="px-4 pb-5">
+          <app-task-form [task]="task" [prefix]="'task' + i + '-'"></app-task-form>
+          @if (competition.tasks.length > 1) {
+            <button type="button" class="btn btn-danger mt-6" (click)="competition.tasks.splice(i, 1)">{{ 'Competitions.Adding.DeleteTask' | translate }}</button>
+          }
+        </div>
+      </details>
     }
+    @if (competition.tasks.length < 20) {
+      <button type="button" class="btn mt-6" (click)="addTask()">{{ 'Competitions.Adding.AddTask' | translate }}</button>
+    }
+
+    <div class="mt-6" role="alert">
+      @for (error of errors; track error) {
+        <p class="error">{{ error | translate }}</p>
+      }
+    </div>
+    <button type="button" class="btn btn-primary mt-4" (click)="save()">{{ (id ? 'Tasks.TaskAdding.Save' : 'Tasks.TaskAdding.Submit') | translate }}</button>
   </div>
-  <button type="button" class="btn btn-primary mt-4" (click)="submit()">{{ 'Tasks.TaskAdding.Submit' | translate }}</button>
-</div>
+}

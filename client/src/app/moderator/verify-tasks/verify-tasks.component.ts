@@ -34,6 +34,6 @@ export class VerifyTasksComponent implements OnInit {
   }
 
   verifyTask() {
-    this.moderatorService.verifyTask(this.selected.nameTag).subscribe(() => this.load());
+    this.moderatorService.verify('tasks', this.selected.nameTag).subscribe(() => this.load());
   }
 }

@@ -7,6 +7,10 @@
       <div>{{ 'Tasks.TaskDetail.TimeLimit' | translate }}: <span class="font-semibold text-ink">{{ task.timeLimit / 1000 }} s</span></div>
       <div>{{ 'Tasks.TaskDetail.MemoryLimit' | translate }}: <span class="font-semibold text-ink">{{ task.memoryLimit }} MB</span></div>
       <div>{{ 'Tasks.TaskDetail.Author' | translate }}: <a class="link" [routerLink]="['/members', task.authorUsername]">{{ task.authorUsername }}</a></div>
+      @if (task.tags.length) {
+        <div>{{ 'Tasks.TaskAdding.Tags' | translate }}:
+          <span class="font-semibold text-ink">@for (tag of task.tags; track tag) {{{ 'Tags.' + tag | translate }}{{ $last ? '' : ', ' }}}</span></div>
+      }
     </dl>
 
     @if (task.competitionId) {

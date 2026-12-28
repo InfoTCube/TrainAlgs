@@ -2,15 +2,16 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { ListedTask } from '../models/listedTask';
-import { ListingParams } from '../models/listingParams';
 import { AlgTask } from '../models/task';
 import { TaskParams } from '../models/taskParams';
 import { TestGroup } from '../models/testGroup';
+import { OwnItem } from '../models/ownItem';
 import { getPage } from './page';
 
 export interface NewTask {
   name: string;
   content: string;
+  tags: string[];
   timeLimit: number;
   memoryLimit: number;
   testGroups: TestGroup[];
@@ -24,7 +25,7 @@ export class TasksService {
 
   constructor(private http: HttpClient) { }
 
-  getTasks(params: ListingParams) {
+  getTasks(params: TaskParams) {
     return getPage<ListedTask>(this.http, this.baseUrl, params);
   }
 
@@ -34,6 +35,25 @@ export class TasksService {
 
   getTask(nameTag: string) {
     return this.http.get<AlgTask>(this.baseUrl + '/' + nameTag);
+  }
+
+  getOwnTasks() {
+    return this.http.get<OwnItem[]>(this.baseUrl + '/createdByMe');
+  }
+
+  getTaskToEdit(nameTag: string) {
+    return this.http.get<NewTask>(this.baseUrl + '/' + nameTag + '/edit');
+  }
+
+  editTask(nameTag: string, task: NewTask) {
+    return this.http.put(this.baseUrl + '/' + nameTag, task);
+  }
+
+  /** Test groups from a ZIP with files like sum1a.in and sum1a.out */
+  readTests(file: File) {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<TestGroup[]>(this.baseUrl + '/readTests', form);
   }
 
   addTask(task: NewTask) {

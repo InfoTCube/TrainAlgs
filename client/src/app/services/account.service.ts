@@ -47,6 +47,34 @@ export class AccountService {
     this.presenceService.stopHubConnection();
   }
 
+  forgotPassword(email: string) {
+    return this.http.post(this.baseUrl + 'forgotPassword', { email });
+  }
+
+  resetPassword(username: string, token: string, password: string) {
+    return this.http.post(this.baseUrl + 'resetPassword', { username, token, password });
+  }
+
+  confirmEmail(username: string, token: string) {
+    return this.http.post(this.baseUrl + 'confirmEmail', { username, token }).pipe(tap(() => {
+      if(this.currentUser?.username == username) this.rememberConfirmed();
+    }));
+  }
+
+  /** Answers true when the address is confirmed already, maybe in another tab. */
+  resendConfirmation() {
+    return this.http.post<boolean>(this.baseUrl + 'resendConfirmation', {}).pipe(tap(confirmed => {
+      if(confirmed) this.rememberConfirmed();
+    }));
+  }
+
+  private rememberConfirmed() {
+    const user = { ...this.currentUser, emailConfirmed: true };
+    for(const storage of [sessionStorage, localStorage])
+      if(storage.getItem('user')) storage.setItem('user', JSON.stringify(user));
+    this.currentUserSource.next(user);
+  }
+
   private signIn(user: User, rememberMe = false) {
     user.roles = rolesFromToken(user.token);
     sessionStorage.setItem('user', JSON.stringify(user));

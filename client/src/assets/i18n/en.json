@@ -56,7 +56,11 @@
       "NotAttempted": "Not attempted",
       "Rating": "Difficulty",
       "TooLittleDataToCalculateRating": "Not rated",
-      "Filter": "Filter by your progress"
+      "Filter": "Filter by your progress",
+      "Search": "Search by name or tag",
+      "Topic": "Topic",
+      "AllTopics": "All topics",
+      "NothingFound": "No task matches. Try another name or topic."
     },
     "TaskDetail": {
       "ProblemStatement": "Problem statement",
@@ -97,7 +101,12 @@
       "Group": "Test group",
       "DeleteTest": "Delete test",
       "DeleteGroup": "Delete group",
-      "FillInAll": "Fill in the name, both limits and the content."
+      "FillInAll": "Fill in the name, both limits and the content.",
+      "EditTitle": "Edit the task",
+      "Save": "Save changes",
+      "Tags": "Topics",
+      "Zip": "Load tests from a ZIP",
+      "ZipHelp": "They replace the tests below. Name the files with the group number: sum0.in and sum0.out for an example, sum1a.in and sum1a.out, sum1b.in and sum1b.out for group 1."
     }
   },
   "Solutions": {
@@ -144,7 +153,8 @@
       "Task": "Task",
       "AddTask": "Add another task",
       "DeleteTask": "Delete task",
-      "FillInAll": "Fill in the name, description, dates, limit and every task's name, limits and content."
+      "FillInAll": "Fill in the name, description, dates, limit and every task's name, limits and content.",
+      "EditTitle": "Edit the competition"
     },
     "Detail": {
       "Participants": "Participants",
@@ -162,7 +172,9 @@
       "TasksForParticipants": "Join to see the tasks. Everyone else can solve them after the end.",
       "Ranking": "Ranking",
       "Place": "Place",
-      "NobodyJoined": "Nobody took part."
+      "NobodyJoined": "Nobody took part.",
+      "Penalty": "Penalty",
+      "PenaltyRules": "With equal points, the lower penalty wins: for each task, minutes from the start to your best submission, plus 10 for every submission before it. Compilation errors and tasks with no points don't count."
     }
   },
   "SignIn": {
@@ -211,8 +223,11 @@
       "ThereAreNoTasksToVerify": "Nothing is waiting for verification."
     },
     "Title": "Waiting for verification",
-    "VerifyCompetition": "Everyone will see this competition once you verify it. Its tasks stay hidden until the start.",
-    "NoCompetitions": "There are no competitions to verify."
+    "NoCompetitions": "There are no competitions to verify.",
+    "SendBack": "Send back",
+    "WhatToImprove": "What should the author improve?",
+    "EditAndTests": "See all tests and edit",
+    "VerifyCompetition": "Everyone will see this competition once you verify it. Its tasks stay hidden until the start."
   },
   "Admin": {
     "Users": {
@@ -268,5 +283,44 @@
     "Time limit exceeded": "Time limit exceeded",
     "Memory limit exceeded": "Memory limit exceeded",
     "Runtime error": "Runtime error"
+  },
+  "MyWork": {
+    "Title": "Your tasks and competitions",
+    "About": "You can edit them until a moderator verifies them. After that, ask a moderator to change something.",
+    "Verified": "Verified",
+    "Waiting": "Waiting for a moderator",
+    "SentBack": "Sent back, needs your changes",
+    "Edit": "Edit",
+    "Nothing": "Nothing here yet."
+  },
+  "Account": {
+    "ForgotTitle": "Forgot your password?",
+    "ForgotAbout": "Enter the email address of your account and we'll send you a link to set a new password.",
+    "ForgotSent": "If there is an account with this address, the link is on its way. It works for one day.",
+    "SendLink": "Send the link",
+    "ResetTitle": "Set a new password",
+    "NewPassword": "New password",
+    "SavePassword": "Save the password",
+    "ResetDone": "Your new password works. You can sign in.",
+    "AnotherLink": "Send me another link",
+    "ConfirmTitle": "Your email address",
+    "ConfirmDone": "Your email address is confirmed.",
+    "Reminder": "Confirm your email address with the link we sent you, so you can get your account back if you forget the password.",
+    "Resend": "Send it again",
+    "Resent": "Sent. Check your inbox."
+  },
+  "Tags": {
+    "implementation": "Implementation",
+    "math": "Math",
+    "greedy": "Greedy",
+    "dp": "Dynamic programming",
+    "graphs": "Graphs",
+    "trees": "Trees",
+    "strings": "Strings",
+    "sorting": "Sorting",
+    "binary-search": "Binary search",
+    "data-structures": "Data structures",
+    "geometry": "Geometry",
+    "recursion": "Recursion"
   }
 }

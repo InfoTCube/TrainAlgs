@@ -1,6 +1,7 @@
 <a href="#main" (click)="skip($event, main)" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-ground focus:p-3">{{ 'Menu.Skip' | translate }}</a>
 <div class="flex min-h-screen flex-col">
   <app-nav></app-nav>
+  <app-email-reminder></app-email-reminder>
   <main #main id="main" tabindex="-1" class="flex-1 outline-none">
     <router-outlet></router-outlet>
   </main>

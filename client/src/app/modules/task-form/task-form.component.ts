@@ -1,11 +1,12 @@
 import { Component, Input } from '@angular/core';
-import { NewTask } from 'src/app/services/tasks.service';
+import { allTags } from 'src/app/tags';
+import { NewTask, TasksService } from 'src/app/services/tasks.service';
 import { TestGroup } from 'src/app/models/testGroup';
 
 const newGroup = (number: number): TestGroup => ({ number, points: number == 1 ? 100 : 0, tests: [{ number: 1, input: '', output: '' }] });
 
 export function newTask(): NewTask {
-  return { name: '', content: '', timeLimit: 1000, memoryLimit: 128, testGroups: [newGroup(0), newGroup(1)] };
+  return { name: '', content: '', tags: [], timeLimit: 1000, memoryLimit: 128, testGroups: [newGroup(0), newGroup(1)] };
 }
 
 export function isComplete(task: NewTask): boolean {
@@ -23,6 +24,23 @@ export class TaskFormComponent {
   /** Makes ids unique when there are several forms on a page */
   @Input() prefix = '';
   preview = false;
+  tags = allTags;
+  fileErrors: string[] = [];
+
+  constructor(private tasksService: TasksService) { }
+
+  toggleTag(tag: string) {
+    this.task.tags = this.task.tags.includes(tag) ? this.task.tags.filter(other => other != tag) : [...this.task.tags, tag];
+  }
+
+  loadTests(input: HTMLInputElement) {
+    this.fileErrors = [];
+    this.tasksService.readTests(input.files[0]).subscribe({
+      next: groups => this.task.testGroups = groups,
+      error: errors => this.fileErrors = errors
+    });
+    input.value = ''; // so that the same file can be chosen again
+  }
 
   addGroup() {
     this.task.testGroups.push(newGroup(this.task.testGroups.length));
