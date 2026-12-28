@@ -19,11 +19,17 @@ export class DuelsService {
     return this.http.get<Duel>(this.baseUrl + '/' + encodeURIComponent(code));
   }
 
-  create(minutes: number, tag: string | null) {
-    return this.http.post<{ code: string }>(this.baseUrl, { minutes, tag });
+  /** Anybody with the link can join when there is no friend */
+  create(minutes: number, tag: string | null, friend: string | null) {
+    return this.http.post<{ code: string }>(this.baseUrl, { minutes, tag, friend });
   }
 
   join(code: string) {
     return this.http.post(this.baseUrl + '/' + encodeURIComponent(code) + '/join', {});
+  }
+
+  /** Takes the invitation back, or declines it */
+  cancel(code: string) {
+    return this.http.delete(this.baseUrl + '/' + encodeURIComponent(code));
   }
 }

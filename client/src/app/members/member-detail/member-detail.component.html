@@ -8,6 +8,8 @@
       </h1>
       @if ((accountService.currentUser$ | async)?.username == member.username) {
         <button type="button" class="btn" [attr.aria-expanded]="!!editProfileForm" (click)="toggleEditing()">{{ (editProfileForm ? 'Members.MemberDetail.Cancel' : 'Members.MemberDetail.EditProfile') | translate }}</button>
+      } @else {
+        <app-friend-button [username]="member.username"></app-friend-button>
       }
     </div>
 

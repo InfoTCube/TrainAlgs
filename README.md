@@ -1,7 +1,7 @@
 # TrainAlgs
 
 ## General Info
-**TrainAlgs** is website with coding problems. It is distinguished by its appearance and functionality. In the future, the site will support multiple programming languages, contests, detailed user statistics, friends system, algorithm wiki, blog, forum, rankings and so on!
+**TrainAlgs** is website with coding problems. It is distinguished by its appearance and functionality. In the future, the site will support multiple programming languages, contests, detailed user statistics, algorithm wiki, blog, forum, rankings and so on!
 
 <details>
   <summary>📸 Screenshots</summary>

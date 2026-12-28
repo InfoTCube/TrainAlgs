@@ -1,0 +1,32 @@
+@let friends = friendsService.friends$ | async;
+@if (friends && username != accountService.currentUser?.username) {
+  <div class="flex flex-wrap items-center gap-3">
+    @switch (relationTo(username, friends)) {
+      @case ('friend') {
+        <button type="button" class="btn" [disabled]="sending" [attr.aria-label]="('Friends.Remove' | translate) + ': ' + username" (click)="confirm.showModal()">{{ 'Friends.Remove' | translate }}</button>
+        <dialog #confirm [attr.aria-label]="'Friends.Remove' | translate">
+          <h2>{{ username }}</h2>
+          <p class="my-4">{{ 'Friends.AreYouSure' | translate }}</p>
+          <form method="dialog" class="flex flex-wrap gap-3">
+            <button class="btn" autofocus>{{ 'Members.MemberDetail.Cancel' | translate }}</button>
+            <button class="btn btn-danger" (click)="remove()">{{ 'Friends.Remove' | translate }}</button>
+          </form>
+        </dialog>
+      }
+      @case ('incoming') {
+        <button type="button" class="btn btn-primary" [disabled]="sending" [attr.aria-label]="('Friends.Accept' | translate) + ': ' + username" (click)="add()">{{ 'Friends.Accept' | translate }}</button>
+        <button type="button" class="btn" [disabled]="sending" [attr.aria-label]="('Friends.Decline' | translate) + ': ' + username" (click)="remove()">{{ 'Friends.Decline' | translate }}</button>
+      }
+      @case ('sent') {
+        <span class="text-muted">{{ 'Friends.RequestSent' | translate }}</span>
+        <button type="button" class="btn" [disabled]="sending" [attr.aria-label]="('Friends.TakeBack' | translate) + ': ' + username" (click)="remove()">{{ 'Friends.TakeBack' | translate }}</button>
+      }
+      @default {
+        <button type="button" class="btn" [disabled]="sending" [attr.aria-label]="('Friends.Add' | translate) + ': ' + username" (click)="add()">{{ 'Friends.Add' | translate }}</button>
+      }
+    }
+    @for (error of errors; track error) {
+      <p class="error" role="alert">{{ error | translate }}</p>
+    }
+  </div>
+}

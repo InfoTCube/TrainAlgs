@@ -50,6 +50,8 @@ import { EmailReminderComponent } from './account/email-reminder.component';
 import { ReviewComponent } from './moderator/review/review.component';
 import { DuelComponent } from './duels/duel.component';
 import { DuelsComponent } from './duels/duels.component';
+import { FriendButtonComponent } from './friends/friend-button.component';
+import { FriendsComponent } from './friends/friends.component';
 import { MapComponent } from './map/map.component';
 import { RatingComponent } from './members/rating/rating.component';
 import { DailyTaskComponent } from './tasks/daily-task/daily-task.component';
@@ -83,6 +85,8 @@ import { CompetitionsComponent } from './competitions/competitions/competitions.
         DailyTaskComponent,
         DuelComponent,
         DuelsComponent,
+        FriendButtonComponent,
+        FriendsComponent,
         MapComponent,
         RatingComponent,
         ConfirmEmailComponent,

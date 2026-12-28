@@ -21,6 +21,10 @@ export class PresenceService {
   /** Code of a duel somebody joined, sent a solution in or got a result in */
   duelChanged$ = this.duelChangedSource.asObservable();
 
+  private readonly friendsChangedSource = new Subject<void>();
+  /** A friend, a request or an invitation to a duel came or went */
+  friendsChanged$ = this.friendsChangedSource.asObservable();
+
   createHubConnection(user: User) {
     this.hubConnection = new HubConnectionBuilder()
       .withUrl(environment.hubUrl + 'presence', { accessTokenFactory: () => user.token })
@@ -34,6 +38,8 @@ export class PresenceService {
     this.hubConnection.on('SolutionJudged', (id: number) => this.solutionJudgedSource.next(id));
     this.hubConnection.on('RunFinished', (result: RunResult) => this.runFinishedSource.next(result));
     this.hubConnection.on('DuelChanged', (code: string) => this.duelChangedSource.next(code));
+    this.hubConnection.on('FriendsChanged', () => this.friendsChangedSource.next());
+    this.hubConnection.onreconnected(() => this.friendsChangedSource.next()); // something may have been missed
 
     this.hubConnection.start().catch(error => console.error(error));
   }

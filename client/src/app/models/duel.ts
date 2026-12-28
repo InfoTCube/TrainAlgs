@@ -13,6 +13,8 @@ export interface Duel {
   minutes: number;
   tag: string | null;
   state: 'Waiting' | 'Running' | 'Finished';
+  /** The only one who can join, null when anybody with the link can */
+  invited: string | null;
   endDate: string | null;
   taskTag: string | null;
   taskName: string | null;

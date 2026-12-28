@@ -1,24 +1,27 @@
+@let friends = friendsService.friends$ | async;
 <header class="relative bg-rail text-white">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 px-4 sm:px-6">
     <a routerLink="/" class="flex min-h-[64px] items-center gap-3 font-display text-2xl font-extrabold">
       <img src="assets/logo.svg" alt="" class="h-9 w-9 rounded-lg ring-1 ring-white/40">TrainAlgs
     </a>
 
-    <button type="button" (click)="open = !open" [attr.aria-expanded]="open" aria-controls="menu" class="ml-auto min-h-[44px] px-2 font-semibold md:hidden">
+    <button type="button" (click)="open = !open" [attr.aria-expanded]="open" aria-controls="menu" class="ml-auto min-h-[44px] px-2 font-semibold lg:hidden">
       {{ (open ? 'Menu.Close' : 'Menu.Menu') | translate }}
+      @if (friends?.incoming.length + friends?.duels.length; as count) {<span class="badge"><span class="sr-only">{{ 'Friends.Waiting' | translate }}: </span>{{ count }}</span>}
     </button>
 
-    <nav id="menu" [class.hidden]="!open" class="w-full pb-3 md:flex md:w-auto md:flex-1 md:items-center md:gap-6 md:pb-0">
+    <nav id="menu" [class.hidden]="!open" class="w-full pb-3 lg:flex lg:w-auto lg:flex-1 lg:flex-wrap lg:items-center lg:gap-x-6 lg:pb-0">
       <a class="nav-link" routerLink="/tasks" routerLinkActive="active">{{ 'Menu.Tasks' | translate }}</a>
       <a class="nav-link" routerLink="/competitions" routerLinkActive="active">{{ 'Menu.Competitions' | translate }}</a>
       @if (accountService.currentUser$ | async) {
-        <a class="nav-link" routerLink="/duels" routerLinkActive="active">{{ 'Menu.Duels' | translate }}</a>
+        <a class="nav-link" routerLink="/duels" routerLinkActive="active">{{ 'Menu.Duels' | translate }}@if (friends?.duels.length; as count) {<span class="badge"><span class="sr-only">{{ 'Friends.Waiting' | translate }}: </span>{{ count }}</span>}</a>
+        <a class="nav-link" routerLink="/friends" routerLinkActive="active">{{ 'Friends.Title' | translate }}@if (friends?.incoming.length; as count) {<span class="badge"><span class="sr-only">{{ 'Friends.Waiting' | translate }}: </span>{{ count }}</span>}</a>
         <a class="nav-link" routerLink="/solutions" routerLinkActive="active">{{ 'Menu.Solutions' | translate }}</a>
       }
       <a *appHasRole="['Admin', 'Moderator']" class="nav-link" routerLink="/moderator/verify-tasks" [class.active]="router.url.startsWith('/moderator')">{{ 'Menu.Moderate' | translate }}</a>
       <a *appHasRole="['Admin']" class="nav-link" routerLink="/admin/users" routerLinkActive="active">{{ 'Menu.Admin' | translate }}</a>
 
-      <span class="hidden flex-1 md:block"></span>
+      <span class="hidden flex-1 lg:block"></span>
 
       @if (accountService.currentUser$ | async; as user) {
         <a class="nav-link" [routerLink]="['/members', user.username]" routerLinkActive="active">{{ user.username }}</a>
