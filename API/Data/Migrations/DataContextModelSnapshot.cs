@@ -287,6 +287,9 @@ namespace API.Data.Migrations
                     b.Property<int>("HostId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("InvitedId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Minutes")
                         .HasColumnType("INTEGER");
 
@@ -308,9 +311,26 @@ namespace API.Data.Migrations
 
                     b.HasIndex("HostId");
 
+                    b.HasIndex("InvitedId");
+
                     b.HasIndex("TaskId");
 
                     b.ToTable("Duels");
+                });
+
+            modelBuilder.Entity("API.Entities.FriendRequest", b =>
+                {
+                    b.Property<int>("FromId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ToId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("FromId", "ToId");
+
+                    b.HasIndex("ToId");
+
+                    b.ToTable("FriendRequests");
                 });
 
             modelBuilder.Entity("API.Entities.Rating", b =>
@@ -683,6 +703,11 @@ namespace API.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("API.Entities.AppUser", "Invited")
+                        .WithMany()
+                        .HasForeignKey("InvitedId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("API.Entities.AlgTask", "Task")
                         .WithMany()
                         .HasForeignKey("TaskId")
@@ -692,7 +717,28 @@ namespace API.Data.Migrations
 
                     b.Navigation("Host");
 
+                    b.Navigation("Invited");
+
                     b.Navigation("Task");
+                });
+
+            modelBuilder.Entity("API.Entities.FriendRequest", b =>
+                {
+                    b.HasOne("API.Entities.AppUser", "From")
+                        .WithMany()
+                        .HasForeignKey("FromId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("API.Entities.AppUser", "To")
+                        .WithMany()
+                        .HasForeignKey("ToId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("From");
+
+                    b.Navigation("To");
                 });
 
             modelBuilder.Entity("API.Entities.Rating", b =>

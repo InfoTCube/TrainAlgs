@@ -14,6 +14,9 @@ public class Duel
     public string? Tag { get; set; }
     public AppUser? Host { get; set; }
     public int HostId { get; set; }
+    /// <summary>The only one who can join, anybody with the link when null.</summary>
+    public AppUser? Invited { get; set; }
+    public int? InvitedId { get; set; }
     // The rest is set when somebody accepts the invitation
     public AppUser? Guest { get; set; }
     public int? GuestId { get; set; }

@@ -12,12 +12,25 @@ public class Duels(DataContext context, IHubContext<PresenceHub> hub)
 {
     private const string Accepted = "Accepted"; // same in JudgeAPI/Judge.cs
 
-    public async Task<string> CreateAsync(int hostId, NewDuelDto dto)
+    /// <summary>Returns the code, or null when the invited person isn't a friend.</summary>
+    public async Task<string?> CreateAsync(int hostId, NewDuelDto dto)
     {
+        int? invitedId = null;
+        if (dto.Friend is not null)
+        {
+            invitedId = await context.FriendRequests
+                .Where(r => r.FromId == hostId && r.To!.UserName == dto.Friend && context.FriendRequests.Any(back => back.FromId == r.ToId && back.ToId == hostId))
+                .Select(r => (int?)r.ToId).SingleOrDefaultAsync();
+            if (invitedId is null) return null;
+            // A new invitation replaces the one they haven't answered
+            await context.Duels.Where(d => d.HostId == hostId && d.InvitedId == invitedId && d.GuestId == null).ExecuteDeleteAsync();
+        }
+
         // No letters or digits that look alike, as people may type the code in
-        var duel = new Duel { Code = RandomNumberGenerator.GetString("abcdefghjkmnpqrstuvwxyz23456789", 10), HostId = hostId, Minutes = dto.Minutes, Tag = dto.Tag };
+        var duel = new Duel { Code = RandomNumberGenerator.GetString("abcdefghjkmnpqrstuvwxyz23456789", 10), HostId = hostId, InvitedId = invitedId, Minutes = dto.Minutes, Tag = dto.Tag };
         context.Duels.Add(duel);
         await context.SaveChangesAsync();
+        await NotifyInvitedAsync(invitedId);
         return duel.Code;
     }
 
@@ -27,6 +40,7 @@ public class Duels(DataContext context, IHubContext<PresenceHub> hub)
         var duel = await context.Duels.AsNoTracking().SingleOrDefaultAsync(d => d.Code == code);
         if (duel is null) return "This duel doesn't exist";
         if (duel.HostId == guestId) return "Send the link to somebody else, you can't play against yourself";
+        if (duel.InvitedId is not null && duel.InvitedId != guestId) return "This duel is for somebody else";
 
         var taskId = await PickTaskAsync(duel, guestId);
         if (taskId is null) return "There is no task for this duel";
@@ -39,8 +53,23 @@ public class Duels(DataContext context, IHubContext<PresenceHub> hub)
         if (joined == 0) return "Somebody else has already joined this duel";
 
         await hub.Clients.User(duel.HostId.ToString()).SendAsync("DuelChanged", code);
+        await NotifyInvitedAsync(duel.InvitedId);
         return null;
     }
+
+    /// <summary>For the host and the invited friend, before the duel starts. False when it can't be done.</summary>
+    public async Task<bool> CancelAsync(string code, int userId)
+    {
+        var duel = await context.Duels.AsNoTracking().SingleOrDefaultAsync(d => d.Code == code && (d.HostId == userId || d.InvitedId == userId));
+        if (duel is null || await context.Duels.Where(d => d.Id == duel.Id && d.GuestId == null).ExecuteDeleteAsync() == 0) return false;
+
+        await hub.Clients.User(duel.HostId.ToString()).SendAsync("DuelChanged", code);
+        await NotifyInvitedAsync(duel.InvitedId);
+        return true;
+    }
+
+    // Invitations come together with friends, see Friends.GetAsync
+    private Task NotifyInvitedAsync(int? invitedId) => invitedId is null ? Task.CompletedTask : hub.Clients.User(invitedId.ToString()!).SendAsync("FriendsChanged");
 
     // One that neither has solved, or any when there is none. Never one that either of them wrote.
     private async Task<int?> PickTaskAsync(Duel duel, int guestId)
@@ -54,11 +83,12 @@ public class Duels(DataContext context, IHubContext<PresenceHub> hub)
             .Select(t => (int?)t.Id).FirstOrDefaultAsync();
     }
 
-    /// <summary>Null when there is no such duel, or it has two other players.</summary>
+    /// <summary>Null when there is no such duel, or it is for two other people.</summary>
     public async Task<DuelDto?> GetAsync(string code, int userId)
     {
         var duel = await WithPlayers().SingleOrDefaultAsync(d => d.Code == code);
-        return duel is null || (duel.GuestId != null && duel.GuestId != userId && duel.HostId != userId) ? null : await ToDtoAsync(duel);
+        var rivalId = duel?.GuestId ?? duel?.InvitedId;
+        return duel is null || (rivalId != null && rivalId != userId && duel.HostId != userId) ? null : await ToDtoAsync(duel);
     }
 
     public async Task<List<DuelDto>> GetRecentAsync(int userId)
@@ -80,11 +110,11 @@ public class Duels(DataContext context, IHubContext<PresenceHub> hub)
             await hub.Clients.Users(duel.HostId.ToString(), duel.GuestId.ToString()!).SendAsync("DuelChanged", duel.Code);
     }
 
-    private IQueryable<Duel> WithPlayers() => context.Duels.AsNoTracking().Include(d => d.Host).Include(d => d.Guest).Include(d => d.Task);
+    private IQueryable<Duel> WithPlayers() => context.Duels.AsNoTracking().Include(d => d.Host).Include(d => d.Guest).Include(d => d.Invited).Include(d => d.Task);
 
     private async Task<DuelDto> ToDtoAsync(Duel duel)
     {
-        var dto = new DuelDto { Code = duel.Code, Minutes = duel.Minutes, Tag = duel.Tag, State = "Waiting", Players = [new() { Username = duel.Host!.UserName }] };
+        var dto = new DuelDto { Code = duel.Code, Minutes = duel.Minutes, Tag = duel.Tag, Invited = duel.Invited?.UserName, State = "Waiting", Players = [new() { Username = duel.Host!.UserName }] };
         if (duel.GuestId is null) return dto;
 
         var (start, end) = (duel.StartDate!.Value.ToLocalTime(), duel.EndDate!.Value.ToLocalTime()); // dates of solutions are local

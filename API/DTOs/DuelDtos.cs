@@ -6,6 +6,8 @@ public class NewDuelDto
     [Range(5, 180, ErrorMessage = "A duel can last from 5 to 180 minutes")]
     public int Minutes { get; set; }
     public string? Tag { get; set; }
+    /// <summary>Username of the friend to invite. Anybody with the link can join when null.</summary>
+    public string? Friend { get; set; }
 }
 
 public class DuelDto
@@ -15,6 +17,8 @@ public class DuelDto
     public string? Tag { get; set; }
     /// <summary>Waiting for a guest, Running or Finished.</summary>
     public string? State { get; set; }
+    /// <summary>The only one who can join, anybody with the link when null.</summary>
+    public string? Invited { get; set; }
     public DateTime? EndDate { get; set; }
     public string? TaskTag { get; set; }
     public string? TaskName { get; set; }

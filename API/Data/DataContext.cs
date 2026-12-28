@@ -21,6 +21,7 @@ public class DataContext : IdentityDbContext<AppUser, AppRole, int, IdentityUser
     public DbSet<Rating> Ratings { get; set; }
     public DbSet<Competition> Competitions { get; set; }
     public DbSet<Duel> Duels { get; set; }
+    public DbSet<FriendRequest> FriendRequests { get; set; }
     public DbSet<DailyTask> DailyTasks { get; set; }
     public DbSet<RatingChange> RatingChanges { get; set; }
 
@@ -46,9 +47,13 @@ public class DataContext : IdentityDbContext<AppUser, AppRole, int, IdentityUser
         builder.Entity<Duel>().HasIndex(duel => duel.Code).IsUnique();
         builder.Entity<Duel>().HasOne(duel => duel.Host).WithMany().HasForeignKey(duel => duel.HostId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<Duel>().HasOne(duel => duel.Guest).WithMany().HasForeignKey(duel => duel.GuestId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<Duel>().HasOne(duel => duel.Invited).WithMany().HasForeignKey(duel => duel.InvitedId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<Duel>().HasOne(duel => duel.Task).WithMany().HasForeignKey(duel => duel.TaskId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<Duel>().Property(duel => duel.StartDate).HasConversion(utc);
         builder.Entity<Duel>().Property(duel => duel.EndDate).HasConversion(utc);
+
+        builder.Entity<FriendRequest>().HasOne(request => request.From).WithMany().HasForeignKey(request => request.FromId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<FriendRequest>().HasOne(request => request.To).WithMany().HasForeignKey(request => request.ToId).OnDelete(DeleteBehavior.Cascade);
 
         builder.Entity<DailyTask>().HasIndex(daily => daily.Date).IsUnique();
         builder.Entity<RatingChange>().HasIndex(change => new { change.UserId, change.CompetitionId }).IsUnique();
