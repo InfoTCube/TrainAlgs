@@ -48,6 +48,8 @@
       </p>
     }
 
+    <app-rating class="mt-10 block" [ratings]="member.ratings"></app-rating>
+
     <div class="mt-12 flex flex-wrap items-end justify-between gap-4">
       <h2>{{ 'Members.MemberDetail.SolvedTasks' | translate }}</h2>
       <select class="field w-auto" [attr.aria-label]="'Members.MemberDetail.Period' | translate" #year (change)="showYear(year.value)">

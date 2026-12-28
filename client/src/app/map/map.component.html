@@ -1,0 +1,41 @@
+<div class="page">
+  <h1>{{ 'Map.Title' | translate }}</h1>
+  <p class="mt-3 max-w-[70ch]">{{ 'Map.About' | translate }}</p>
+
+  @let lines = lines$ | async;
+  @for (line of lines; track line.tag) {
+    <section class="mt-10" [style.--line-colour]="colour(line.tag)">
+      <h2 class="flex flex-wrap items-baseline gap-x-4">
+        <span class="name">{{ 'Tags.' + line.tag | translate }}</span>
+        <span class="text-lg font-normal text-muted">{{ 'Map.Solved' | translate: { solved: line.solved, all: line.stations.length } }}</span>
+      </h2>
+      <ol>
+        @for (station of line.stations; track station.nameTag) {
+          <li [class.solved]="station.solved" [class.next]="station == line.next">
+            <a [routerLink]="['/tasks', station.nameTag, 'statement']">
+              <span class="stop" aria-hidden="true"></span>
+              <span class="title">{{ station.name }}</span>
+              @if (station.solved) {
+                <span class="sr-only">, {{ 'Tasks.Tasks.Solved' | translate }}</span>
+              } @else if (station == line.next) {
+                <span class="note">{{ 'Map.Next' | translate }}</span>
+              }
+            </a>
+            @if (station.tags.length > 1) {
+              <span class="changes">
+                @for (tag of station.tags; track tag) {
+                  @if (tag != line.tag) {
+                    <span class="change" [style.background]="colour(tag)" [title]="'Tags.' + tag | translate"><span class="sr-only">{{ 'Tags.' + tag | translate }}</span></span>
+                  }
+                }
+              </span>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+  @if (lines?.length === 0) {
+    <p class="mt-8">{{ 'Tasks.Tasks.NoTasksToDisplay' | translate }}</p>
+  }
+</div>

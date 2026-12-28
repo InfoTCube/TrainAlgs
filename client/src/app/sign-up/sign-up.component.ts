@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AccountService } from '../services/account.service';
 
 @Component({
@@ -11,6 +11,7 @@ import { AccountService } from '../services/account.service';
 export class SignUpComponent implements OnInit {
   signUpForm: FormGroup;
   errors: string[] = [];
+  private returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
   fields = [
     { name: 'firstName', label: 'SignUp.FirstName', type: 'text', autocomplete: 'given-name', wide: false },
     { name: 'lastName', label: 'SignUp.LastName', type: 'text', autocomplete: 'family-name', wide: false },
@@ -70,7 +71,7 @@ export class SignUpComponent implements OnInit {
   register() {
     if(this.signUpForm.invalid) return this.signUpForm.markAllAsTouched();
     this.accountService.register(this.signUpForm.value).subscribe(response => {
-      this.router.navigateByUrl('/');
+      this.router.navigateByUrl(this.returnUrl ?? '/');
     }, error => {
       this.errors = error;
     });

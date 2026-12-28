@@ -48,6 +48,11 @@ import { ResetPasswordComponent } from './account/reset-password.component';
 import { MyWorkComponent } from './my-work/my-work.component';
 import { EmailReminderComponent } from './account/email-reminder.component';
 import { ReviewComponent } from './moderator/review/review.component';
+import { DuelComponent } from './duels/duel.component';
+import { DuelsComponent } from './duels/duels.component';
+import { MapComponent } from './map/map.component';
+import { RatingComponent } from './members/rating/rating.component';
+import { DailyTaskComponent } from './tasks/daily-task/daily-task.component';
 import { UsersComponent } from './admin/users/users.component';
 import { CompetitionsComponent } from './competitions/competitions/competitions.component';
 
@@ -75,6 +80,11 @@ import { CompetitionsComponent } from './competitions/competitions/competitions.
         VerifyTaskDetailComponent,
         TaskAddingComponent,
         CompetitionsComponent,
+        DailyTaskComponent,
+        DuelComponent,
+        DuelsComponent,
+        MapComponent,
+        RatingComponent,
         ConfirmEmailComponent,
         EmailReminderComponent,
         ForgotPasswordComponent,

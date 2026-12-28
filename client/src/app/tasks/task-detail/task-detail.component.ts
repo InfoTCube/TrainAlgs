@@ -1,6 +1,10 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { map } from 'rxjs';
+import { filter, map } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RunResult } from 'src/app/models/run';
+import { PresenceService } from 'src/app/services/presence.service';
+import { statusKey, verdictTone } from 'src/app/tone';
 import { languageByFile, languages } from 'src/app/languages';
 import { AlgTask } from 'src/app/models/task';
 import { AccountService } from 'src/app/services/account.service';
@@ -24,14 +28,30 @@ export class TaskDetailComponent implements OnInit {
   code = '';
   errors: string[] = [];
   sending = false;
+  /** Code of the duel this task is solved in */
+  duel = this.route.snapshot.queryParamMap.get('duel');
+  input = '';
+  running = '';
+  result: RunResult;
+  runErrors: string[] = [];
+  statusKey = statusKey;
+  verdict = verdictTone;
+  private destroyRef = inject(DestroyRef);
   canRate = false;
   rate: number = null;
 
   constructor(private tasksService: TasksService,
-    private solutionsService: SolutionsService, private router: Router, public accountService: AccountService) { }
+    private solutionsService: SolutionsService, private presenceService: PresenceService, private router: Router, public accountService: AccountService) { }
 
   ngOnInit(): void {
-    this.tasksService.getTask(this.nameTag).subscribe(task => this.task = task);
+    this.tasksService.getTask(this.nameTag).subscribe(task => {
+      this.task = task;
+      this.input = task.exampleTestGroup?.tests[0]?.input ?? '';
+    });
+    this.presenceService.runFinished$.pipe(filter(result => result.runId == this.running), takeUntilDestroyed(this.destroyRef)).subscribe(result => {
+      this.running = '';
+      this.result = result;
+    });
     // Guests can't rate, and asking for them would answer 401 and send them to the home page.
     if(this.accountService.currentUser) this.tasksService.canRateTask(this.nameTag).subscribe(canRate => this.canRate = canRate);
   }
@@ -45,6 +65,24 @@ export class TaskDetailComponent implements OnInit {
     this.language = languageByFile(file.name) ?? this.language;
   }
 
+  /** Runs the code on the user's own data, without submitting it. */
+  run() {
+    if(!this.code.trim()) {
+      this.runErrors = ['Tasks.TaskDetail.PleaseProvideCode'];
+      return;
+    }
+    const runId = this.running = String(Math.random());
+    const fail = (errors: string[]) => {
+      if(this.running != runId) return;
+      this.running = '';
+      this.runErrors = errors;
+    };
+    this.result = null;
+    this.runErrors = [];
+    this.solutionsService.run({ runId, code: this.code, language: this.language.id, input: this.input, algTaskTag: this.nameTag }).subscribe({ error: fail });
+    setTimeout(() => fail(['Tasks.TaskDetail.RunTookTooLong']), 60_000);
+  }
+
   submitSolution() {
     if(!this.code.trim()) {
       this.errors = ['Tasks.TaskDetail.PleaseProvideCode'];
@@ -52,7 +90,7 @@ export class TaskDetailComponent implements OnInit {
     }
     this.sending = true;
     this.solutionsService.addSolution({ code: this.code, language: this.language.id, algTaskTag: this.nameTag }).subscribe({
-      next: () => this.router.navigateByUrl('/solutions'),
+      next: () => this.router.navigateByUrl(this.duel ? '/duels/' + this.duel : '/solutions'),
       error: errors => {
         this.sending = false;
         this.errors = errors;

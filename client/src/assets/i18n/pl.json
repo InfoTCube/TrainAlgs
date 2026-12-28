@@ -31,7 +31,8 @@
     "Close": "Zamknij menu",
     "Loading": "Ładowanie",
     "LightTheme": "Jasny motyw",
-    "DarkTheme": "Ciemny motyw"
+    "DarkTheme": "Ciemny motyw",
+    "Duels": "Pojedynki"
   },
   "Pagination": {
     "Next": "Następna",
@@ -80,7 +81,13 @@
       "Author": "Autor",
       "PleaseProvideCode": "Najpierw napisz kod lub wybierz plik.",
       "RateDifficulty": "0 to banalne, 5 to bardzo trudne. Twoja ocena pomaga innym wybierać zadania.",
-      "SendRating": "Wyślij ocenę"
+      "SendRating": "Wyślij ocenę",
+      "TryOut": "Uruchom na własnych danych",
+      "TryOutAbout": "To nie wysyła rozwiązania. Zobaczysz wszystko, co wypisze program, także błędy.",
+      "Run": "Uruchom",
+      "Running": "Uruchamianie…",
+      "NoOutput": "Program nic nie wypisał.",
+      "RunTookTooLong": "Sędzia nie odpowiedział. Spróbuj ponownie za chwilę."
     },
     "TaskAdding": {
       "TaskName": "Nazwa zadania",
@@ -282,7 +289,8 @@
     "Wrong answer": "Błędna odpowiedź",
     "Time limit exceeded": "Przekroczony limit czasu",
     "Memory limit exceeded": "Przekroczony limit pamięci",
-    "Runtime error": "Błąd wykonania"
+    "Runtime error": "Błąd wykonania",
+    "Judge error": "Błąd sędziego"
   },
   "MyWork": {
     "Title": "Twoje zadania i konkursy",
@@ -321,6 +329,64 @@
     "binary-search": "Wyszukiwanie binarne",
     "data-structures": "Struktury danych",
     "geometry": "Geometria",
-    "recursion": "Rekurencja"
+    "recursion": "Rekurencja",
+    "other": "Inne"
+  },
+  "Duels": {
+    "Title": "Pojedynki",
+    "About": "Zaproś kogoś linkiem. Dostaniecie to samo zadanie w tej samej chwili, a wygra ta osoba, która rozwiąże je pierwsza. Gdy skończy się czas, liczą się punkty.",
+    "Length": "Czas",
+    "AnyTopic": "Dowolny",
+    "Create": "Utwórz pojedynek",
+    "Recent": "Twoje ostatnie pojedynki",
+    "Rival": "Rywal",
+    "Nobody": "Jeszcze nikt",
+    "Result": "Wynik",
+    "Waiting": "Czeka na rywala",
+    "Running": "Trwa",
+    "Draw": "Remis",
+    "Won": "Wygrana",
+    "Lost": "Przegrana",
+    "Invite": "Zaproś rywala",
+    "InviteAbout": "Wyślij ten link jednej osobie. Pojedynek zacznie się, gdy tylko przyjmie zaproszenie, i potrwa {{minutes}} minut.",
+    "Link": "Link z zaproszeniem",
+    "Copy": "Kopiuj link",
+    "Copied": "Skopiowano",
+    "WaitingForRival": "Czekamy na rywala. Zostaw tę stronę otwartą, zadanie pojawi się samo.",
+    "Invites": "{{username}} zaprasza Cię na pojedynek",
+    "JoinAbout": "Dostaniecie to samo zadanie i {{minutes}} minut. Wygra ta osoba, która rozwiąże je pierwsza. Czas ruszy, gdy przyjmiesz zaproszenie.",
+    "Join": "Przyjmij i zacznij",
+    "YouWon": "Wygrywasz!",
+    "RivalWon": "Wygrywa {{username}}",
+    "Open": "Otwórz pojedynek",
+    "Progress": "testy: {{passed}} z {{tests}}, punkty: {{points}}, zgłoszenia: {{submissions}}",
+    "Checking": "Sprawdzanie rozwiązania…",
+    "Solve": "Rozwiąż zadanie",
+    "SeeTask": "Otwórz zadanie",
+    "Another": "Zagraj jeszcze raz"
+  },
+  "Map": {
+    "Title": "Mapa tematów",
+    "About": "Każdy temat to linia, a każde zadanie to stacja, od najłatwiejszej. Stacje zapalają się, gdy je rozwiążesz. Małe paski pokazują przesiadki na inne linie.",
+    "Solved": "rozwiązane: {{solved}} z {{all}}",
+    "Next": "Następna stacja"
+  },
+  "Daily": {
+    "Title": "Zadanie dnia",
+    "Streak": "dni z rzędu",
+    "Done": "Dziś rozwiązane",
+    "NotYet": "Dziś jeszcze nierozwiązane"
+  },
+  "Ranks": {
+    "Title": "Ranga",
+    "None": "Weź udział w konkursie, aby zdobyć rating.",
+    "Passenger": "Pasażer",
+    "Conductor": "Konduktor",
+    "Driver": "Maszynista",
+    "Dispatcher": "Dyżurny ruchu",
+    "Stationmaster": "Zawiadowca",
+    "Competition": "Konkurs",
+    "Change": "Zmiana",
+    "Rating": "Rating"
   }
 }

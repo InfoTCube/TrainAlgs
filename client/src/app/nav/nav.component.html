@@ -12,6 +12,7 @@
       <a class="nav-link" routerLink="/tasks" routerLinkActive="active">{{ 'Menu.Tasks' | translate }}</a>
       <a class="nav-link" routerLink="/competitions" routerLinkActive="active">{{ 'Menu.Competitions' | translate }}</a>
       @if (accountService.currentUser$ | async) {
+        <a class="nav-link" routerLink="/duels" routerLinkActive="active">{{ 'Menu.Duels' | translate }}</a>
         <a class="nav-link" routerLink="/solutions" routerLinkActive="active">{{ 'Menu.Solutions' | translate }}</a>
       }
       <a *appHasRole="['Admin', 'Moderator']" class="nav-link" routerLink="/moderator/verify-tasks" [class.active]="router.url.startsWith('/moderator')">{{ 'Menu.Moderate' | translate }}</a>

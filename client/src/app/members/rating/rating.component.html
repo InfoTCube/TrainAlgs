@@ -1,0 +1,49 @@
+<h2>{{ 'Ranks.Title' | translate }}</h2>
+<p class="mt-2 text-xl"><span class="font-semibold">{{ rank | translate }}</span>
+  @if (latest) {
+    , {{ latest.rating }}
+  } @else {
+    . {{ 'Ranks.None' | translate }}
+  }
+</p>
+@if (ratings.length > 1) {
+  <div class="mt-4 flex gap-3">
+    <div class="flex flex-col justify-between text-right text-[15px] tabular-nums text-muted" aria-hidden="true"><span>{{ high }}</span><span>{{ low }}</span></div>
+    <!-- The table below says the same -->
+    <svg class="h-48 min-w-0 flex-1 overflow-visible border-y border-line" [attr.viewBox]="viewBox" preserveAspectRatio="none" aria-hidden="true">
+      <polyline class="fill-none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" [attr.points]="line"/>
+      @for (point of points; track point.rating.competitionId) {
+        <g>
+          <title>{{ point.rating.competitionName }}: {{ point.rating.rating }}</title>
+          <!-- Lines with round ends stay round when the drawing is stretched -->
+          <path stroke="transparent" stroke-width="28" stroke-linecap="round" vector-effect="non-scaling-stroke" [attr.d]="'M' + point.x + ' ' + point.y + 'h0.01'"/>
+          <path stroke="var(--accent)" stroke-width="10" stroke-linecap="round" vector-effect="non-scaling-stroke" [attr.d]="'M' + point.x + ' ' + point.y + 'h0.01'"/>
+        </g>
+      }
+    </svg>
+  </div>
+}
+@if (ratings.length) {
+  <div class="mt-4 max-h-80 overflow-auto" tabindex="0">
+    <table class="board">
+      <thead>
+        <tr>
+          <th scope="col" class="w-full">{{ 'Ranks.Competition' | translate }}</th>
+          <th scope="col">{{ 'Solutions.Solutions.Date' | translate }}</th>
+          <th scope="col" class="num">{{ 'Ranks.Change' | translate }}</th>
+          <th scope="col" class="num">{{ 'Ranks.Rating' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (rating of newestFirst; track rating.competitionId) {
+          <tr>
+            <td><a class="link" [routerLink]="['/competitions', rating.competitionId]">{{ rating.competitionName }}</a></td>
+            <td class="whitespace-nowrap tabular-nums">{{ rating.date | date:'yyyy-MM-dd' }}</td>
+            <td class="num" [class.ok]="rating.change > 0" [class.bad]="rating.change < 0">{{ rating.change > 0 ? '+' : '' }}{{ rating.change }}</td>
+            <td class="num font-semibold">{{ rating.rating }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

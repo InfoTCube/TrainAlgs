@@ -1,0 +1,29 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { environment } from 'src/environments/environment';
+import { Duel } from '../models/duel';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class DuelsService {
+  private baseUrl = environment.apiUrl + 'duels';
+
+  constructor(private http: HttpClient) { }
+
+  getRecent() {
+    return this.http.get<Duel[]>(this.baseUrl);
+  }
+
+  getDuel(code: string) {
+    return this.http.get<Duel>(this.baseUrl + '/' + encodeURIComponent(code));
+  }
+
+  create(minutes: number, tag: string | null) {
+    return this.http.post<{ code: string }>(this.baseUrl, { minutes, tag });
+  }
+
+  join(code: string) {
+    return this.http.post(this.baseUrl + '/' + encodeURIComponent(code) + '/join', {});
+  }
+}

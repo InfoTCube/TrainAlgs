@@ -1,0 +1,53 @@
+<div class="page">
+  <h1>{{ 'Duels.Title' | translate }}</h1>
+  <p class="mt-3 max-w-[70ch]">{{ 'Duels.About' | translate }}</p>
+
+  <form class="mt-8 flex flex-wrap items-end gap-4" (ngSubmit)="create()">
+    <div class="w-full sm:w-48">
+      <label class="label" for="minutes">{{ 'Duels.Length' | translate }}</label>
+      <select class="field" id="minutes" name="minutes" [(ngModel)]="minutes">
+        @for (value of [15, 30, 60, 90]; track value) {
+          <option [ngValue]="value">{{ value }} min</option>
+        }
+      </select>
+    </div>
+    <div class="w-full sm:w-64">
+      <label class="label" for="topic">{{ 'Tasks.Tasks.Topic' | translate }}</label>
+      <select class="field" id="topic" name="topic" [(ngModel)]="tag">
+        <option [ngValue]="null">{{ 'Duels.AnyTopic' | translate }}</option>
+        @for (item of tags; track item) {
+          <option [ngValue]="item">{{ 'Tags.' + item | translate }}</option>
+        }
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ 'Duels.Create' | translate }}</button>
+  </form>
+  @for (error of errors; track error) {
+    <p class="error" role="alert">{{ error | translate }}</p>
+  }
+
+  @let recent = recent$ | async;
+  @if (recent?.length) {
+    <h2 class="mb-2 mt-12">{{ 'Duels.Recent' | translate }}</h2>
+    <div class="overflow-x-auto">
+      <table class="board">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'Duels.Rival' | translate }}</th>
+            <th scope="col" class="w-full">{{ 'Solutions.Solutions.Task' | translate }}</th>
+            <th scope="col">{{ 'Duels.Result' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (duel of recent; track duel.code) {
+            <tr class="go">
+              <td><a class="row font-semibold" [routerLink]="['/duels', duel.code]">{{ rival(duel) ?? ('Duels.Nobody' | translate) }}</a></td>
+              <td>{{ duel.taskName }}</td>
+              <td class="whitespace-nowrap" [class.ok]="result(duel) == 'Duels.Won'" [class.bad]="result(duel) == 'Duels.Lost'">{{ result(duel) | translate }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

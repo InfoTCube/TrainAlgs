@@ -1,0 +1,47 @@
+.name { @apply rounded px-3 text-white; background: var(--line-colour); }
+
+ol { display: flex; flex-wrap: wrap; row-gap: 1.5rem; margin-top: 1.25rem; }
+
+li {
+  position: relative;
+  flex: 0 0 8.5rem;
+  text-align: center;
+
+  // The track, from the first station to the last
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.65rem;
+    inset-inline: 0;
+    height: 0.5rem;
+    background: var(--line-colour);
+  }
+  &:first-child::before { inset-inline-start: 50%; }
+  &:last-child::before { inset-inline-end: 50%; }
+  &:only-child::before { display: none; }
+}
+
+a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding-inline: 0.35rem; }
+a:hover .title { text-decoration: underline; }
+
+.stop {
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 0.4rem solid var(--line-colour);
+  border-radius: 50%;
+  background: var(--ground);
+}
+// Lit: filled with a tick, so not only by colour
+.solved .stop {
+  display: grid;
+  place-items: center;
+  border-color: var(--stop-ok);
+  background: var(--stop-ok);
+  &::after { content: ""; width: 0.45rem; height: 0.8rem; margin-top: -0.2rem; border: solid #fff; border-width: 0 0.2rem 0.2rem 0; transform: rotate(45deg); }
+}
+.next .stop { background: var(--signal); }
+
+.title { @apply font-semibold; line-height: 1.2; }
+.note { @apply text-[15px] text-muted; }
+.changes { display: flex; justify-content: center; gap: 0.3rem; margin-top: 0.4rem; }
+.change { width: 1.1rem; height: 0.45rem; border-radius: 2px; }

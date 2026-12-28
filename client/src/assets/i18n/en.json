@@ -31,7 +31,8 @@
     "Close": "Close menu",
     "Loading": "Loading",
     "LightTheme": "Light theme",
-    "DarkTheme": "Dark theme"
+    "DarkTheme": "Dark theme",
+    "Duels": "Duels"
   },
   "Pagination": {
     "Next": "Next",
@@ -80,7 +81,13 @@
       "NoThanks": "No thanks",
       "Author": "Author",
       "RateDifficulty": "0 is trivial, 5 is very hard. Your rating helps others choose tasks.",
-      "SendRating": "Send rating"
+      "SendRating": "Send rating",
+      "TryOut": "Run on your own data",
+      "TryOutAbout": "This doesn't submit your solution. You will see everything the program prints, errors too.",
+      "Run": "Run",
+      "Running": "Running…",
+      "NoOutput": "The program printed nothing.",
+      "RunTookTooLong": "The judge didn't answer. Try again in a moment."
     },
     "TaskAdding": {
       "TaskName": "Task name",
@@ -282,7 +289,8 @@
     "Wrong answer": "Wrong answer",
     "Time limit exceeded": "Time limit exceeded",
     "Memory limit exceeded": "Memory limit exceeded",
-    "Runtime error": "Runtime error"
+    "Runtime error": "Runtime error",
+    "Judge error": "Judge error"
   },
   "MyWork": {
     "Title": "Your tasks and competitions",
@@ -321,6 +329,64 @@
     "binary-search": "Binary search",
     "data-structures": "Data structures",
     "geometry": "Geometry",
-    "recursion": "Recursion"
+    "recursion": "Recursion",
+    "other": "Other"
+  },
+  "Duels": {
+    "Title": "Duels",
+    "About": "Invite somebody with a link. You both get the same task at the same moment, and whoever solves it first wins. When the time is up, more points win.",
+    "Length": "Time",
+    "AnyTopic": "Any",
+    "Create": "Create a duel",
+    "Recent": "Your recent duels",
+    "Rival": "Rival",
+    "Nobody": "Nobody yet",
+    "Result": "Result",
+    "Waiting": "Waiting for a rival",
+    "Running": "Running",
+    "Draw": "Draw",
+    "Won": "Won",
+    "Lost": "Lost",
+    "Invite": "Invite your rival",
+    "InviteAbout": "Send this link to one person. The duel starts as soon as they accept, and you will have {{minutes}} minutes.",
+    "Link": "Invitation link",
+    "Copy": "Copy the link",
+    "Copied": "Copied",
+    "WaitingForRival": "Waiting for your rival. Keep this page open, it will show the task by itself.",
+    "Invites": "{{username}} invites you to a duel",
+    "JoinAbout": "You both get the same task and {{minutes}} minutes. Whoever solves it first wins. The clock starts when you accept.",
+    "Join": "Accept and start",
+    "YouWon": "You won!",
+    "RivalWon": "{{username}} won",
+    "Open": "Open the duel",
+    "Progress": "{{passed}} of {{tests}} tests, {{points}} points, submissions: {{submissions}}",
+    "Checking": "Checking a solution…",
+    "Solve": "Solve the task",
+    "SeeTask": "Open the task",
+    "Another": "Play another one"
+  },
+  "Map": {
+    "Title": "Map of topics",
+    "About": "Every topic is a line and every task is a station, starting with the easiest. Stations light up when you solve them. Small stripes show where you can change to another line.",
+    "Solved": "{{solved}} of {{all}} solved",
+    "Next": "Next stop"
+  },
+  "Daily": {
+    "Title": "Task of the day",
+    "Streak": "days in a row",
+    "Done": "Solved today",
+    "NotYet": "Not solved today yet"
+  },
+  "Ranks": {
+    "Title": "Rank",
+    "None": "Take part in a competition to get a rating.",
+    "Passenger": "Passenger",
+    "Conductor": "Conductor",
+    "Driver": "Train driver",
+    "Dispatcher": "Dispatcher",
+    "Stationmaster": "Stationmaster",
+    "Competition": "Competition",
+    "Change": "Change",
+    "Rating": "Rating"
   }
 }

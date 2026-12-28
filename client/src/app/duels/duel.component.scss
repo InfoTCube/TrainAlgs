@@ -1,0 +1,53 @@
+.strip { @apply mt-5 rounded-md bg-panel p-4; }
+
+// One line, my train above it and the rival's below. Every tick is a test.
+.track {
+  position: relative;
+  margin-block: 1rem;
+  padding-block: 0.25rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 0.45rem) 1.5rem auto;
+    height: 0.9rem;
+    border-block: 0.2rem solid var(--muted);
+    border-inline-end: 0.3rem solid var(--stop-ok);
+    background: repeating-linear-gradient(90deg, var(--muted) 0 2px, transparent 2px calc(100% / max(var(--tests), 1)));
+  }
+}
+
+.lane {
+  position: relative;
+  height: 2.6rem;
+
+  .train {
+    position: absolute;
+    bottom: 0.4rem;
+    left: calc(var(--at) * (100% - 3rem));
+    width: 3rem;
+    color: var(--stop-bad);
+    transition: left 1.2s ease-in-out;
+  }
+  &:not(.me) .train { bottom: auto; top: 0.5rem; }
+  &.me .train { color: var(--accent); }
+}
+.track { display: flex; flex-direction: column; }
+.lane.me { order: -1; }
+
+svg { fill: currentColor; }
+.window { fill: var(--ground); }
+
+.swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-inline-end: 0.35rem;
+  border-radius: 2px;
+  background: var(--stop-bad);
+  &.me { background: var(--accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lane .train { transition: none; }
+}

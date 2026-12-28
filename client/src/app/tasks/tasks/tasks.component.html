@@ -3,11 +3,15 @@
     <h1>{{ 'Menu.Tasks' | translate }}</h1>
     @if (accountService.currentUser$ | async) {
       <div class="flex flex-wrap gap-3">
+        <a routerLink="/map" class="btn">{{ 'Map.Title' | translate }}</a>
         <a routerLink="/my-work" class="btn">{{ 'MyWork.Title' | translate }}</a>
         <a routerLink="/tasks/add-task" class="btn">{{ 'Tasks.Tasks.AddYourOwnTask' | translate }}</a>
       </div>
+    } @else {
+      <a routerLink="/map" class="btn">{{ 'Map.Title' | translate }}</a>
     }
   </div>
+  <app-daily-task class="mt-6 block"></app-daily-task>
 
   @if (accountService.currentUser$ | async) {
     <div class="tabs mt-6" role="group" [attr.aria-label]="'Tasks.Tasks.Filter' | translate">

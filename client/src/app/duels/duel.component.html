@@ -1,0 +1,84 @@
+<div [class.page]="!strip" [class.strip]="strip">
+  @if (!duel) {
+    @for (error of errors; track error) {
+      <p class="error" role="alert">{{ error | translate }}</p>
+    }
+    @if (errors.length && !strip) {
+      <a class="btn mt-6" routerLink="/duels">{{ 'Duels.Create' | translate }}</a>
+    }
+  } @else if (duel.state == 'Waiting') {
+    @if (duel.players[0].username == me) {
+      <h1>{{ 'Duels.Invite' | translate }}</h1>
+      <p class="mt-3 max-w-[70ch]">{{ 'Duels.InviteAbout' | translate: { minutes: duel.minutes } }}</p>
+      <div class="mt-6 flex max-w-2xl flex-wrap gap-3">
+        <input class="field min-w-0 flex-1" readonly [value]="link" [attr.aria-label]="'Duels.Link' | translate" #input (focus)="input.select()">
+        <button type="button" class="btn btn-primary" (click)="copy(input)">{{ (copied ? 'Duels.Copied' : 'Duels.Copy') | translate }}</button>
+      </div>
+      <p class="mt-6 text-muted" role="status">{{ 'Duels.WaitingForRival' | translate }}</p>
+    } @else {
+      <h1>{{ 'Duels.Invites' | translate: { username: duel.players[0].username } }}</h1>
+      <p class="mt-3 max-w-[70ch]">{{ 'Duels.JoinAbout' | translate: { minutes: duel.minutes } }}
+        @if (duel.tag) {
+          {{ 'Tasks.Tasks.Topic' | translate }}: {{ 'Tags.' + duel.tag | translate }}.
+        }
+      </p>
+      <button type="button" class="btn btn-primary mt-6" (click)="join()">{{ 'Duels.Join' | translate }}</button>
+      @for (error of errors; track error) {
+        <p class="error" role="alert">{{ error | translate }}</p>
+      }
+    }
+  } @else {
+    @if (!strip) {
+      <h1>{{ duel.players[0].username }} – {{ duel.players[1].username }}</h1>
+    }
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2" [class.mt-4]="!strip">
+      <p class="font-display text-2xl font-bold" aria-live="polite">
+        @if (duel.state == 'Running') {
+          {{ 'Competitions.Detail.EndsIn' | translate }} <span class="tabular-nums" role="timer" aria-live="off">{{ remaining }}</span>
+        } @else if (!duel.winner) {
+          {{ 'Duels.Draw' | translate }}
+        } @else {
+          <span [class.ok]="duel.winner == me" [class.bad]="duel.winner != me">{{ (duel.winner == me ? 'Duels.YouWon' : 'Duels.RivalWon') | translate: { username: duel.winner } }}</span>
+        }
+      </p>
+      @if (strip) {
+        <a class="link" [routerLink]="['/duels', code]">{{ 'Duels.Open' | translate }}</a>
+      }
+    </div>
+
+    <div class="track" [style.--tests]="duel.tests">
+      @for (player of duel.players; track player.username) {
+        <div class="lane" [class.me]="player.username == me" [style.--at]="duel.tests ? player.passed / duel.tests : 0">
+          <span class="train" aria-hidden="true">
+            <svg viewBox="0 0 48 24"><path d="M2 4a3 3 0 0 1 3-3h27c8 0 14 9 14 15v3H2z"/><path class="window" d="M7 6h7v6H7zM18 6h7v6h-7zM29 6h4c3 0 5 3 6 6H29z"/><circle cx="11" cy="20" r="3"/><circle cx="35" cy="20" r="3"/></svg>
+          </span>
+        </div>
+      }
+    </div>
+    <ul class="flex flex-wrap justify-between gap-x-10 gap-y-2" aria-live="polite">
+      @for (player of duel.players; track player.username) {
+        <li>
+          <span class="swatch" [class.me]="player.username == me" aria-hidden="true"></span>
+          <a class="link font-semibold" [routerLink]="['/members', player.username]">{{ player.username }}</a>:
+          {{ 'Duels.Progress' | translate: { passed: player.passed, tests: duel.tests, points: player.points, submissions: player.submissions } }}
+          @if (player.checking) {
+            <span class="part">{{ 'Duels.Checking' | translate }}</span>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (!strip) {
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <span class="plate text-xl">{{ duel.taskTag }}</span>
+        <span class="text-xl font-semibold">{{ duel.taskName }}</span>
+        @if (duel.state == 'Running') {
+          <a class="btn btn-primary" [routerLink]="['/tasks', duel.taskTag, 'statement']" [queryParams]="{ duel: code }">{{ 'Duels.Solve' | translate }}</a>
+        } @else {
+          <a class="btn" [routerLink]="['/tasks', duel.taskTag, 'statement']">{{ 'Duels.SeeTask' | translate }}</a>
+          <a class="btn btn-primary" routerLink="/duels">{{ 'Duels.Another' | translate }}</a>
+        }
+      </div>
+    }
+  }
+</div>
