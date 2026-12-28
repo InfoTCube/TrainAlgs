@@ -1,70 +1,12 @@
 <div class="page">
   <h1>{{ 'Tasks.TaskAdding.Title' | translate }}</h1>
-  <p class="mt-3 max-w-[70ch] text-muted">{{ 'Tasks.TaskAdding.Moderation' | translate }}</p>
-  <div class="tabs mt-6" role="group">
-    <button type="button" class="tab" [class.active]="tab == 'editor'" [attr.aria-pressed]="tab == 'editor'" (click)="tab = 'editor'">{{ 'Tasks.TaskAdding.Edit' | translate }}</button>
-    <button type="button" class="tab" [class.active]="tab == 'preview'" [attr.aria-pressed]="tab == 'preview'" (click)="tab = 'preview'">{{ 'Tasks.TaskAdding.Preview' | translate }}</button>
+  <p class="mb-6 mt-3 max-w-[70ch] text-muted">{{ 'Tasks.TaskAdding.Moderation' | translate }}</p>
+  <app-task-form [task]="task"></app-task-form>
+
+  <div class="mt-6" role="alert">
+    @for (error of errors; track error) {
+      <p class="error">{{ error | translate }}</p>
+    }
   </div>
-
-  @if (tab == 'editor') {
-    <form [formGroup]="addTaskForm" class="mt-8 space-y-6" (ngSubmit)="addTask()">
-      <div class="grid gap-5 sm:grid-cols-4">
-        <div class="sm:col-span-2">
-          <label class="label" for="taskName">{{ 'Tasks.TaskAdding.TaskName' | translate }}</label>
-          <input class="field" id="taskName" formControlName="name" type="text">
-        </div>
-        <div>
-          <label class="label" for="timeLimit">{{ 'Tasks.TaskAdding.TimeLimit' | translate }} (ms)</label>
-          <input class="field" id="timeLimit" formControlName="timeLimit" type="number" min="100" max="10000">
-        </div>
-        <div>
-          <label class="label" for="memoryLimit">{{ 'Tasks.TaskAdding.MemoryLimit' | translate }} (MB)</label>
-          <input class="field" id="memoryLimit" formControlName="memoryLimit" type="number" min="16" max="512">
-        </div>
-      </div>
-      <div>
-        <label class="label" for="content">{{ 'Tasks.TaskAdding.Content' | translate }} (Markdown)</label>
-        <app-code-editor inputId="content" [code]="addTaskForm.value.content" (codeChange)="addTaskForm.patchValue({ content: $event })" lang="markdown"></app-code-editor>
-      </div>
-
-      <p class="max-w-[70ch]">{{ 'Tasks.TaskAdding.ExampleTestsInformation' | translate }}</p>
-      @for (group of testGroups; track group) {
-        <fieldset class="rounded-md border border-line p-4 sm:p-5">
-          <legend class="px-2 font-display text-2xl font-bold">{{ (group.number ? 'Tasks.TaskAdding.Group' : 'Tasks.TaskDetail.ExampleTests') | translate }} {{ group.number || '' }}</legend>
-          @if (group.number) {
-            <label class="label" [for]="'points' + group.number">{{ 'Tasks.TaskAdding.Points' | translate }}</label>
-            <input class="field w-32" [id]="'points' + group.number" type="number" min="0" max="100" [(ngModel)]="group.points" [ngModelOptions]="{ standalone: true }">
-          }
-          @for (test of group.tests; track test) {
-            <div class="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-              <label><span class="label">{{ 'Tasks.TaskAdding.Input' | translate }} {{ test.number }}</span>
-                <textarea class="field font-mono text-[15px]" rows="2" [(ngModel)]="test.input" [ngModelOptions]="{ standalone: true }"></textarea></label>
-              <label><span class="label">{{ 'Tasks.TaskAdding.Output' | translate }} {{ test.number }}</span>
-                <textarea class="field font-mono text-[15px]" rows="2" [(ngModel)]="test.output" [ngModelOptions]="{ standalone: true }"></textarea></label>
-              <button type="button" class="btn mb-2" [disabled]="group.tests.length == 1" (click)="deleteTest(group.number, test.number - 1)">{{ 'Tasks.TaskAdding.DeleteTest' | translate }}</button>
-            </div>
-          }
-          <div class="mt-4 flex flex-wrap gap-3">
-            <button type="button" class="btn" (click)="addTest(group.number)">{{ 'Tasks.TaskAdding.AddTest' | translate }}</button>
-            @if (group.number && testGroups.length > 2) {
-              <button type="button" class="btn btn-danger" (click)="deleteTestGroup(group.number)">{{ 'Tasks.TaskAdding.DeleteGroup' | translate }}</button>
-            }
-          </div>
-        </fieldset>
-      }
-      <button type="button" class="btn" (click)="addTestGroup()">{{ 'Tasks.TaskAdding.AddTestGroup' | translate }}</button>
-
-      <div role="alert">
-        @for (error of errors; track error) {
-          <p class="error">{{ error | translate }}</p>
-        }
-      </div>
-      <button type="submit" class="btn btn-primary">{{ 'Tasks.TaskAdding.Submit' | translate }}</button>
-    </form>
-  } @else {
-    <div class="mt-8">
-      <h2 class="mb-6 text-4xl">{{ addTaskForm.value.name || ('Tasks.TaskAdding.TaskName' | translate) }}</h2>
-      <app-statement [content]="addTaskForm.value.content" [tests]="testGroups[0].tests"></app-statement>
-    </div>
-  }
+  <button type="button" class="btn btn-primary mt-4" (click)="addTask()">{{ 'Tasks.TaskAdding.Submit' | translate }}</button>
 </div>

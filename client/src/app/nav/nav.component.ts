@@ -15,7 +15,7 @@ export class NavComponent {
   dark = localStorage.theme ? localStorage.theme == 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   lang = localStorage.lang == 'pl' ? 'pl' : 'en';
 
-  constructor(public accountService: AccountService, public busy: BusyService, private router: Router, private translate: TranslateService) {
+  constructor(public accountService: AccountService, public busy: BusyService, public router: Router, private translate: TranslateService) {
     this.applyTheme();
     this.applyLang();
     this.router.events.subscribe(event => {

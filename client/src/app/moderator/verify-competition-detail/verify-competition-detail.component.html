@@ -1,0 +1,23 @@
+@if (competition) {
+  <div class="page">
+    <h1>{{ competition.name }}</h1>
+    <p class="mt-3 text-muted">{{ competition.startDate | date:'yyyy-MM-dd HH:mm' }} – {{ competition.endDate | date:'yyyy-MM-dd HH:mm' }}. {{ 'Competitions.Detail.Organizer' | translate }}: {{ competition.organizerUsername }}. {{ 'Competitions.Adding.Limit' | translate }}: {{ competition.submissionsLimit }}.</p>
+    <markdown class="prose prose-lg mt-6 block max-w-[72ch]" [data]="competition.description"></markdown>
+
+    @for (task of competition.tasks; track task.nameTag) {
+      <section class="mt-10 border-t border-line pt-8">
+        <span class="plate text-xl">{{ task.nameTag }}</span>
+        <h2 class="mb-6 mt-2 text-3xl">{{ task.name }}</h2>
+        <app-statement [content]="task.content" [tests]="task.exampleTestGroup?.tests"></app-statement>
+      </section>
+    }
+
+    <div class="mt-10 border-t border-line pt-6">
+      <p>{{ 'Moderator.VerifyCompetition' | translate }}</p>
+      @for (error of errors; track error) {
+        <p class="error" role="alert">{{ error | translate }}</p>
+      }
+      <button type="button" class="btn btn-primary mt-4" (click)="verify()">{{ 'Moderator.VerifyTasks.Verify' | translate }}</button>
+    </div>
+  </div>
+}

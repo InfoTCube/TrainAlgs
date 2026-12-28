@@ -1,0 +1,95 @@
+@if (competition) {
+  <div class="page">
+    <h1>{{ competition.name }}</h1>
+    <dl class="mt-3 flex flex-wrap gap-x-8 gap-y-1 text-muted">
+      <div>{{ 'Competitions.Competitions.Start' | translate }}: <span class="font-semibold text-ink">{{ competition.startDate | date:'yyyy-MM-dd HH:mm' }}</span></div>
+      <div>{{ 'Competitions.Competitions.End' | translate }}: <span class="font-semibold text-ink">{{ competition.endDate | date:'yyyy-MM-dd HH:mm' }}</span></div>
+      <div>{{ 'Competitions.Detail.Participants' | translate }}: <span class="font-semibold text-ink">{{ competition.participants }}</span></div>
+      <div>{{ 'Competitions.Detail.Organizer' | translate }}: <a class="link" [routerLink]="['/members', competition.organizerUsername]">{{ competition.organizerUsername }}</a></div>
+    </dl>
+
+    <p class="mt-6 font-display text-3xl font-bold">
+      @if (status == 'Past') {
+        {{ 'Competitions.Detail.Ended' | translate }}
+      } @else {
+        {{ (status == 'Future' ? 'Competitions.Detail.StartsIn' : 'Competitions.Detail.EndsIn') | translate }}
+        <span class="tabular-nums" [class.ok]="status == 'Active'" role="timer">{{ remaining }}</span>
+      }
+    </p>
+
+    @if (status != 'Past') {
+      <div class="mt-4">
+        @if ((accountService.currentUser$ | async) === null) {
+          <a class="btn btn-primary" routerLink="/sign_in">{{ 'Competitions.Detail.SignInToJoin' | translate }}</a>
+        } @else if (competition.joined) {
+          <p class="ok">{{ 'Competitions.Detail.Joined' | translate }}</p>
+        } @else if (accountService.currentUser?.username != competition.organizerUsername) {
+          <button type="button" class="btn btn-primary" (click)="join()">{{ 'Competitions.Detail.Join' | translate }}</button>
+        }
+        @for (error of errors; track error) {
+          <p class="error" role="alert">{{ error | translate }}</p>
+        }
+        <p class="mt-3 max-w-[70ch] text-muted">{{ 'Competitions.Detail.Rules' | translate: { limit: competition.submissionsLimit } }}</p>
+      </div>
+    }
+
+    <markdown class="prose prose-lg mt-8 block max-w-[72ch]" [data]="competition.description"></markdown>
+
+    @if (competition.tasks) {
+      <h2 class="mt-10">{{ 'Menu.Tasks' | translate }}</h2>
+      <ul class="mt-2">
+        @for (task of competition.tasks; track task.nameTag) {
+          <li class="border-b border-line">
+            <a [routerLink]="['/tasks', task.nameTag, 'statement']" class="flex flex-wrap items-center gap-x-4 py-4 hover:underline">
+              <span class="plate">{{ task.nameTag }}</span>
+              <span class="flex-1 font-semibold">{{ task.name }}</span>
+              @if (task.submissionsLeft != null) {
+                <span class="text-muted">{{ 'Competitions.Detail.SubmissionsLeft' | translate: { count: task.submissionsLeft } }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mt-8">{{ (status == 'Future' ? 'Competitions.Detail.TasksAtStart' : 'Competitions.Detail.TasksForParticipants') | translate }}</p>
+    }
+
+    @if (ranking) {
+      <h2 class="mb-2 mt-10">{{ 'Competitions.Detail.Ranking' | translate }}</h2>
+      @if (ranking.length) {
+        <div class="overflow-x-auto">
+          <table class="board">
+            <thead>
+              <tr>
+                <th scope="col" class="num">{{ 'Competitions.Detail.Place' | translate }}</th>
+                <th scope="col" class="w-full">{{ 'SignIn.Username' | translate }}</th>
+                @for (task of competition.tasks; track task.nameTag) {
+                  <th scope="col" class="num"><span class="plate">{{ task.nameTag }}</span></th>
+                }
+                <th scope="col" class="num">{{ 'Solutions.Solutions.Points' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of ranking; track row.username) {
+                <tr [class.bg-panel]="row.username == accountService.currentUser?.username">
+                  <td class="num font-display text-2xl font-bold">{{ row.place }}</td>
+                  <td><a class="link font-semibold" [routerLink]="['/members', row.username]">{{ row.username }}</a></td>
+                  @for (task of competition.tasks; track task.nameTag) {
+                    <td class="num">
+                      @if (row.taskPoints[task.nameTag] != null) {
+                        <span [class]="tone(row.taskPoints[task.nameTag])">{{ row.taskPoints[task.nameTag] }}</span>
+                      }
+                    </td>
+                  }
+                  <td class="num text-xl font-bold">{{ row.points }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p>{{ 'Competitions.Detail.NobodyJoined' | translate }}</p>
+      }
+    }
+  </div>
+}

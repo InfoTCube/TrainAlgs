@@ -8,7 +8,9 @@ export interface Solution {
     code: string;
     language: string;
     status: string;
-    points: number;
+    /** Null until the competition ends */
+    points: number | null;
+    resultsDate: string | null;
     errorMessage: string;
     date: Date;
     memoryLimit: number;

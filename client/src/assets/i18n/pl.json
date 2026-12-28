@@ -107,7 +107,8 @@
       "Language": "Język",
       "Status": "Status",
       "Points": "Punkty",
-      "ThereAreNoSolutionsToDisplay": "Nie masz tu jeszcze żadnych zgłoszeń."
+      "ThereAreNoSolutionsToDisplay": "Nie masz tu jeszcze żadnych zgłoszeń.",
+      "Hidden": "Ukryte"
     },
     "SolutionDetail": {
       "Test": "Test",
@@ -120,7 +121,8 @@
       "InitialTestingReport": "Testy przykładowe",
       "FinalTestingReport": "Testy punktowane",
       "Waiting": "Sprawdzaczka uruchamia Twój kod. Wynik pojawi się tu automatycznie.",
-      "Score": "{{points}} na 100 punktów"
+      "Score": "{{points}} na 100 punktów",
+      "HiddenUntil": "Twój wynik pojawi się {{date}}"
     }
   },
   "Competitions": {
@@ -133,6 +135,34 @@
       "Future": "Przyszły",
       "Start": "Początek",
       "End": "Koniec"
+    },
+    "Adding": {
+      "Title": "Utwórz konkurs",
+      "Moderation": "Moderator sprawdza każdy konkurs, zanim pojawi się on na liście. Nikt nie zobaczy zadań przed startem.",
+      "Limit": "Zgłoszenia na zadanie",
+      "Description": "Opis",
+      "Task": "Zadanie",
+      "AddTask": "Dodaj kolejne zadanie",
+      "DeleteTask": "Usuń zadanie",
+      "FillInAll": "Uzupełnij nazwę, opis, daty, limit oraz nazwę, limity i treść każdego zadania."
+    },
+    "Detail": {
+      "Participants": "Uczestnicy",
+      "Organizer": "Organizator",
+      "StartsIn": "Początek za",
+      "EndsIn": "Koniec za",
+      "Ended": "Ten konkurs się zakończył",
+      "Join": "Dołącz",
+      "SignInToJoin": "Zaloguj się, aby dołączyć",
+      "Joined": "Bierzesz udział",
+      "Rules": "Do każdego zadania możesz wysłać {{limit}} rozwiązań, liczy się najlepsze. Testy przykładowe widzisz od razu, a wynik po zakończeniu konkursu.",
+      "SubmissionsLeft": "Pozostałe zgłoszenia: {{count}}",
+      "ResultsAtEnd": "Wyniki pojawią się po zakończeniu konkursu.",
+      "TasksAtStart": "Zadania pojawią się, gdy konkurs się rozpocznie.",
+      "TasksForParticipants": "Dołącz, aby zobaczyć zadania. Pozostali mogą je rozwiązywać po zakończeniu.",
+      "Ranking": "Ranking",
+      "Place": "Miejsce",
+      "NobodyJoined": "Nikt nie wziął udziału."
     }
   },
   "SignIn": {
@@ -178,9 +208,10 @@
       "Verify": "Zweryfikuj",
       "Close": "Anuluj",
       "AreYouSureYouWantToVerifyATask": "Po weryfikacji to zadanie zobaczą wszyscy.",
-      "ThereAreNoTasksToVerify": "Nic nie czeka na weryfikację.",
-      "Title": "Zadania do weryfikacji"
-    }
+      "ThereAreNoTasksToVerify": "Nic nie czeka na weryfikację."
+    },
+    "Title": "Do weryfikacji",
+    "VerifyCompetition": "Po weryfikacji ten konkurs zobaczą wszyscy. Jego zadania będą ukryte do startu."
   },
   "Admin": {
     "Users": {

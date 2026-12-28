@@ -9,6 +9,11 @@
       <div>{{ 'Tasks.TaskDetail.Author' | translate }}: <a class="link" [routerLink]="['/members', task.authorUsername]">{{ task.authorUsername }}</a></div>
     </dl>
 
+    @if (task.competitionId) {
+      <p class="mt-5 rounded-md bg-panel p-4"><a class="link font-semibold" [routerLink]="['/competitions', task.competitionId]">{{ task.competitionName }}</a>.
+        {{ 'Competitions.Detail.SubmissionsLeft' | translate: { count: task.submissionsLeft } }}. {{ 'Competitions.Detail.ResultsAtEnd' | translate }}</p>
+    }
+
     <nav class="tabs mt-6" [attr.aria-label]="task.name">
       <a class="tab" [routerLink]="['/tasks', task.nameTag, 'statement']" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'Tasks.TaskDetail.ProblemStatement' | translate }}</a>
       @if (accountService.currentUser$ | async) {
@@ -72,7 +77,7 @@
                 <p class="error">{{ error | translate }}</p>
               }
             </div>
-            <button type="submit" class="btn btn-primary" [disabled]="sending">{{ 'Tasks.TaskDetail.Submit' | translate }}</button>
+            <button type="submit" class="btn btn-primary" [disabled]="sending || task.submissionsLeft === 0">{{ 'Tasks.TaskDetail.Submit' | translate }}</button>
           </form>
         }
       }

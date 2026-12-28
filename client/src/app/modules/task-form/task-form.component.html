@@ -1,0 +1,57 @@
+<div class="tabs" role="group" [attr.aria-label]="task.name">
+  <button type="button" class="tab" [class.active]="!preview" [attr.aria-pressed]="!preview" (click)="preview = false">{{ 'Tasks.TaskAdding.Edit' | translate }}</button>
+  <button type="button" class="tab" [class.active]="preview" [attr.aria-pressed]="preview" (click)="preview = true">{{ 'Tasks.TaskAdding.Preview' | translate }}</button>
+</div>
+
+@if (preview) {
+  <h2 class="mb-6 mt-8 text-4xl">{{ task.name || ('Tasks.TaskAdding.TaskName' | translate) }}</h2>
+  <app-statement [content]="task.content" [tests]="task.testGroups[0].tests"></app-statement>
+} @else {
+  <div class="mt-8 space-y-6">
+    <div class="grid gap-5 sm:grid-cols-4">
+      <div class="sm:col-span-2">
+        <label class="label" [for]="prefix + 'taskName'">{{ 'Tasks.TaskAdding.TaskName' | translate }}</label>
+        <input class="field" [id]="prefix + 'taskName'" type="text" [(ngModel)]="task.name" required minlength="3" maxlength="50">
+      </div>
+      <div>
+        <label class="label" [for]="prefix + 'timeLimit'">{{ 'Tasks.TaskAdding.TimeLimit' | translate }} (ms)</label>
+        <input class="field" [id]="prefix + 'timeLimit'" type="number" min="100" max="10000" [(ngModel)]="task.timeLimit" required>
+      </div>
+      <div>
+        <label class="label" [for]="prefix + 'memoryLimit'">{{ 'Tasks.TaskAdding.MemoryLimit' | translate }} (MB)</label>
+        <input class="field" [id]="prefix + 'memoryLimit'" type="number" min="16" max="512" [(ngModel)]="task.memoryLimit" required>
+      </div>
+    </div>
+    <div>
+      <label class="label" [for]="prefix + 'content'">{{ 'Tasks.TaskAdding.Content' | translate }} (Markdown)</label>
+      <app-code-editor [inputId]="prefix + 'content'" [(code)]="task.content" lang="markdown"></app-code-editor>
+    </div>
+
+    <p class="max-w-[70ch]">{{ 'Tasks.TaskAdding.ExampleTestsInformation' | translate }}</p>
+    @for (group of task.testGroups; track group) {
+      <fieldset class="rounded-md border border-line p-4 sm:p-5">
+        <legend class="px-2 font-display text-2xl font-bold">{{ (group.number ? 'Tasks.TaskAdding.Group' : 'Tasks.TaskDetail.ExampleTests') | translate }} {{ group.number || '' }}</legend>
+        @if (group.number) {
+          <label class="label" [for]="prefix + 'points' + group.number">{{ 'Tasks.TaskAdding.Points' | translate }}</label>
+          <input class="field w-32" [id]="prefix + 'points' + group.number" type="number" min="0" max="100" [(ngModel)]="group.points">
+        }
+        @for (test of group.tests; track test; let i = $index) {
+          <div class="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+            <label><span class="label">{{ 'Tasks.TaskAdding.Input' | translate }} {{ test.number }}</span>
+              <textarea class="field font-mono text-[15px]" rows="2" [(ngModel)]="test.input"></textarea></label>
+            <label><span class="label">{{ 'Tasks.TaskAdding.Output' | translate }} {{ test.number }}</span>
+              <textarea class="field font-mono text-[15px]" rows="2" [(ngModel)]="test.output"></textarea></label>
+            <button type="button" class="btn mb-2" [disabled]="group.tests.length == 1" (click)="deleteTest(group, i)">{{ 'Tasks.TaskAdding.DeleteTest' | translate }}</button>
+          </div>
+        }
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button type="button" class="btn" (click)="addTest(group)">{{ 'Tasks.TaskAdding.AddTest' | translate }}</button>
+          @if (group.number && task.testGroups.length > 2) {
+            <button type="button" class="btn btn-danger" (click)="deleteGroup(group)">{{ 'Tasks.TaskAdding.DeleteGroup' | translate }}</button>
+          }
+        </div>
+      </fieldset>
+    }
+    <button type="button" class="btn" (click)="addGroup()">{{ 'Tasks.TaskAdding.AddTestGroup' | translate }}</button>
+  </div>
+}
