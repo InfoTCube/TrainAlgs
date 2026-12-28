@@ -41,11 +41,12 @@ public class Sandbox(IConfiguration config)
     }
 
     /// <summary>Runs <paramref name="command"/> with <paramref name="directory"/> mounted read-only at /work.</summary>
-    public async Task<RunResult> RunAsync(string directory, string[] command, string input, int timeLimitMs, int memoryLimitMb, CancellationToken ct)
+    /// <param name="withErrors">Adds what the program writes to stderr to the output.</param>
+    public async Task<RunResult> RunAsync(string directory, string[] command, string input, int timeLimitMs, int memoryLimitMb, CancellationToken ct, bool withErrors = false)
     {
         var limit = (timeLimitMs / 1000.0).ToString(CultureInfo.InvariantCulture);
         var (exitCode, output, stat) = await RunContainerAsync(memoryLimitMb + OverheadMb, "16m", directory, input,
-            TimeSpan.FromMilliseconds(timeLimitMs) + StartupAllowance, ["sh", "-c", RunScript, "sh", limit, .. command], ct);
+            TimeSpan.FromMilliseconds(timeLimitMs) + StartupAllowance, ["sh", "-c", withErrors ? RunScript.Replace("2>/dev/null", "2>&1") : RunScript, "sh", limit, .. command], ct);
 
         var parts = Encoding.UTF8.GetString(stat).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         double seconds = 0;

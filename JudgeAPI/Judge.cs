@@ -14,6 +14,8 @@ public static class Verdict
 
 public class Judge(Sandbox sandbox)
 {
+    private const string CompilationError = "Compilation error"; // same in API/Entities/Solution.cs
+
     private sealed record Language(string FileName, string[] Command, string? CompileScript = null);
 
     // Same names in API/DTOs/NewSolutionDto.cs
@@ -31,31 +33,14 @@ public class Judge(Sandbox sandbox)
         var directory = Directory.CreateTempSubdirectory("trainalgs-");
         try
         {
-            if (!Languages.TryGetValue(job.Language ?? "", out var language))
-                throw new NotSupportedException($"Unknown language '{job.Language}'");
-
-            var program = Encoding.UTF8.GetBytes(job.Code ?? "");
-            if (language.CompileScript != null)
-            {
-                var (binary, errors) = await sandbox.CompileAsync(language.CompileScript, job.Code ?? "", ct);
-                if (binary == null)
-                    return new SolutionDto
-                    {
-                        SolutionId = job.SolutionId,
-                        Status = "Compilation error",
-                        ErrorMessage = Shorten(errors.Replace("<stdin>:", "").Replace("tmp/main.cs", ""), 4000),
-                        TestGroups = []
-                    };
-                program = binary;
-            }
-            await File.WriteAllBytesAsync(Path.Combine(directory.FullName, language.FileName), program, ct);
-
-            if (!OperatingSystem.IsWindows()) MakeReadable(directory);
+            var (command, errors) = await PrepareAsync(directory, job.Language, job.Code, ct);
+            if (command == null)
+                return new SolutionDto { SolutionId = job.SolutionId, Status = CompilationError, ErrorMessage = errors, TestGroups = [] };
 
             // Every test at once; the sandbox decides how many really run in parallel.
             var groups = await Task.WhenAll((job.TestGroups ?? []).Select(async group =>
             {
-                var tests = await Task.WhenAll((group.Tests ?? []).Select(test => RunTestAsync(job, group, test, directory.FullName, language.Command, ct)));
+                var tests = await Task.WhenAll((group.Tests ?? []).Select(test => RunTestAsync(job, group, test, directory.FullName, command, ct)));
                 return new TestGroupSolutionDto
                 {
                     Number = group.Number,
@@ -76,6 +61,44 @@ public class Judge(Sandbox sandbox)
         {
             directory.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Runs a program once on the user's own input.</summary>
+    public async Task<RunResultDto> RunAsync(RunJobDto job, CancellationToken ct)
+    {
+        var directory = Directory.CreateTempSubdirectory("trainalgs-");
+        try
+        {
+            var (command, errors) = await PrepareAsync(directory, job.Language, job.Code, ct);
+            if (command == null) return new RunResultDto { RunId = job.RunId, UserId = job.UserId, Status = CompilationError, Output = errors };
+
+            var run = await sandbox.RunAsync(directory.FullName, command, job.Input ?? "",
+                Math.Clamp(job.TimeLimit, 100, 10_000), Math.Clamp(job.MemoryLimit, 16, 512), ct, withErrors: true);
+            return new RunResultDto { RunId = job.RunId, UserId = job.UserId, Status = run.Status, Output = Shorten(run.Output, 10_000), Time = run.TimeMs, Memory = run.MemoryMb };
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Puts the program into the directory. Returns the command that runs it, or the compiler's errors.</summary>
+    private async Task<(string[]? Command, string? Errors)> PrepareAsync(DirectoryInfo directory, string? languageName, string? code, CancellationToken ct)
+    {
+        if (!Languages.TryGetValue(languageName ?? "", out var language))
+            throw new NotSupportedException($"Unknown language '{languageName}'");
+
+        var program = Encoding.UTF8.GetBytes(code ?? "");
+        if (language.CompileScript != null)
+        {
+            var (binary, errors) = await sandbox.CompileAsync(language.CompileScript, code ?? "", ct);
+            if (binary == null) return (null, Shorten(errors.Replace("<stdin>:", "").Replace("tmp/main.cs", ""), 4000));
+            program = binary;
+        }
+        await File.WriteAllBytesAsync(Path.Combine(directory.FullName, language.FileName), program, ct);
+
+        if (!OperatingSystem.IsWindows()) MakeReadable(directory);
+        return (language.Command, null);
     }
 
     /// <summary>One verdict for the whole solution. Examples count only when there is nothing else.</summary>

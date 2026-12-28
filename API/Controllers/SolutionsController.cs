@@ -84,6 +84,22 @@ public class SolutionsController : BaseApiController
         return solution.ToDto();
     }
 
+    /// <summary>Runs a program on the user's own data, within the limits of the task. The result comes through SignalR.</summary>
+    [HttpPost("run")]
+    [EnableRateLimiting(RateLimits.Submissions)]
+    public async Task<ActionResult> Run(NewRunDto run)
+    {
+        var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(run.AlgTaskTag, User.GetUsername());
+        if(task is null) return NotFound("This task doesn't exist...");
+
+        var sent = await _judgeQueue.RunAsync(new RunJobDto
+        {
+            RunId = run.RunId, UserId = User.GetUserId(), Language = run.Language, Code = run.Code, Input = run.Input,
+            TimeLimit = task.TimeLimit, MemoryLimit = task.MemoryLimit
+        });
+        return sent ? Accepted() : BadRequest("The judge is unavailable. Try again in a moment.");
+    }
+
     [HttpPost]
     [EnableRateLimiting(RateLimits.Submissions)]
     public async Task<ActionResult<NewSolutionDto>> AddSolution(NewSolutionDto solutionDto)
