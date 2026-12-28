@@ -2,7 +2,7 @@
 FROM node:24-alpine AS client
 WORKDIR /client
 COPY client/package.json client/package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY client .
 RUN npm run build
 
