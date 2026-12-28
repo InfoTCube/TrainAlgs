@@ -277,6 +277,23 @@ public sealed class ApiTests : IDisposable
     }
 
     [Fact]
+    public async Task Leaderboard_RanksCurrentRatings()
+    {
+        AppUser NewUser(string name) => new() { UserName = name, NormalizedUserName = name.ToUpper() };
+        var (bob, eve, zoe) = (NewUser("bob"), NewUser("eve"), NewUser("zoe"));
+        var (first, second) = (new Competition { Organizer = zoe }, new Competition { Organizer = zoe });
+        RatingChange Rated(AppUser user, Competition competition, int rating) => new() { User = user, Competition = competition, Rating = rating };
+        await Save(second, Rated(_user, first, 1200), Rated(bob, first, 1050), Rated(eve, first, 900));
+        _context.Add(new RatingChange { UserId = _user.Id, CompetitionId = second.Id, Rating = 1050 });
+        await _context.SaveChangesAsync();
+        async Task<IEnumerable<(int, string?, int)>> Page(int number, int size) =>
+            (await new UserRepository(_context).GetLeaderboardAsync(new ElementParams { PageNumber = number, PageSize = size })).Select(r => (r.Place, r.Username, r.Rating));
+
+        (await Page(1, 25)).Should().Equal((1, "ann", 1050), (1, "bob", 1050), (3, "eve", 900));
+        (await Page(2, 2)).Should().Equal((3, "eve", 900));
+    }
+
+    [Fact]
     public async Task Admin_IsMadeOnlyFromAnExistingAccount()
     {
         _user.SecurityStamp = "x"; // the manager refuses to work without one

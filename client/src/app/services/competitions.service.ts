@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { Competition, ListedCompetition, RankingRow } from '../models/competition';
+import { Competition, LeaderboardRow, ListedCompetition, RankingRow } from '../models/competition';
 import { ListingParams } from '../models/listingParams';
 import { OwnItem } from '../models/ownItem';
 import { getPage } from './page';
@@ -30,6 +30,10 @@ export class CompetitionsService {
 
   getCompetition(id: number) {
     return this.http.get<Competition>(this.baseUrl + '/' + id);
+  }
+
+  getLeaderboard(params: ListingParams) {
+    return getPage<LeaderboardRow>(this.http, this.baseUrl + '/leaderboard', params);
   }
 
   getRanking(id: number) {

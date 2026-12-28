@@ -393,7 +393,10 @@
     "Stationmaster": "Stationmaster",
     "Competition": "Competition",
     "Change": "Change",
-    "Rating": "Rating"
+    "Rating": "Rating",
+    "Leaderboard": "Leaderboard",
+    "LeaderboardAbout": "Everyone who has taken part in a competition. Ratings change shortly after each one ends.",
+    "Nobody": "Nobody has a rating yet. The first competition decides."
   },
   "Friends": {
     "Title": "Friends",

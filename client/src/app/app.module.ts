@@ -52,6 +52,7 @@ import { DuelComponent } from './duels/duel.component';
 import { DuelsComponent } from './duels/duels.component';
 import { FriendButtonComponent } from './friends/friend-button.component';
 import { FriendsComponent } from './friends/friends.component';
+import { LeaderboardComponent } from './leaderboard/leaderboard.component';
 import { MapComponent } from './map/map.component';
 import { RatingComponent } from './members/rating/rating.component';
 import { DailyTaskComponent } from './tasks/daily-task/daily-task.component';
@@ -87,6 +88,7 @@ import { CompetitionsComponent } from './competitions/competitions/competitions.
         DuelsComponent,
         FriendButtonComponent,
         FriendsComponent,
+        LeaderboardComponent,
         MapComponent,
         RatingComponent,
         ConfirmEmailComponent,

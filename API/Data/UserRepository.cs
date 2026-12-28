@@ -72,6 +72,20 @@ public class UserRepository : IUserRepository
         return await PagedList<SearchedMemberDto>.CreateAsync(query, elementParams);
     }
     
+    /// <summary>Everyone who has a rating, the best first.</summary>
+    public async Task<PagedList<LeaderboardRowDto>> GetLeaderboardAsync(ElementParams elementParams)
+    {
+        var current = _context.RatingChanges.Where(r => !_context.RatingChanges.Any(later => later.UserId == r.UserId && later.Id > r.Id));
+        var query = current.OrderByDescending(r => r.Rating).ThenBy(r => r.User.UserName).Select(r => new LeaderboardRowDto
+        {
+            Place = current.Count(better => better.Rating > r.Rating) + 1,
+            Username = r.User.UserName,
+            Rating = r.Rating
+        });
+
+        return await PagedList<LeaderboardRowDto>.CreateAsync(query, elementParams);
+    }
+
     public void Update(AppUser user)
     {
         _context.Entry(user).State = EntityState.Modified;

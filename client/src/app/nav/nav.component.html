@@ -10,9 +10,10 @@
       @if (friends?.incoming.length + friends?.duels.length; as count) {<span class="badge"><span class="sr-only">{{ 'Friends.Waiting' | translate }}: </span>{{ count }}</span>}
     </button>
 
-    <nav id="menu" [class.hidden]="!open" class="w-full pb-3 lg:flex lg:w-auto lg:flex-1 lg:flex-wrap lg:items-center lg:gap-x-6 lg:pb-0">
+    <nav id="menu" [class.hidden]="!open" class="w-full pb-3 lg:flex lg:w-auto lg:flex-1 lg:flex-wrap lg:items-center lg:gap-x-4 lg:pb-0">
       <a class="nav-link" routerLink="/tasks" routerLinkActive="active">{{ 'Menu.Tasks' | translate }}</a>
       <a class="nav-link" routerLink="/competitions" routerLinkActive="active">{{ 'Menu.Competitions' | translate }}</a>
+      <a class="nav-link" routerLink="/leaderboard" routerLinkActive="active">{{ 'Ranks.Leaderboard' | translate }}</a>
       @if (accountService.currentUser$ | async) {
         <a class="nav-link" routerLink="/duels" routerLinkActive="active">{{ 'Menu.Duels' | translate }}@if (friends?.duels.length; as count) {<span class="badge"><span class="sr-only">{{ 'Friends.Waiting' | translate }}: </span>{{ count }}</span>}</a>
         <a class="nav-link" routerLink="/friends" routerLinkActive="active">{{ 'Friends.Title' | translate }}@if (friends?.incoming.length; as count) {<span class="badge"><span class="sr-only">{{ 'Friends.Waiting' | translate }}: </span>{{ count }}</span>}</a>

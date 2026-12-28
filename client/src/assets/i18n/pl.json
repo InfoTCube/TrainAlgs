@@ -393,7 +393,10 @@
     "Stationmaster": "Zawiadowca",
     "Competition": "Konkurs",
     "Change": "Zmiana",
-    "Rating": "Rating"
+    "Rating": "Rating",
+    "Leaderboard": "Ranking",
+    "LeaderboardAbout": "Wszyscy, którzy wzięli udział w konkursie. Rating zmienia się krótko po zakończeniu każdego z nich.",
+    "Nobody": "Nikt nie ma jeszcze ratingu. Zdecyduje pierwszy konkurs."
   },
   "Friends": {
     "Title": "Znajomi",
