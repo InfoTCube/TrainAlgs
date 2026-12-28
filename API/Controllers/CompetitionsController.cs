@@ -32,7 +32,7 @@ public class CompetitionsController : BaseApiController
     {
         var repository = _unitOfWork.CompetitionRepository;
         var comp = await repository.GetCompetitionByIdAsync(id);
-        if(comp is null) return NotFound("This competition doesn't exist...");
+        if(comp is null) return NotFound(NoCompetition);
 
         string username = User.GetUsername();
         var dto = comp.ToDto();
@@ -51,7 +51,7 @@ public class CompetitionsController : BaseApiController
     public async Task<ActionResult<IEnumerable<RankingRowDto>>> GetRanking(int id)
     {
         var comp = await _unitOfWork.CompetitionRepository.GetCompetitionByIdAsync(id);
-        if(comp is null) return NotFound("This competition doesn't exist...");
+        if(comp is null) return NotFound(NoCompetition);
         if(!comp.HasEnded) return BadRequest("The ranking appears when the competition ends");
         return await _unitOfWork.CompetitionRepository.GetRankingAsync(id);
     }
@@ -61,7 +61,7 @@ public class CompetitionsController : BaseApiController
     public async Task<ActionResult> Join(int id)
     {
         var comp = await _unitOfWork.CompetitionRepository.GetCompetitionByIdAsync(id);
-        if(comp is null) return NotFound("This competition doesn't exist...");
+        if(comp is null) return NotFound(NoCompetition);
         if(comp.HasEnded) return BadRequest("This competition has already ended");
 
         var user = await _unitOfWork.UserRepository.GetUserByUsernameAsync(User.GetUsername());
@@ -83,7 +83,7 @@ public class CompetitionsController : BaseApiController
     public async Task<ActionResult<NewCompetitionDto>> GetCompetitionToEdit(int id)
     {
         var comp = await _unitOfWork.CompetitionRepository.GetCompetitionToEditAsync(id);
-        return CanEdit(comp) ? comp.ToEditDto() : NotFound("This competition doesn't exist...");
+        return CanEdit(comp) ? comp.ToEditDto() : NotFound(NoCompetition);
     }
 
     [Authorize]
@@ -91,7 +91,7 @@ public class CompetitionsController : BaseApiController
     public async Task<ActionResult> EditCompetition(int id, NewCompetitionDto dto)
     {
         var comp = await _unitOfWork.CompetitionRepository.GetCompetitionToEditAsync(id);
-        if(!CanEdit(comp)) return NotFound("This competition doesn't exist...");
+        if(!CanEdit(comp)) return NotFound(NoCompetition);
         if(comp.Verified && comp.HasStarted) return BadRequest("This competition has already started");
 
         dto.CopyTo(comp);

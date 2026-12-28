@@ -37,9 +37,9 @@ export interface Station {
   providedIn: 'root'
 })
 export class TasksService {
-  private baseUrl = environment.apiUrl + 'tasks';
+  private readonly baseUrl = environment.apiUrl + 'tasks';
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   getTasks(params: TaskParams) {
     return getPage<ListedTask>(this.http, this.baseUrl, params);

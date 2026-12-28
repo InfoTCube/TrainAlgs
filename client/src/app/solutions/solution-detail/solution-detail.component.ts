@@ -25,11 +25,11 @@ export class SolutionDetailComponent implements OnInit {
   tone = pointsTone;
   statusKey = statusKey;
   verdict = verdictTone;
-  private route = inject(ActivatedRoute);
-  private id = Number(this.route.snapshot.paramMap.get('id'));
-  private destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly id = Number(this.route.snapshot.paramMap.get('id'));
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private solutionsService: SolutionsService, private presenceService: PresenceService) { }
+  constructor(private readonly solutionsService: SolutionsService, private readonly presenceService: PresenceService) { }
 
   ngOnInit(): void {
     this.getSolution();

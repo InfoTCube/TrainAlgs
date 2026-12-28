@@ -7,21 +7,21 @@ namespace API.SignalR;
 
 public class PresenceTracker
 {
-    private static readonly Dictionary<string, List<string>> OnlineUsers = 
+    private readonly Dictionary<string, List<string>> _onlineUsers = 
         new Dictionary<string, List<string>>();
 
     public Task<bool> UserConnected(string username, string connectionId)
     {
         bool isOnline = false;
-        lock(OnlineUsers)
+        lock(_onlineUsers)
         {
-            if(OnlineUsers.ContainsKey(username))
+            if(_onlineUsers.ContainsKey(username))
             {
-                OnlineUsers[username].Add(connectionId);
+                _onlineUsers[username].Add(connectionId);
             }
             else
             {
-                OnlineUsers.Add(username, new List<string>{connectionId});
+                _onlineUsers.Add(username, new List<string>{connectionId});
                 isOnline = true;
             }
         }
@@ -32,14 +32,14 @@ public class PresenceTracker
     public Task<bool> UserDisconnected(string username, string connectionId)
     {
         bool isOffline = false;
-        lock(OnlineUsers)
+        lock(_onlineUsers)
         {
-            if(!OnlineUsers.ContainsKey(username)) return Task.FromResult(isOffline);
+            if(!_onlineUsers.ContainsKey(username)) return Task.FromResult(isOffline);
 
-            OnlineUsers[username].Remove(connectionId);
-            if(OnlineUsers[username].Count == 0)
+            _onlineUsers[username].Remove(connectionId);
+            if(_onlineUsers[username].Count == 0)
             {
-                OnlineUsers.Remove(username);
+                _onlineUsers.Remove(username);
                 isOffline = true;
             }
         }
@@ -50,9 +50,9 @@ public class PresenceTracker
     public Task<string[]> GetOnlineUsers()
     {
         string[] onlineUsers;
-        lock(OnlineUsers)
+        lock(_onlineUsers)
         {
-            onlineUsers = OnlineUsers.OrderBy(k => k.Key).Select(k => k.Key).ToArray();
+            onlineUsers = _onlineUsers.OrderBy(k => k.Key).Select(k => k.Key).ToArray();
         }
 
         return Task.FromResult(onlineUsers);

@@ -7,7 +7,7 @@ import { AccountService } from './services/account.service';
     standalone: false
 })
 export class AppComponent implements OnInit {
-  constructor(private accountService: AccountService) {}
+  constructor(private readonly accountService: AccountService) {}
 
   ngOnInit(): void {
     this.accountService.restore();

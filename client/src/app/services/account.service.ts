@@ -8,7 +8,7 @@ import { PresenceService } from './presence.service';
 /** The API puts one role into the token as text and several as a list. */
 export function rolesFromToken(token: string): string[] {
   // Tokens use base64url, atob only knows plain base64
-  const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  const payload = token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/');
   return [JSON.parse(atob(payload)).role ?? []].flat();
 }
 
@@ -16,11 +16,11 @@ export function rolesFromToken(token: string): string[] {
   providedIn: 'root'
 })
 export class AccountService {
-  private baseUrl = environment.apiUrl + 'account/';
-  private currentUserSource = new BehaviorSubject<User>(null);
+  private readonly baseUrl = environment.apiUrl + 'account/';
+  private readonly currentUserSource = new BehaviorSubject<User>(null);
   currentUser$ = this.currentUserSource.asObservable();
 
-  constructor(private http: HttpClient, private presenceService: PresenceService) { }
+  constructor(private readonly http: HttpClient, private readonly presenceService: PresenceService) { }
 
   get currentUser(): User | null {
     return this.currentUserSource.value;

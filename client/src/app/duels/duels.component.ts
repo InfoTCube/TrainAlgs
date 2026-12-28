@@ -19,7 +19,7 @@ export class DuelsComponent {
   me = inject(AccountService).currentUser.username;
   recent$ = inject(DuelsService).getRecent();
 
-  constructor(private duelsService: DuelsService, private router: Router) { }
+  constructor(private readonly duelsService: DuelsService, private readonly router: Router) { }
 
   create() {
     this.duelsService.create(this.minutes, this.tag).subscribe({
@@ -35,6 +35,7 @@ export class DuelsComponent {
   /** Translation key */
   result(duel: Duel) {
     if(duel.state != 'Finished') return 'Duels.' + duel.state;
-    return !duel.winner ? 'Duels.Draw' : duel.winner == this.me ? 'Duels.Won' : 'Duels.Lost';
+    if(!duel.winner) return 'Duels.Draw';
+    return duel.winner == this.me ? 'Duels.Won' : 'Duels.Lost';
   }
 }

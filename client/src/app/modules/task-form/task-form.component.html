@@ -1,7 +1,7 @@
-<div class="tabs" role="group" [attr.aria-label]="task.name">
+<fieldset class="tabs" [attr.aria-label]="task.name">
   <button type="button" class="tab" [class.active]="!preview" [attr.aria-pressed]="!preview" (click)="preview = false">{{ 'Tasks.TaskAdding.Edit' | translate }}</button>
   <button type="button" class="tab" [class.active]="preview" [attr.aria-pressed]="preview" (click)="preview = true">{{ 'Tasks.TaskAdding.Preview' | translate }}</button>
-</div>
+</fieldset>
 
 @if (preview) {
   <h2 class="mb-6 mt-8 text-4xl">{{ task.name || ('Tasks.TaskAdding.TaskName' | translate) }}</h2>

@@ -16,7 +16,7 @@ export class CompetitionsComponent implements OnInit {
   params = new ListingParams();
   status = statusOf;
 
-  constructor(private competitionsService: CompetitionsService, public accountService: AccountService) { }
+  constructor(private readonly competitionsService: CompetitionsService, public accountService: AccountService) { }
 
   ngOnInit(): void {
     this.load();

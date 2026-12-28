@@ -14,12 +14,12 @@
   <app-daily-task class="mt-6 block"></app-daily-task>
 
   @if (accountService.currentUser$ | async) {
-    <div class="tabs mt-6" role="group" [attr.aria-label]="'Tasks.Tasks.Filter' | translate">
+    <fieldset class="tabs mt-6" [attr.aria-label]="'Tasks.Tasks.Filter' | translate">
       @for (filter of filters; track filter.status) {
         <button type="button" class="tab" [class.active]="taskParams.taskStatus == filter.status" [attr.aria-pressed]="taskParams.taskStatus == filter.status"
           (click)="filterByProgress(filter.status)">{{ filter.label | translate }}</button>
       }
-    </div>
+    </fieldset>
   }
 
   <div class="mt-6 flex flex-wrap gap-4">

@@ -27,7 +27,7 @@ export class TaskFormComponent {
   tags = allTags;
   fileErrors: string[] = [];
 
-  constructor(private tasksService: TasksService) { }
+  constructor(private readonly tasksService: TasksService) { }
 
   toggleTag(tag: string) {
     this.task.tags = this.task.tags.includes(tag) ? this.task.tags.filter(other => other != tag) : [...this.task.tags, tag];

@@ -24,11 +24,11 @@ public class CompetitionRepository : ICompetitionRepository
     public async Task<PagedList<ListedCompetitionDto>> GetCompetitionsToVerifyAsync(ElementParams elementParams)
     {
         var query = _context.Competitions
-            .Where(comp => comp.Verified == false && comp.ReviewComment == null)
+            .Where(comp => !comp.Verified && comp.ReviewComment == null)
             .OrderBy(comp => comp.StartDate)
             .Select(Mappers.ListedCompetition);
 
-        return await PagedList<ListedCompetitionDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
+        return await PagedList<ListedCompetitionDto>.CreateAsync(query, elementParams);
     }
 
     public async Task<Competition> GetCompetitionByIdAsync(int id)
@@ -37,18 +37,18 @@ public class CompetitionRepository : ICompetitionRepository
             .Include(comp => comp.Tasks)
             .Include("Tasks.Author")
             .Include(comp => comp.Organizer)
-            .Where(comp => comp.Verified == true)
+            .Where(comp => comp.Verified)
             .SingleOrDefaultAsync(comp => comp.Id == id);
     }
 
     public async Task<PagedList<ListedCompetitionDto>> GetCompetitionsAsync(ElementParams compParams)
     {
         var query = _context.Competitions
-            .Where(comp => comp.Verified == true)
+            .Where(comp => comp.Verified)
             .OrderByDescending(comp => comp.EndDate)
             .Select(Mappers.ListedCompetition);
 
-        return await PagedList<ListedCompetitionDto>.CreateAsync(query, compParams.PageNumber, compParams.PageSize);
+        return await PagedList<ListedCompetitionDto>.CreateAsync(query, compParams);
     }
 
     public async Task<Competition> GetCompetitionToVerifyByIdAsync(int id)

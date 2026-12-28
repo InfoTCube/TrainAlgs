@@ -55,7 +55,7 @@ public class Worker(IConfiguration config, Judge judge, ILogger<Worker> logger) 
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
-                logger.LogError("RabbitMQ is unavailable: {Message}", ex.Message);
+                logger.LogError(ex, "RabbitMQ is unavailable");
             }
             catch (OperationCanceledException) { return; }
             await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);

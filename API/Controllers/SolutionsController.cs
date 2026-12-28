@@ -92,7 +92,7 @@ public class SolutionsController : BaseApiController
     public async Task<ActionResult> Run(NewRunDto run)
     {
         var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(run.AlgTaskTag, User.GetUsername());
-        if(task is null) return NotFound("This task doesn't exist...");
+        if(task is null) return NotFound(NoTask);
 
         var sent = await _judgeQueue.RunAsync(new RunJobDto
         {
@@ -109,7 +109,7 @@ public class SolutionsController : BaseApiController
         string username = User.GetUsername();
         var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(solutionDto.AlgTaskTag, username);
         if(task == null) 
-            return NotFound("This task doesn't exist...");
+            return NotFound(NoTask);
 
         var user = await _unitOfWork.UserRepository.GetUserByUsernameAsync(username);
         // Whoever sees the task while the competition runs is a participant or the organizer, who only tries it out.

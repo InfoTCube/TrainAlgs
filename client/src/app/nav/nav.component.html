@@ -54,6 +54,6 @@
     </nav>
   </div>
   @if (busy.loading()) {
-    <div class="progress" role="progressbar" [attr.aria-label]="'Menu.Loading' | translate"></div>
+    <progress [attr.aria-label]="'Menu.Loading' | translate"></progress>
   }
 </header>

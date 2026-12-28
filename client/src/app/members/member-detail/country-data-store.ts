@@ -1,6 +1,6 @@
 import { Country } from "src/app/models/country";
 
-export var countries: Country [] = [
+export const countries: Country [] = [
     { code: "AF", code3: "AFG", name: "Afghanistan", number: "004" },
     { code: "AL", code3: "ALB", name: "Albania", number: "008" },
     { code: "DZ", code3: "DZA", name: "Algeria", number: "012" },

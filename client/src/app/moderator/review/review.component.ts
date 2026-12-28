@@ -17,7 +17,7 @@ export class ReviewComponent {
   comment = '';
   errors: string[] = [];
 
-  constructor(public moderatorService: ModeratorService, private router: Router) { }
+  constructor(public moderatorService: ModeratorService, private readonly router: Router) { }
 
   finish(request: Observable<unknown>) {
     request.subscribe({

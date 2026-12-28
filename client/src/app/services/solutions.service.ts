@@ -10,9 +10,9 @@ import { getPage } from './page';
   providedIn: 'root'
 })
 export class SolutionsService {
-  private baseUrl = environment.apiUrl + 'solutions';
+  private readonly baseUrl = environment.apiUrl + 'solutions';
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   addSolution(solution: { code: string, language: string, algTaskTag: string }) {
     return this.http.post(this.baseUrl, solution);

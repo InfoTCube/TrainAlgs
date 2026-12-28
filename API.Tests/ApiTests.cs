@@ -80,6 +80,49 @@ public sealed class ApiTests : IDisposable
     }
 
     [Fact]
+    public async Task Migration_KeepsTasksOfTheDay()
+    {
+        await _context.GetService<IMigrator>().MigrateAsync("20261228004926_Duels");
+        await _context.Database.ExecuteSqlRawAsync("""
+            INSERT INTO AspNetUsers (Id, Created, LastActive, EmailConfirmed, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount)
+            VALUES (1, '2024-01-01', '2024-01-01', 0, 0, 0, 0, 0);
+            INSERT INTO AlgTasks (Id, NameTag, AuthorId, TimeLimit, MemoryLimit, Verified, Tags) VALUES (1, 'SUM', 1, 1, 1, 0, '[]'), (2, 'MAX', 1, 1, 1, 0, '[]');
+            INSERT INTO DailyTasks (Date, TaskId) VALUES ('2026-12-27', 2), ('2026-12-28', 1);
+            """);
+
+        await _context.Database.MigrateAsync();
+
+        (await _context.DailyTasks.OrderBy(d => d.Id).Select(d => new { d.Date.Day, d.TaskId }).ToListAsync())
+            .Should().Equal(new { Day = 27, TaskId = 2 }, new { Day = 28, TaskId = 1 });
+    }
+
+    [Fact]
+    public void TokenKey_IsMadeOnceAndKept()
+    {
+        var folder = System.IO.Directory.CreateTempSubdirectory();
+        try
+        {
+            var environment = A.Fake<Microsoft.Extensions.Hosting.IHostEnvironment>();
+            A.CallTo(() => environment.ContentRootPath).Returns(folder.FullName);
+            var key = new TokenKey(environment).Key.Key;
+            key.Should().HaveCount(64).And.Contain(b => b != 0);
+            new TokenKey(environment).Key.Key.Should().Equal(key);
+        }
+        finally { folder.Delete(recursive: true); }
+    }
+
+    [Theory]
+    [InlineData(null, null, 1, 25)]
+    [InlineData(-5, 1000, 1, 50)]
+    [InlineData(2, 0, 2, 1)]
+    public async Task Paging_StaysInRange(int? page, int? size, int expectedPage, int expectedSize)
+    {
+        await Save(NewTask("SUM"));
+        var list = await PagedList<AlgTask>.CreateAsync(_context.Tasks, new ElementParams { PageNumber = page, PageSize = size });
+        (list.CurrentPage, list.PageSize, list.TotalCount).Should().Be((expectedPage, expectedSize, 1));
+    }
+
+    [Fact]
     public async Task Migration_MakesOldStatusesReadable()
     {
         var task = NewTask("SUM");

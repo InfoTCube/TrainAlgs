@@ -33,7 +33,7 @@ public class TasksController : BaseApiController
     {
         string username = User.GetUsername();
         var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag, username);
-        if(task is null) return NotFound("This task doesn't exist...");
+        if(task is null) return NotFound(NoTask);
 
         var dto = task.ToDto();
         if(task.Competition is { HasStarted: true, HasEnded: false } comp)
@@ -109,7 +109,7 @@ public class TasksController : BaseApiController
     public async Task<ActionResult<NewTaskDto>> GetTaskToEdit(string nameTag)
     {
         var task = await _unitOfWork.TaskRepository.GetTaskToEditAsync(nameTag);
-        return CanEdit(task) ? task.ToEditDto() : NotFound("This task doesn't exist...");
+        return CanEdit(task) ? task.ToEditDto() : NotFound(NoTask);
     }
 
     [Authorize]
@@ -117,7 +117,7 @@ public class TasksController : BaseApiController
     public async Task<ActionResult> EditTask(string nameTag, NewTaskDto taskDto)
     {
         var task = await _unitOfWork.TaskRepository.GetTaskToEditAsync(nameTag);
-        if(!CanEdit(task)) return NotFound("This task doesn't exist...");
+        if(!CanEdit(task)) return NotFound(NoTask);
 
         taskDto.CopyTo(task);
         task.ReviewComment = null;
@@ -138,7 +138,7 @@ public class TasksController : BaseApiController
         string username = User.GetUsername();
         var user = await _unitOfWork.UserRepository.GetUserByUsernameAsync(username);
 
-        if(task is null) return NotFound("This task doesn't exist...");
+        if(task is null) return NotFound(NoTask);
         if(!await _unitOfWork.TaskRepository.CanRateTaskAsync(user, nameTag))
             return BadRequest("You can rate a task once, after solving it");
 

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -8,12 +8,12 @@ namespace API.Data.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-
+            // Nothing to change in the database
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-
+            // Nothing to change in the database
         }
     }
 }

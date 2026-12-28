@@ -11,7 +11,7 @@ import { AccountService } from '../services/account.service';
 export class SignUpComponent implements OnInit {
   signUpForm: FormGroup;
   errors: string[] = [];
-  private returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
+  private readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
   fields = [
     { name: 'firstName', label: 'SignUp.FirstName', type: 'text', autocomplete: 'given-name', wide: false },
     { name: 'lastName', label: 'SignUp.LastName', type: 'text', autocomplete: 'family-name', wide: false },
@@ -20,7 +20,7 @@ export class SignUpComponent implements OnInit {
     { name: 'password', label: 'SignUp.Password', type: 'password', autocomplete: 'new-password', wide: false },
     { name: 'confirmPassword', label: 'SignUp.ConfirmPassword', type: 'password', autocomplete: 'new-password', wide: false }
   ];
-  private messages = {
+  private readonly messages = {
     firstName: { required: 'SignUp.ProvideFirstName' },
     lastName: { required: 'SignUp.ProvideLastName' },
     email: { required: 'SignUp.ProvideCorrectEmail', email: 'SignUp.ProvideCorrectEmail' },
@@ -29,7 +29,7 @@ export class SignUpComponent implements OnInit {
     confirmPassword: { required: 'SignUp.ProvideConfirmPassword', isMatching: 'SignUp.PasswordsMustBeSame' }
   };
 
-  constructor(private accountService: AccountService, private router: Router) { }
+  constructor(private readonly accountService: AccountService, private readonly router: Router) { }
 
   ngOnInit(): void {
     this.initializeForm();

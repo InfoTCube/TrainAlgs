@@ -8,5 +8,6 @@ namespace API.Controllers;
 [Route("api/[controller]")]
 public class BaseApiController : ControllerBase
 {
-    
+    protected const string NoCompetition = "This competition doesn't exist...";
+    protected const string NoTask = "This task doesn't exist...";
 }

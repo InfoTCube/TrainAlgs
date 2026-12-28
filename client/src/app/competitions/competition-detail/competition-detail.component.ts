@@ -19,10 +19,10 @@ export class CompetitionDetailComponent implements OnInit {
   remaining = '';
   errors: string[] = [];
   tone = pointsTone;
-  private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
-  private destroyRef = inject(DestroyRef);
+  private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private competitionsService: CompetitionsService, public accountService: AccountService) { }
+  constructor(private readonly competitionsService: CompetitionsService, public accountService: AccountService) { }
 
   ngOnInit(): void {
     this.load();

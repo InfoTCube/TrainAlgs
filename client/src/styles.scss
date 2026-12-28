@@ -79,7 +79,7 @@
   /* The link covers its row, so the whole row is clickable and still a real link */
   .board a.row::after { content: ""; position: absolute; inset: 0; }
 
-  .tabs { @apply flex gap-x-6 overflow-x-auto whitespace-nowrap border-b border-line; }
+  .tabs { @apply flex min-w-0 gap-x-6 overflow-x-auto whitespace-nowrap border-b border-line; }
   .tab { @apply min-h-[44px] border-b-4 border-transparent px-1 font-semibold text-muted; }
   a.tab { @apply inline-flex items-center; }
   .tab:hover { @apply text-ink; }
@@ -90,7 +90,7 @@
   .bad { @apply font-semibold text-bad; }
   .wait { @apply text-muted; }
 
-  .sample { @apply overflow-x-auto whitespace-pre-wrap rounded-md bg-panel px-3 py-2 font-mono text-[15px]; }
+  .sample { @apply whitespace-pre-wrap [overflow-wrap:anywhere] rounded-md bg-panel px-3 py-2 font-mono text-[15px]; }
 }
 
 dialog {

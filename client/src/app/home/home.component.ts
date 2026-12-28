@@ -15,7 +15,7 @@ export class HomeComponent implements OnInit {
   example: Stop[] = ['0.1', '0.2', '1.1', '1.2', '1.3', '2.1', '2.2', '2.3', '2.4']
     .map(label => ({ label, status: label == '2.4' ? 'Time limit exceeded' : 'Ok' }));
 
-  constructor(public accountService: AccountService, private tasksService: TasksService) {}
+  constructor(public accountService: AccountService, private readonly tasksService: TasksService) {}
 
   ngOnInit(): void {
     this.tasksService.getTasks(Object.assign(new TaskParams(), { pageSize: 6 })).subscribe(response => this.tasks = response.result);

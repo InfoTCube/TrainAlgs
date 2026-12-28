@@ -10,9 +10,9 @@ import { ModeratorService } from 'src/app/services/moderator.service';
 })
 export class VerifyCompetitionDetailComponent implements OnInit {
   competition: Competition;
-  private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
-  constructor(private moderatorService: ModeratorService) { }
+  constructor(private readonly moderatorService: ModeratorService) { }
 
   ngOnInit(): void {
     this.moderatorService.getCompetitionToVerify(this.id).subscribe(competition => this.competition = competition);

@@ -15,7 +15,7 @@ export function messagesOf(body: any): string[] {
 /** Turns every failed request into a list of messages (texts or translation keys) that a page can show. */
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
-  constructor(private router: Router, private accountService: AccountService) {}
+  constructor(private readonly router: Router, private readonly accountService: AccountService) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     return next.handle(request).pipe(catchError((error: HttpErrorResponse) => {

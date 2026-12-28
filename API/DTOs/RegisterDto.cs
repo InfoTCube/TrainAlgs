@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace API.DTOs;
@@ -11,8 +10,6 @@ public class RegisterDto
     public string? FirstName { get; set; }
     [Required]
     public string? LastName { get; set; }
-    
-    public DateTime DateOfBirth { get; set; }
     [Required]
     [EmailAddress]
     public string? Email { get; set; }

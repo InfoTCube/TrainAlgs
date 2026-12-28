@@ -27,9 +27,9 @@ export class MemberDetailComponent implements OnInit {
   monthLabel = monthLabel;
   editProfileForm: FormGroup | null = null;
   errors: string[] = [];
-  private destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private membersService: MembersService, private route: ActivatedRoute,
+  constructor(private readonly membersService: MembersService, private readonly route: ActivatedRoute,
       public accountService: AccountService, public presenceService: PresenceService) { }
 
   ngOnInit() {

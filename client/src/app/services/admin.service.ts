@@ -8,7 +8,7 @@ import { environment } from 'src/environments/environment';
 export class AdminService {
   baseUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   assignModerator(username: string) {
     return this.http.put(this.baseUrl + 'admin/assignModerator/' + username, {});

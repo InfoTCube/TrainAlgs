@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Data;
-public class Seed
+public static class Seed
 {
     public static async Task SeedRoles(RoleManager<AppRole> roleManager) 
     {
-        if(roleManager.Roles.Any()) return;
+        if(await roleManager.Roles.AnyAsync()) return;
 
         var roles = new List<AppRole> 
         {
