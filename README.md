@@ -44,7 +44,7 @@ cd client && npm install && npm start                     # http://localhost:420
 
 The API saves each submission as pending and puts it on the `solutions.pending` queue. A judge runs every test in its own container (no network, read-only, limited CPU, memory and processes) and answers on `solutions.results`. The browser hears about it through SignalR.
 
-In development every email (password reset, address confirmation) lands in Mailpit at http://localhost:8025. Outside it set `ClientUrl` and `Smtp:Host`, `Port`, `Ssl`, `User`, `Password` and `From` for the API.
+In development every email (password reset, address confirmation) lands in Mailpit at http://localhost:8025. Outside it set `ClientUrl` and `Smtp:Host`, `Port`, `User`, `Password` and `From` for the API.
 
 Judge settings: `MaxParallelRuns` (default: half the cores) and `RunnerImage`. Outside development set `ConnectionStrings:RabbitMq` for both apps.
 
