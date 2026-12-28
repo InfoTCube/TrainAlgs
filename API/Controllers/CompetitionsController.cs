@@ -27,13 +27,50 @@ public class CompetitionsController : BaseApiController
         return Ok(comps);
     }
 
-    [Authorize]
     [HttpGet("{id}")]
     public async Task<ActionResult<CompetitionDto>> GetCompetition(int id)
     {
+        var repository = _unitOfWork.CompetitionRepository;
+        var comp = await repository.GetCompetitionByIdAsync(id);
+        if(comp is null) return NotFound("This competition doesn't exist...");
+
+        string username = User.GetUsername();
+        var dto = comp.ToDto();
+        dto.Participants = await repository.CountParticipantsAsync(id);
+        dto.Joined = await repository.HasJoinedAsync(id, username);
+
+        // Same rule as TaskRepository.VisibleTo
+        if(!comp.HasEnded && comp.Organizer.UserName != username && !(comp.HasStarted && dto.Joined)) dto.Tasks = null;
+        else if(dto.Joined && !comp.HasEnded)
+            foreach(var (task, taskDto) in comp.Tasks.Zip(dto.Tasks))
+                taskDto.SubmissionsLeft = comp.SubmissionsLimit - await repository.CountSubmissionsAsync(id, task.Id, username);
+        return dto;
+    }
+
+    [HttpGet("{id}/ranking")]
+    public async Task<ActionResult<IEnumerable<RankingRowDto>>> GetRanking(int id)
+    {
         var comp = await _unitOfWork.CompetitionRepository.GetCompetitionByIdAsync(id);
         if(comp is null) return NotFound("This competition doesn't exist...");
-        return Ok(comp.ToDto());
+        if(!comp.HasEnded) return BadRequest("The ranking appears when the competition ends");
+        return await _unitOfWork.CompetitionRepository.GetRankingAsync(id);
+    }
+
+    [Authorize]
+    [HttpPost("{id}/join")]
+    public async Task<ActionResult> Join(int id)
+    {
+        var comp = await _unitOfWork.CompetitionRepository.GetCompetitionByIdAsync(id);
+        if(comp is null) return NotFound("This competition doesn't exist...");
+        if(comp.HasEnded) return BadRequest("This competition has already ended");
+
+        var user = await _unitOfWork.UserRepository.GetUserByUsernameAsync(User.GetUsername());
+        if(comp.OrganizerId == user.Id) return BadRequest("You can't take part in your own competition");
+        if(await _unitOfWork.CompetitionRepository.HasJoinedAsync(id, user.UserName)) return NoContent();
+
+        await _unitOfWork.CompetitionRepository.JoinAsync(id, user);
+        await _unitOfWork.Complete();
+        return NoContent();
     }
 
     [Authorize]

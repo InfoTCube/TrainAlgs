@@ -21,12 +21,16 @@ public static class Mappers
         Rating = task.Ratings!.Count < 3 ? 0 : task.Ratings!.Average(r => (double)r.Rate)
     };
 
-    public static readonly Expression<Func<Solution, ListedSolutionDto>> ListedSolution = solution => new ListedSolutionDto
+    /// <summary>Results of a competition stay secret until it ends. Everything that shows or counts points has to ask this.</summary>
+    public static Expression<Func<Solution, bool>> ResultsArePublic(DateTime now) =>
+        solution => solution.Competition == null || solution.Competition.EndDate <= now;
+
+    public static Expression<Func<Solution, ListedSolutionDto>> ListedSolution(DateTime now) => solution => new ListedSolutionDto
     {
         Id = solution.Id,
         Language = solution.Language,
         Status = solution.Status,
-        Points = solution.Points,
+        Points = solution.Competition == null || solution.Competition.EndDate <= now ? solution.Points : null,
         AlgTaskTag = solution.Task!.NameTag,
         AlgTaskName = solution.Task!.Name,
         AuthorUsername = solution.Author!.UserName,
@@ -121,12 +125,13 @@ public static class Mappers
         Language = solution.Language,
         Status = solution.Status,
         ErrorMessage = solution.ErrorMessage,
-        Points = solution.Points,
+        Points = solution.Competition is { HasEnded: false } ? null : solution.Points,
+        ResultsDate = solution.Competition is { HasEnded: false } running ? running.EndDate : null,
         AlgTaskTag = solution.Task?.NameTag,
         AlgTaskName = solution.Task?.Name,
         AuthorUsername = solution.Author?.UserName,
         Date = solution.Date,
-        TestGroups = (solution.TestGroups ?? []).Select(group => new TestGroupSolutionDto
+        TestGroups = (solution.TestGroups ?? []).Where(group => group.Number == 0 || solution.Competition is not { HasEnded: false }).Select(group => new TestGroupSolutionDto
         {
             Number = group.Number,
             Points = group.Points,

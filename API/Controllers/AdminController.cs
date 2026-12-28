@@ -41,7 +41,7 @@ namespace API.Controllers
         {
             AppUser user = await _unitOfWork.UserRepository.GetUserByUsernameAsync(username);
             if(user is null) return NotFound("This user doesn't exist!");
-            if((await _userManager.GetRolesAsync(user)).Any(role => role == "Admin")) return Unauthorized();
+            if((await _userManager.GetRolesAsync(user)).Any(role => role == "Admin")) return BadRequest("Admins can't be deleted");
 
             _unitOfWork.UserRepository.DeleteUser(user);
 

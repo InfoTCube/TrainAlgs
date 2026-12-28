@@ -27,8 +27,8 @@ namespace API.Tests.Controllers
         {
             //Arrange
             var task = A.Fake<AlgTask>();
-            A.CallTo(() => _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag)).Returns(task);
-            var controller = new TasksController(_unitOfWork);
+            A.CallTo(() => _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag, A<string>._)).Returns(task);
+            var controller = new TasksController(_unitOfWork) { ControllerContext = new() { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() } };
 
             //Act
             var results = await controller.GetTask(nameTag);

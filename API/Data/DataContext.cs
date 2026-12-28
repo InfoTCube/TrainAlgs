@@ -2,6 +2,7 @@ using API.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace API.Data;
 public class DataContext : IdentityDbContext<AppUser, AppRole, int, IdentityUserClaim<int>,
@@ -39,6 +40,17 @@ public class DataContext : IdentityDbContext<AppUser, AppRole, int, IdentityUser
         builder.Entity<AlgTask>()
             .HasIndex(task => task.NameTag)
             .IsUnique();
+
+        // SQLite forgets the time zone, so say it again when reading. The client then shows local time.
+        var utc = new ValueConverter<DateTime, DateTime>(date => date.ToUniversalTime(), date => DateTime.SpecifyKind(date, DateTimeKind.Utc));
+        builder.Entity<Competition>().Property(comp => comp.StartDate).HasConversion(utc);
+        builder.Entity<Competition>().Property(comp => comp.EndDate).HasConversion(utc);
+
+        builder.Entity<Solution>()
+            .HasOne(solution => solution.Competition)
+            .WithMany()
+            .HasForeignKey(solution => solution.CompetitionId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder.Entity<AppUserCompetition>()
             .HasKey(uc => new { uc.AppUserId, uc.CompetitionId });  

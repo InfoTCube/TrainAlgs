@@ -11,8 +11,7 @@ public interface ITaskRepository
     Task RateTaskAsync(AppUser user, AlgTask task, int rating);
     Task<bool> CanRateTaskAsync(AppUser user, string nameTag);
     Task<string> GenerateNameTagAsync(string name);
-    Task<AlgTask> GetTaskByIdAsync(int id);
-    Task<AlgTask> GetTaskByNameTagAsync(string nameTag);
+    Task<AlgTask> GetTaskByNameTagAsync(string nameTag, string username);
     Task<AlgTask> GetTaskToVerifyByNameTagAsync(string nameTag);
     Task<PagedList<ListedTaskDto>> GetTasksAsync(ElementParams elementParams);
     Task<PagedList<ListedTaskDto>> GetTasksForUserAsync(TaskParams taskParams, string username);

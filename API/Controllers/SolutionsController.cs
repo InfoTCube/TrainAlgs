@@ -13,6 +13,10 @@ namespace API.Controllers;
 [Authorize]
 public class SolutionsController : BaseApiController
 {
+    // Counting and saving go together, or submissions sent at once would get past the limit.
+    // ponytail: one lock for one API process, count inside a database transaction when there are more
+    private static readonly SemaphoreSlim LimitLock = new(1);
+
     private readonly IUnitOfWork _unitOfWork;
     private readonly JudgeQueue _judgeQueue;
 
@@ -75,8 +79,7 @@ public class SolutionsController : BaseApiController
     {
         string username = User.GetUsername();
         var solution = await _unitOfWork.SolutionRepository.GetSolutionByIdAsync(id);
-        if(solution is null) return NotFound();
-        if(solution.Author.UserName != username) return Unauthorized();
+        if(solution is null || solution.Author.UserName != username) return NotFound();
         return solution.ToDto();
     }
 
@@ -84,22 +87,46 @@ public class SolutionsController : BaseApiController
     public async Task<ActionResult<NewSolutionDto>> AddSolution(NewSolutionDto solutionDto)
     {
         string username = User.GetUsername();
-        var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(solutionDto.AlgTaskTag);
+        var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(solutionDto.AlgTaskTag, username);
         if(task == null) 
             return NotFound("This task doesn't exist...");
+
+        var user = await _unitOfWork.UserRepository.GetUserByUsernameAsync(username);
+        // Whoever sees the task while the competition runs is a participant or the organizer, who only tries it out.
+        var competition = task.Competition is { HasStarted: true, HasEnded: false } comp && comp.OrganizerId != user.Id ? comp : null;
 
         Solution solution = new Solution
         {
             Language = solutionDto.Language,
             Code = solutionDto.Code,
-            Author = await _unitOfWork.UserRepository.GetUserByUsernameAsync(username),
+            Author = user,
             Task = task,
+            Competition = competition,
             Status = Solution.Pending
         };
-        await _unitOfWork.SolutionRepository.AddSolutionAsync(solution);
-        await _unitOfWork.Complete();
+        if(competition is null) await Save();
+        else
+        {
+            await LimitLock.WaitAsync();
+            try
+            {
+                if(await _unitOfWork.CompetitionRepository.CountSubmissionsAsync(competition.Id, task.Id, username) >= competition.SubmissionsLimit)
+                    return BadRequest("You have used all submissions for this task");
+                await Save();
+            }
+            finally
+            {
+                LimitLock.Release();
+            }
+        }
         await _judgeQueue.EnqueueAsync(solution.Id);
 
         return Accepted(solutionDto);
+
+        async Task Save()
+        {
+            await _unitOfWork.SolutionRepository.AddSolutionAsync(solution);
+            await _unitOfWork.Complete();
+        }
     }
 }

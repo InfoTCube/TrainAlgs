@@ -31,8 +31,18 @@ public class TasksController : BaseApiController
     [HttpGet("{nameTag}")]
     public async Task<ActionResult<TaskDto>> GetTask(string nameTag)
     {
-        var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag);
-        return task is null ? NotFound("This task doesn't exist...") : task.ToDto();
+        string username = User.GetUsername();
+        var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag, username);
+        if(task is null) return NotFound("This task doesn't exist...");
+
+        var dto = task.ToDto();
+        if(task.Competition is { HasStarted: true, HasEnded: false } comp)
+        {
+            dto.CompetitionId = comp.Id;
+            dto.CompetitionName = comp.Name;
+            dto.SubmissionsLeft = comp.SubmissionsLimit - await _unitOfWork.CompetitionRepository.CountSubmissionsAsync(comp.Id, task.Id, username);
+        }
+        return dto;
     }
 
     [Authorize]
@@ -67,7 +77,7 @@ public class TasksController : BaseApiController
     [HttpPost("RateTask/{nameTag}")]
     public async Task<ActionResult<int>> RateTask(string nameTag, [Range(0, 5)] int rating)
     {
-        var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag);
+        var task = await _unitOfWork.TaskRepository.GetTaskByNameTagAsync(nameTag, User.GetUsername());
         string username = User.GetUsername();
         var user = await _unitOfWork.UserRepository.GetUserByUsernameAsync(username);
 

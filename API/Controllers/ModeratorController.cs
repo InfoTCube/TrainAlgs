@@ -76,11 +76,11 @@ public class ModeratorController : BaseApiController
     public async Task<ActionResult> VerifyCompetition(int id)
     {
         Competition comp = await _unitOfWork.CompetitionRepository.GetCompetitionToVerifyByIdAsync(id);
-        if(comp is null) return NotFound("Competition with this name tag does not exist");
-        if(comp.Verified == true) return BadRequest("Competition is already verified");
+        if(comp is null) return NotFound("This competition doesn't exist...");
+        if(comp.HasEnded) return BadRequest("This competition should have ended already");
 
         comp.Verified = true;
-        _unitOfWork.CompetitionRepository.Update(comp);
+        foreach(var task in comp.Tasks) task.Verified = true;
 
         if (await _unitOfWork.Complete()) return NoContent();
 

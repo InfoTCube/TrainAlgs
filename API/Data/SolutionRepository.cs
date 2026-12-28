@@ -28,6 +28,7 @@ public class SolutionRepository : ISolutionRepository
             .Include(solution => solution.Task.TestGroups)
             .Include("Task.TestGroups.Tests")
             .Include(solution => solution.Author)
+            .Include(solution => solution.Competition)
             .Where(solution => solution.Id == id)
             .SingleOrDefaultAsync();
 
@@ -39,7 +40,7 @@ public class SolutionRepository : ISolutionRepository
         var query = _context.Solutions
             .Where(s => s.Author.UserName == username)
             .OrderByDescending(d => d.Date)
-            .Select(Mappers.ListedSolution)
+            .Select(Mappers.ListedSolution(DateTime.UtcNow))
             .AsNoTracking();
         return await PagedList<ListedSolutionDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
     }
@@ -50,7 +51,7 @@ public class SolutionRepository : ISolutionRepository
             .Where(s => s.Author.UserName == username)
             .Where(s => s.Task.NameTag == taskNameTag)
             .OrderByDescending(d => d.Date)
-            .Select(Mappers.ListedSolution)
+            .Select(Mappers.ListedSolution(DateTime.UtcNow))
             .AsNoTracking();
         return await PagedList<ListedSolutionDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
     }
