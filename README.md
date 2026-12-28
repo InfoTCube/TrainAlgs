@@ -60,7 +60,7 @@ Tests: `dotnet test` (sandbox tests are skipped if the runner image isn't built)
 You need a Linux server with Docker, ports 80 and 443 open and a domain that points at it.
 
 ```sh
-cp .env.example .env                                      # fill in the domain, token key and mail settings
+cp .env.example .env                                      # fill in the domain, token key, Docker group and mail settings
 docker compose -f compose.prod.yml up -d --build
 ```
 

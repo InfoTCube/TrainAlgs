@@ -41,6 +41,8 @@ services:
       context: .
       dockerfile: JudgeAPI/Dockerfile
     restart: unless-stopped
+    group_add:
+      - ${DOCKER_GID:?set it in .env} # may use the socket below
     environment:
       ConnectionStrings__RabbitMq: amqp://guest:guest@rabbitmq:5672
       TMPDIR: /var/lib/trainalgs
@@ -54,11 +56,14 @@ services:
         condition: service_completed_successfully
     networks: [queue]
 
-  # Only builds the sandbox image, then ends
+  # Builds the sandbox image, gives the judge's user its directory, then ends
   runner:
     build: JudgeAPI/Runner
     image: trainalgs-runner
-    command: "true"
+    user: root
+    command: chown 1654 /var/lib/trainalgs
+    volumes:
+      - /var/lib/trainalgs:/var/lib/trainalgs
     network_mode: none
 
   rabbitmq:
