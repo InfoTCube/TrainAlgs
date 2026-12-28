@@ -10,14 +10,14 @@ import { User } from '../models/user';
 })
 export class PresenceService {
   private hubConnection: HubConnection;
-  private onlineUsersSource = new BehaviorSubject<string[]>([]);
+  private readonly onlineUsersSource = new BehaviorSubject<string[]>([]);
   onlineUsers$ = this.onlineUsersSource.asObservable();
-  private solutionJudgedSource = new Subject<number>();
+  private readonly solutionJudgedSource = new Subject<number>();
   solutionJudged$ = this.solutionJudgedSource.asObservable();
 
-  private runFinishedSource = new Subject<RunResult>();
+  private readonly runFinishedSource = new Subject<RunResult>();
   runFinished$ = this.runFinishedSource.asObservable();
-  private duelChangedSource = new Subject<string>();
+  private readonly duelChangedSource = new Subject<string>();
   /** Code of a duel somebody joined, sent a solution in or got a result in */
   duelChanged$ = this.duelChangedSource.asObservable();
 

@@ -10,9 +10,9 @@ import { getPage } from './page';
   providedIn: 'root'
 })
 export class MembersService {
-  private baseUrl = environment.apiUrl + 'users';
+  private readonly baseUrl = environment.apiUrl + 'users';
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   getMember(username: string) {
     return this.http.get<Member>(this.baseUrl + '/' + username);

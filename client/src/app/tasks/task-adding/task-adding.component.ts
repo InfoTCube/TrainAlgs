@@ -15,7 +15,7 @@ export class TaskAddingComponent implements OnInit {
   task: NewTask;
   errors: string[] = [];
 
-  constructor(private router: Router, private location: Location, private tasksService: TasksService) { }
+  constructor(private readonly router: Router, private readonly location: Location, private readonly tasksService: TasksService) { }
 
   ngOnInit(): void {
     if(this.nameTag) this.tasksService.getTaskToEdit(this.nameTag).subscribe(task => this.task = task);

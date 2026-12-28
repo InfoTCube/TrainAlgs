@@ -14,7 +14,7 @@ export class VerifyCompetitionsComponent implements OnInit {
   pagination: Pagination;
   params = new ListingParams();
 
-  constructor(private moderatorService: ModeratorService) { }
+  constructor(private readonly moderatorService: ModeratorService) { }
 
   ngOnInit(): void {
     this.pageChanged(1);

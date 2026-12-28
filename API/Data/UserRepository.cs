@@ -64,11 +64,11 @@ public class UserRepository : IUserRepository
     public async Task<PagedList<SearchedMemberDto>> SearchForMemberAsync(ElementParams elementParams, string searchText)
     {
         var query = _context.Users
-            .Where(user => user.NormalizedUserName.Contains(searchText.ToUpper()) == true)
+            .Where(user => user.NormalizedUserName.Contains(searchText.ToUpper()))
             .Include("UserRoles.Role")
             .Select(Mappers.SearchedMember);
 
-        return await PagedList<SearchedMemberDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
+        return await PagedList<SearchedMemberDto>.CreateAsync(query, elementParams);
     }
     
     public void Update(AppUser user)

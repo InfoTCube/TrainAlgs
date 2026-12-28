@@ -8,9 +8,9 @@ import { AccountService } from '../services/account.service';
 })
 export class HasRoleDirective implements OnInit {
   @Input() appHasRole: string[];
-  private destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private viewContainerRef: ViewContainerRef, private templateRef: TemplateRef<any>, private accountService: AccountService) {}
+  constructor(private readonly viewContainerRef: ViewContainerRef, private readonly templateRef: TemplateRef<any>, private readonly accountService: AccountService) {}
 
   // Follows sign in and sign out, so the menu is right without reloading the page.
   ngOnInit(): void {

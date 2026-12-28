@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace API.DTOs;
 public class NewCompetitionDto : IValidatableObject
@@ -15,7 +16,9 @@ public class NewCompetitionDto : IValidatableObject
     public List<NewTaskDto>? Tasks { get; set; }
     [Range(1, 100, ErrorMessage = "Submissions limit must be between 1 and 100")]
     public int SubmissionsLimit { get; set; }
+    [JsonRequired]
     public DateTime StartDate { get; set; }
+    [JsonRequired]
     public DateTime EndDate { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

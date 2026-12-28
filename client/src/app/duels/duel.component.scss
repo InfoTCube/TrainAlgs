@@ -3,6 +3,8 @@
 // One line, my train above it and the rival's below. Every tick is a test.
 .track {
   position: relative;
+  display: flex;
+  flex-direction: column;
   margin-block: 1rem;
   padding-block: 0.25rem;
 
@@ -32,7 +34,6 @@
   &:not(.me) .train { bottom: auto; top: 0.5rem; }
   &.me .train { color: var(--accent); }
 }
-.track { display: flex; flex-direction: column; }
 .lane.me { order: -1; }
 
 svg { fill: currentColor; }

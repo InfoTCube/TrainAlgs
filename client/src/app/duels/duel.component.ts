@@ -25,10 +25,10 @@ export class DuelComponent implements OnInit {
   copied = false;
   link: string;
   me = inject(AccountService).currentUser.username;
-  private pageCode = inject(ActivatedRoute).snapshot.paramMap.get('code');
-  private destroyRef = inject(DestroyRef);
+  private readonly pageCode = inject(ActivatedRoute).snapshot.paramMap.get('code');
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private duelsService: DuelsService, private presenceService: PresenceService) { }
+  constructor(private readonly duelsService: DuelsService, private readonly presenceService: PresenceService) { }
 
   ngOnInit(): void {
     if(!this.code) {

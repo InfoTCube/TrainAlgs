@@ -38,7 +38,7 @@ export class ResetPasswordComponent {
   done = false;
   errors: string[] = [];
 
-  constructor(private accountService: AccountService) { }
+  constructor(private readonly accountService: AccountService) { }
 
   save() {
     this.accountService.resetPassword(this.params.get('username') ?? '', this.params.get('token') ?? '', this.password).subscribe({

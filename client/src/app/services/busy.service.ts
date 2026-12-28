@@ -4,7 +4,7 @@ import { computed, Injectable, signal } from '@angular/core';
   providedIn: 'root'
 })
 export class BusyService {
-  private requests = signal(0);
+  private readonly requests = signal(0);
   loading = computed(() => this.requests() > 0);
 
   busy() {

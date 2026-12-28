@@ -48,7 +48,7 @@ public class TaskRepository : ITaskRepository
             .Include(task => task.TestGroups)
             .Include("TestGroups.Tests")
             .Where(task => task.NameTag == nameTag)
-            .Where(task => task.Verified == false && task.ReviewComment == null && task.Competition == null)
+            .Where(task => !task.Verified && task.ReviewComment == null && task.Competition == null)
             .SingleOrDefaultAsync();
 
         return task;
@@ -109,7 +109,7 @@ public class TaskRepository : ITaskRepository
 
     public async Task<PagedList<ListedTaskDto>> GetTasksAsync(TaskParams taskParams)
     {
-        return await PagedList<ListedTaskDto>.CreateAsync(Find(taskParams).Select(Mappers.ListedTask), taskParams.PageNumber, taskParams.PageSize);
+        return await PagedList<ListedTaskDto>.CreateAsync(Find(taskParams).Select(Mappers.ListedTask), taskParams);
     }
 
     // ponytail: SQLite ignores the case of English letters only, so "łuk" doesn't find "Łuk"
@@ -128,24 +128,24 @@ public class TaskRepository : ITaskRepository
 
         query = taskParams.TaskStatus switch 
         {
-            Status.Default => query,
-            Status.NotAttempted => query.Where(task => task.Solutions.Where(s => s.Author.UserName == username).Count() == 0),
+            Status.NotAttempted => query.Where(task => !task.Solutions.Any(s => s.Author.UserName == username)),
             Status.Solved => query.Where(task => task.Solutions.Where(s => s.Author.UserName == username).Max(s => s.Points) == 100),
             Status.Attempted => query.Where(task => task.Solutions.Where(s => s.Author.UserName == username).Max(s => s.Points) >= 0 
-                && task.Solutions.Where(s => s.Author.UserName == username).Max(s => s.Points) < 100)
+                && task.Solutions.Where(s => s.Author.UserName == username).Max(s => s.Points) < 100),
+            _ => query
         };
 
-        return await PagedList<ListedTaskDto>.CreateAsync(query.Select(Mappers.ListedTask), taskParams.PageNumber, taskParams.PageSize);
+        return await PagedList<ListedTaskDto>.CreateAsync(query.Select(Mappers.ListedTask), taskParams);
     }
 
     public async Task<PagedList<ListedTaskDto>> GetTasksToVerifyAsync(ElementParams elementParams)
     {
         var query = _context.Tasks
-            .Where(task => task.Verified == false && task.ReviewComment == null && task.Competition == null)
+            .Where(task => !task.Verified && task.ReviewComment == null && task.Competition == null)
             .Select(Mappers.ListedTask)
             .AsNoTracking();
 
-        return await PagedList<ListedTaskDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
+        return await PagedList<ListedTaskDto>.CreateAsync(query, elementParams);
     }
 
     public void Delete(AlgTask task)
@@ -167,7 +167,7 @@ public class TaskRepository : ITaskRepository
                 .Include(s => s.Task)
                 .Where(s => s.Author.UserName == username)
                 .Where(s => s.Task.NameTag == task.NameTag);
-            task.UserScore = userSolutions.Count() != 0 ? userSolutions.Max(s => s.Points) : -1;
+            task.UserScore = await userSolutions.MaxAsync(s => (int?)s.Points) ?? -1;
         }
 
         return tasks;

@@ -8,12 +8,17 @@
   @screen md { @apply w-auto; min-height: 64px; }
 }
 
-.progress {
+progress {
+  appearance: none;
+  width: 100%;
   position: absolute;
   inset: auto 0 0;
   height: 4px;
   background: linear-gradient(90deg, transparent, var(--signal), transparent) 0 0 / 40% 100% no-repeat;
   animation: pass 1s linear infinite;
+
+  &::-webkit-progress-bar { background: none; }
+  &::-moz-progress-bar { background: none; }
 }
 
 @keyframes pass {

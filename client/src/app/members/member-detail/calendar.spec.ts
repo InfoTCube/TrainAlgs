@@ -6,7 +6,7 @@ describe('calendar', () => {
 
   it('ends today, also on a Sunday', () => {
     const weeks = calendarFor(solved, null, new Date(2026, 11, 27, 15));
-    expect(weeks.length).toBe(53);
+    expect(weeks).toHaveSize(53);
     expect(weeks[52].series.map(day => day.name)).toEqual(['Sun', 'Sat', 'Fri', 'Thu', 'Wed', 'Tue', 'Mon']);
     expect(weeks[52].series[0].value).toBe(3);
   });
@@ -14,7 +14,7 @@ describe('calendar', () => {
   it('has every day of a year once', () => {
     for(const [year, count] of [[2023, 365], [2024, 366], [2028, 366]]) {
       const dates = days(calendarFor(solved, year)).map(day => day.date.toDateString());
-      expect(dates.length).toBe(count);
+      expect(dates).toHaveSize(count);
       expect(new Set(dates).size).toBe(count);
     }
     expect(days(calendarFor(solved, 2024)).filter(day => day.value).map(day => day.date.getMonth())).toEqual([0]);

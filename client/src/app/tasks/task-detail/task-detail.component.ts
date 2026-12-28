@@ -17,8 +17,8 @@ import { TasksService } from 'src/app/services/tasks.service';
     standalone: false
 })
 export class TaskDetailComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private nameTag = this.route.snapshot.paramMap.get('nameTag');
+  private readonly route = inject(ActivatedRoute);
+  private readonly nameTag = this.route.snapshot.paramMap.get('nameTag');
   task: AlgTask;
   /** Changes without leaving the page, so the code in the editor is kept */
   tab$ = this.route.paramMap.pipe(map(params => params.get('tab')));
@@ -36,12 +36,12 @@ export class TaskDetailComponent implements OnInit {
   runErrors: string[] = [];
   statusKey = statusKey;
   verdict = verdictTone;
-  private destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
   canRate = false;
   rate: number = null;
 
-  constructor(private tasksService: TasksService,
-    private solutionsService: SolutionsService, private presenceService: PresenceService, private router: Router, public accountService: AccountService) { }
+  constructor(private readonly tasksService: TasksService,
+    private readonly solutionsService: SolutionsService, private readonly presenceService: PresenceService, private readonly router: Router, public accountService: AccountService) { }
 
   ngOnInit(): void {
     this.tasksService.getTask(this.nameTag).subscribe(task => {

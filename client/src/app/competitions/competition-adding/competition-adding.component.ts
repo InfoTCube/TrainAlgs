@@ -19,7 +19,7 @@ export class CompetitionAddingComponent implements OnInit {
   competition: NewCompetition;
   errors: string[] = [];
 
-  constructor(private competitionsService: CompetitionsService, private router: Router, private location: Location) { }
+  constructor(private readonly competitionsService: CompetitionsService, private readonly router: Router, private readonly location: Location) { }
 
   ngOnInit(): void {
     if(!this.id) {

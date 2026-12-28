@@ -42,7 +42,7 @@ public class SolutionRepository : ISolutionRepository
             .OrderByDescending(d => d.Date)
             .Select(Mappers.ListedSolution(DateTime.UtcNow))
             .AsNoTracking();
-        return await PagedList<ListedSolutionDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
+        return await PagedList<ListedSolutionDto>.CreateAsync(query, elementParams);
     }
 
     public async Task<PagedList<ListedSolutionDto>> GetSolutionsForUserForTaskAsync(string username, ElementParams elementParams, string taskNameTag)
@@ -53,7 +53,7 @@ public class SolutionRepository : ISolutionRepository
             .OrderByDescending(d => d.Date)
             .Select(Mappers.ListedSolution(DateTime.UtcNow))
             .AsNoTracking();
-        return await PagedList<ListedSolutionDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
+        return await PagedList<ListedSolutionDto>.CreateAsync(query, elementParams);
     }
 
     public void Update(Solution solution)

@@ -17,9 +17,9 @@ public static class Mappers
         TimeLimit = task.TimeLimit,
         MemoryLimit = task.MemoryLimit,
         Submissions = task.Solutions!.Count,
-        AverageResult = task.Solutions!.Any() ? (short)(task.Solutions!.Sum(s => s.Points) / task.Solutions!.Count) : (short)0,
-        CorrectPercent = task.Solutions!.Any() ? (short)(task.Solutions!.Count(s => s.Points == 100) * 100 / task.Solutions!.Count) : (short)0,
-        Rating = task.Ratings!.Count < 3 ? 0 : task.Ratings!.Average(r => (double)r.Rate)
+        AverageResult = task.Solutions.Any() ? (short)(task.Solutions.Sum(s => s.Points) / task.Solutions.Count) : (short)0,
+        CorrectPercent = task.Solutions.Any() ? (short)(task.Solutions.Count(s => s.Points == 100) * 100 / task.Solutions.Count) : (short)0,
+        Rating = task.Ratings!.Count < 3 ? 0 : task.Ratings.Average(r => (double)r.Rate)
     };
 
     /// <summary>Results of a competition stay secret until it ends. Everything that shows or counts points has to ask this.</summary>
@@ -34,7 +34,7 @@ public static class Mappers
             : solution.TestGroups!.Any(g => g.Number == 0 && g.Tests!.Any(t => t.Status != "Ok")) ? Solution.ExamplesFailed : Solution.ExamplesPassed,
         Points = solution.Competition == null || solution.Competition.EndDate <= now ? solution.Points : null,
         AlgTaskTag = solution.Task!.NameTag,
-        AlgTaskName = solution.Task!.Name,
+        AlgTaskName = solution.Task.Name,
         AuthorUsername = solution.Author!.UserName,
         Date = solution.Date
     };
@@ -73,6 +73,13 @@ public static class Mappers
         return task;
     }
 
+    public static Competition ToEntity(this NewCompetitionDto dto)
+    {
+        var competition = new Competition { Tasks = dto.Tasks!.Select(ToEntity).ToList() };
+        dto.CopyTo(competition);
+        return competition;
+    }
+
     /// <summary>Tests are replaced, so an existing task needs them loaded.</summary>
     public static void CopyTo(this NewTaskDto dto, AlgTask task)
     {
@@ -87,6 +94,16 @@ public static class Mappers
             Points = group.Points,
             Tests = group.Tests!.Select(test => new Test { Number = test.Number, Input = test.Input, Output = test.Output }).ToList()
         }).ToList();
+    }
+
+    /// <summary>Everything but the tasks.</summary>
+    public static void CopyTo(this NewCompetitionDto dto, Competition competition)
+    {
+        competition.Name = dto.Name;
+        competition.Description = dto.Description;
+        competition.SubmissionsLimit = dto.SubmissionsLimit;
+        competition.StartDate = dto.StartDate;
+        competition.EndDate = dto.EndDate;
     }
 
     /// <summary>Everything about a task, secret tests too: only for its author and moderators.</summary>
@@ -104,23 +121,6 @@ public static class Mappers
             Tests = group.Tests!.OrderBy(test => test.Number).Select(test => new NewTestDto { Number = test.Number, Input = test.Input, Output = test.Output }).ToList()
         }).ToList()
     };
-
-    public static Competition ToEntity(this NewCompetitionDto dto)
-    {
-        var competition = new Competition { Tasks = dto.Tasks!.Select(ToEntity).ToList() };
-        dto.CopyTo(competition);
-        return competition;
-    }
-
-    /// <summary>Everything but the tasks.</summary>
-    public static void CopyTo(this NewCompetitionDto dto, Competition competition)
-    {
-        competition.Name = dto.Name;
-        competition.Description = dto.Description;
-        competition.SubmissionsLimit = dto.SubmissionsLimit;
-        competition.StartDate = dto.StartDate;
-        competition.EndDate = dto.EndDate;
-    }
 
     public static NewCompetitionDto ToEditDto(this Competition competition) => new()
     {
@@ -163,13 +163,20 @@ public static class Mappers
         OrganizerUsername = competition.Organizer?.UserName
     };
 
+    // The same rule as in ListedSolution, which has to be a single expression
+    private static string? VisibleStatus(Solution solution)
+    {
+        if (solution.Competition is not { HasEnded: false } || solution.Status is Solution.Pending or Solution.CompilationError) return solution.Status;
+        var failed = (solution.TestGroups ?? []).Any(g => g.Number == 0 && g.Tests!.Any(t => t.Status != "Ok"));
+        return failed ? Solution.ExamplesFailed : Solution.ExamplesPassed;
+    }
+
     public static SolutionDto ToDto(this Solution solution) => new()
     {
         Id = solution.Id,
         Code = solution.Code,
         Language = solution.Language,
-        Status = solution.Competition is not { HasEnded: false } || solution.Status is Solution.Pending or Solution.CompilationError ? solution.Status
-            : (solution.TestGroups ?? []).Any(g => g.Number == 0 && g.Tests!.Any(t => t.Status != "Ok")) ? Solution.ExamplesFailed : Solution.ExamplesPassed,
+        Status = VisibleStatus(solution),
         ErrorMessage = solution.ErrorMessage,
         Points = solution.Competition is { HasEnded: false } ? null : solution.Points,
         ResultsDate = solution.Competition is { HasEnded: false } running ? running.EndDate : null,

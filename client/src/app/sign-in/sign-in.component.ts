@@ -11,14 +11,14 @@ import { AccountService } from '../services/account.service';
 export class SignInComponent {
   errors: string[] = [];
   /** The page that asked to sign in, like an invitation to a duel */
-  private returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
+  private readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
   signInForm = new FormGroup({
     username: new FormControl('', Validators.required),
     password: new FormControl('', Validators.required),
     rememberMe: new FormControl(false)
   });
 
-  constructor(private accountService: AccountService, private router: Router) { }
+  constructor(private readonly accountService: AccountService, private readonly router: Router) { }
 
   login() {
     if(this.signInForm.invalid) return this.signInForm.markAllAsTouched();

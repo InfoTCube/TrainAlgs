@@ -1,4 +1,4 @@
-export let theme =
+export const theme =
   {
     name: 'pure',
     selectable: true,

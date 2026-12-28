@@ -15,7 +15,7 @@ export class VerifyTasksComponent implements OnInit {
   params = new ListingParams();
   selected: ListedTask;
 
-  constructor(private moderatorService: ModeratorService) { }
+  constructor(private readonly moderatorService: ModeratorService) { }
 
   ngOnInit(): void {
     this.load();

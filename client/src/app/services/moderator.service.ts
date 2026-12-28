@@ -13,10 +13,10 @@ export type ReviewKind = 'tasks' | 'competitions';
   providedIn: 'root'
 })
 export class ModeratorService {
-  private tasksUrl = environment.apiUrl + 'moderator/verifyTasks';
-  private competitionsUrl = environment.apiUrl + 'moderator/verifyCompetitions';
+  private readonly tasksUrl = environment.apiUrl + 'moderator/verifyTasks';
+  private readonly competitionsUrl = environment.apiUrl + 'moderator/verifyCompetitions';
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   getTasksToVerify(params: ListingParams) {
     return getPage<ListedTask>(this.http, this.tasksUrl, params);

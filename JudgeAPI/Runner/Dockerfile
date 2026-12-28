@@ -5,7 +5,8 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 COPY csharp /opt/csharp
 # Call the compiler directly: no project file, no NuGet, and the reference list is ready up front.
-RUN ls /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/*/ref/net*/*.dll | sed 's/^/-r:/' > /opt/csharp/references.rsp \
+RUN ls /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/*/ref/net*/*.dll \
+  | sed 's/^/-r:/' > /opt/csharp/references.rsp \
  && ln -s /usr/share/dotnet/sdk/*/Roslyn/bincore/csc.dll /opt/csharp/csc.dll
 # Nothing may be written outside /tmp, and running out of memory should end in a kill, not in a catchable exception.
 ENV DOTNET_EnableDiagnostics=0 DOTNET_GCHeapHardLimitPercent=0x64

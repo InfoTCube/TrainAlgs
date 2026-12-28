@@ -54,7 +54,7 @@ public class ModeratorController : BaseApiController
     public async Task<ActionResult<CompetitionDto>> GetCompetitionToVerify(int id)
     {
         var comp = await _unitOfWork.CompetitionRepository.GetCompetitionToVerifyByIdAsync(id);
-        return comp is null ? NotFound("This competition doesn't exist...") : comp.ToDto();
+        return comp is null ? NotFound(NoCompetition) : comp.ToDto();
     }
 
     [HttpPut("verifyTasks/{nameTag}")]
@@ -62,7 +62,7 @@ public class ModeratorController : BaseApiController
     {
         AlgTask task = await _unitOfWork.TaskRepository.GetTaskToVerifyByNameTagAsync(nameTag);
         if(task is null) return NotFound("Task with this name tag does not exist");
-        if(task.Verified == true) return BadRequest("Task is already verified");
+        if(task.Verified) return BadRequest("Task is already verified");
 
         task.Verified = true;
         _unitOfWork.TaskRepository.Update(task);
@@ -87,7 +87,7 @@ public class ModeratorController : BaseApiController
     public async Task<ActionResult> SendCompetitionBack(int id, ReviewDto review)
     {
         Competition comp = await _unitOfWork.CompetitionRepository.GetCompetitionToVerifyByIdAsync(id);
-        if(comp is null) return NotFound("This competition doesn't exist...");
+        if(comp is null) return NotFound(NoCompetition);
 
         comp.ReviewComment = review.Comment;
         await _unitOfWork.Complete();
@@ -98,7 +98,7 @@ public class ModeratorController : BaseApiController
     public async Task<ActionResult> VerifyCompetition(int id)
     {
         Competition comp = await _unitOfWork.CompetitionRepository.GetCompetitionToVerifyByIdAsync(id);
-        if(comp is null) return NotFound("This competition doesn't exist...");
+        if(comp is null) return NotFound(NoCompetition);
         if(comp.HasEnded) return BadRequest("This competition should have ended already");
 
         comp.Verified = true;

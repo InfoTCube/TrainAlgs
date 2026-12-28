@@ -29,7 +29,7 @@ export class ForgotPasswordComponent {
   sent = false;
   errors: string[] = [];
 
-  constructor(private accountService: AccountService) { }
+  constructor(private readonly accountService: AccountService) { }
 
   send() {
     this.accountService.forgotPassword(this.email).subscribe({

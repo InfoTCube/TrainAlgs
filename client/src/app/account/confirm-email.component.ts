@@ -23,9 +23,9 @@ import { AccountService } from '../services/account.service';
 export class ConfirmEmailComponent implements OnInit {
   done = false;
   errors: string[] = [];
-  private params = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
 
-  constructor(private accountService: AccountService) { }
+  constructor(private readonly accountService: AccountService) { }
 
   ngOnInit(): void {
     this.accountService.confirmEmail(this.params.get('username') ?? '', this.params.get('token') ?? '').subscribe({

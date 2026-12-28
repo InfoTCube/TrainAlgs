@@ -22,9 +22,9 @@ export class SolutionsComponent implements OnInit {
   tone = pointsTone;
   statusKey = statusKey;
   languageById = languageById;
-  private destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private solutionsService: SolutionsService, private presenceService: PresenceService) { }
+  constructor(private readonly solutionsService: SolutionsService, private readonly presenceService: PresenceService) { }
 
   ngOnInit(): void {
     this.load();

@@ -20,9 +20,9 @@ export interface NewCompetition {
   providedIn: 'root'
 })
 export class CompetitionsService {
-  private baseUrl = environment.apiUrl + 'competitions';
+  private readonly baseUrl = environment.apiUrl + 'competitions';
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   getCompetitions(params: ListingParams) {
     return getPage<ListedCompetition>(this.http, this.baseUrl, params);

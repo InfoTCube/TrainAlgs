@@ -7,9 +7,9 @@ import { Duel } from '../models/duel';
   providedIn: 'root'
 })
 export class DuelsService {
-  private baseUrl = environment.apiUrl + 'duels';
+  private readonly baseUrl = environment.apiUrl + 'duels';
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   getRecent() {
     return this.http.get<Duel[]>(this.baseUrl);

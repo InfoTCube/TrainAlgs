@@ -50,6 +50,7 @@ public class DataContext : IdentityDbContext<AppUser, AppRole, int, IdentityUser
         builder.Entity<Duel>().Property(duel => duel.StartDate).HasConversion(utc);
         builder.Entity<Duel>().Property(duel => duel.EndDate).HasConversion(utc);
 
+        builder.Entity<DailyTask>().HasIndex(daily => daily.Date).IsUnique();
         builder.Entity<RatingChange>().HasIndex(change => new { change.UserId, change.CompetitionId }).IsUnique();
 
         builder.Entity<AlgTask>()

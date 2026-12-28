@@ -11,7 +11,7 @@ import { ModeratorService } from 'src/app/services/moderator.service';
 export class VerifyTaskDetailComponent implements OnInit {
   task: AlgTask;
 
-  constructor(private moderatorService: ModeratorService, private route: ActivatedRoute) { }
+  constructor(private readonly moderatorService: ModeratorService, private readonly route: ActivatedRoute) { }
 
   ngOnInit(): void {
     this.moderatorService.getTaskToVerify(this.route.snapshot.paramMap.get('nameTag')).subscribe(task => this.task = task);

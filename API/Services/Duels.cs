@@ -107,7 +107,7 @@ public class Duels(DataContext context, IHubContext<PresenceHub> hub)
 
         var (finished, winnerId) = Result(solutions, duel.EndDate <= DateTime.UtcNow);
         dto.State = finished ? "Finished" : "Running";
-        dto.Winner = winnerId == duel.HostId ? duel.Host.UserName : winnerId == duel.GuestId ? duel.Guest!.UserName : null;
+        dto.Winner = new[] { duel.Host, duel.Guest! }.SingleOrDefault(user => user.Id == winnerId)?.UserName;
         return dto;
     }
 

@@ -21,9 +21,9 @@ export class UsersComponent implements OnInit {
   searchText = '';
   selected = '';
   private request: Subscription;
-  private destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private membersService: MembersService, private adminService: AdminService, public presenceService: PresenceService) { }
+  constructor(private readonly membersService: MembersService, private readonly adminService: AdminService, public presenceService: PresenceService) { }
 
   ngOnInit(): void {
     fromEvent(this.usersSearchInput.nativeElement, 'input').pipe(

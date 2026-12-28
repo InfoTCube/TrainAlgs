@@ -23,7 +23,7 @@ export class TasksComponent implements OnInit {
   tags = allTags;
   search$ = new Subject<string>();
   private request: Subscription;
-  private destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
   filters = [
     { status: 'Default', label: 'Tasks.Tasks.All' },
     { status: 'Solved', label: 'Tasks.Tasks.Solved' },
@@ -31,7 +31,7 @@ export class TasksComponent implements OnInit {
     { status: 'NotAttempted', label: 'Tasks.Tasks.NotAttempted' }
   ];
 
-  constructor(private tasksService: TasksService, public accountService: AccountService) { }
+  constructor(private readonly tasksService: TasksService, public accountService: AccountService) { }
 
   ngOnInit(): void {
     this.loadTasks();

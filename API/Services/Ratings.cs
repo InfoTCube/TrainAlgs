@@ -18,7 +18,9 @@ public class Ratings(IServiceScopeFactory scopes, ILogger<Ratings> logger) : Bac
             try
             {
                 await using var scope = scopes.CreateAsyncScope();
-                while (await RateNextAsync(scope.ServiceProvider.GetRequiredService<DataContext>(), stoppingToken)) { }
+                bool rated;
+                do rated = await RateNextAsync(scope.ServiceProvider.GetRequiredService<DataContext>(), stoppingToken);
+                while (rated);
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
@@ -61,7 +63,7 @@ public class Ratings(IServiceScopeFactory scopes, ILogger<Ratings> logger) : Bac
     {
         if (players.Count < 2) return 0;
         var result = players.Where((_, j) => j != i).Sum(other =>
-            (me.Place < other.Place ? 1 : me.Place == other.Place ? 0.5 : 0) - 1 / (1 + Math.Pow(10, (other.Rating - me.Rating) / 400.0)));
+            (1 + Math.Sign(other.Place - me.Place)) / 2.0 - 1 / (1 + Math.Pow(10, (other.Rating - me.Rating) / 400.0)));
         return (int)Math.Round(MaxChange * result / (players.Count - 1));
     }).ToArray();
 }

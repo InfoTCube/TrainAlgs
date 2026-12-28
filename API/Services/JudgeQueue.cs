@@ -110,7 +110,7 @@ public class JudgeQueue(IConfiguration config, IServiceScopeFactory scopes, IHub
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
-                logger.LogError("RabbitMQ is unavailable: {Message}", ex.Message);
+                logger.LogError(ex, "RabbitMQ is unavailable");
             }
             catch (OperationCanceledException) { return; }
             finally
