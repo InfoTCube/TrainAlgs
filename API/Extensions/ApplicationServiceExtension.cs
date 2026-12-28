@@ -15,6 +15,7 @@ public static class ApplicationServiceExtension
         services.AddScoped<LogUserActivity>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<EmailSender>();
+        services.AddHostedService<Ratings>();
         services.AddSingleton<JudgeQueue>();
         services.AddHostedService(provider => provider.GetRequiredService<JudgeQueue>());
         services.AddDbContext<DataContext>(options => {

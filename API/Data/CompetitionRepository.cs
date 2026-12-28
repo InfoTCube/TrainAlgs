@@ -93,6 +93,8 @@ public class CompetitionRepository : ICompetitionRepository
             .Select(s => new { s.Author.UserName, s.Task.NameTag, s.Points, s.Date })
             .ToListAsync()).ToLookup(s => s.UserName);
 
+        var ratings = await _context.RatingChanges.Where(r => r.CompetitionId == id).Select(r => new { r.User.UserName, r.Change }).ToDictionaryAsync(r => r.UserName, r => r.Change);
+
         var rows = usernames.Select(username =>
         {
             var tasks = solutions[username].GroupBy(s => s.NameTag).Select(attempts =>
@@ -105,7 +107,8 @@ public class CompetitionRepository : ICompetitionRepository
             return new RankingRowDto
             {
                 Username = username, TaskPoints = tasks.ToDictionary(t => t.NameTag, t => t.Points),
-                Points = tasks.Sum(t => t.Points), Penalty = tasks.Sum(t => t.Penalty)
+                Points = tasks.Sum(t => t.Points), Penalty = tasks.Sum(t => t.Penalty),
+                RatingChange = ratings.TryGetValue(username, out var change) ? change : null
             };
         }).OrderByDescending(row => row.Points).ThenBy(row => row.Penalty).ThenBy(row => row.Username).ToList();
 

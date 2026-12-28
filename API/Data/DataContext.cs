@@ -20,6 +20,7 @@ public class DataContext : IdentityDbContext<AppUser, AppRole, int, IdentityUser
     public DbSet<Solution> Solutions { get; set; }
     public DbSet<Rating> Ratings { get; set; }
     public DbSet<Competition> Competitions { get; set; }
+    public DbSet<RatingChange> RatingChanges { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -36,6 +37,8 @@ public class DataContext : IdentityDbContext<AppUser, AppRole, int, IdentityUser
             .WithOne(u => u.Role)
             .HasForeignKey(ur => ur.RoleId)
             .IsRequired();
+
+        builder.Entity<RatingChange>().HasIndex(change => new { change.UserId, change.CompetitionId }).IsUnique();
 
         builder.Entity<AlgTask>()
             .HasIndex(task => task.NameTag)

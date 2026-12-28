@@ -14,6 +14,8 @@ public class Competition
     public bool Verified { get; set; } = false;
     /// <summary>Why a moderator sent it back. Waiting for the author while set.</summary>
     public string? ReviewComment { get; set; }
+    /// <summary>The ratings of its participants have been updated.</summary>
+    public bool Rated { get; set; }
     public AppUser? Organizer { get; set; }
     public int OrganizerId { get; set; }
 
