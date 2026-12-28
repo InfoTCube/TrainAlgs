@@ -78,6 +78,23 @@ public class TasksController : BaseApiController
     public async Task<ActionResult<IEnumerable<OwnItemDto>>> GetOwnTasks() =>
         await _unitOfWork.TaskRepository.GetOwnTasksAsync(User.GetUsername());
 
+    /// <summary>Only reads the file. The author checks the tests in the form and then saves the task.</summary>
+    [Authorize]
+    [HttpPost("readTests")]
+    [RequestSizeLimit(10_000_000)]
+    public ActionResult<IEnumerable<NewTestGroupDto>> ReadTests(IFormFile file)
+    {
+        try
+        {
+            using var stream = file.OpenReadStream();
+            return TestArchive.Read(stream);
+        }
+        catch(InvalidDataException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
     [Authorize]
     [HttpGet("{nameTag}/edit")]
     public async Task<ActionResult<NewTaskDto>> GetTaskToEdit(string nameTag)
