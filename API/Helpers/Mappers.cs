@@ -132,6 +132,14 @@ public static class Mappers
         Tasks = competition.Tasks!.OrderBy(task => task.Id).Select(ToEditDto).ToList()
     };
 
+    // The same rule as in ListedSolution, which has to be a single expression
+    private static string? VisibleStatus(Solution solution)
+    {
+        if (solution.Competition is not { HasEnded: false } || solution.Status is Solution.Pending or Solution.CompilationError) return solution.Status;
+        var failed = (solution.TestGroups ?? []).Any(g => g.Number == 0 && g.Tests!.Any(t => t.Status != "Ok"));
+        return failed ? Solution.ExamplesFailed : Solution.ExamplesPassed;
+    }
+
     public static TaskDto ToDto(this AlgTask task) => new()
     {
         Name = task.Name,
@@ -162,14 +170,6 @@ public static class Mappers
         EndDate = competition.EndDate,
         OrganizerUsername = competition.Organizer?.UserName
     };
-
-    // The same rule as in ListedSolution, which has to be a single expression
-    private static string? VisibleStatus(Solution solution)
-    {
-        if (solution.Competition is not { HasEnded: false } || solution.Status is Solution.Pending or Solution.CompilationError) return solution.Status;
-        var failed = (solution.TestGroups ?? []).Any(g => g.Number == 0 && g.Tests!.Any(t => t.Status != "Ok"));
-        return failed ? Solution.ExamplesFailed : Solution.ExamplesPassed;
-    }
 
     public static SolutionDto ToDto(this Solution solution) => new()
     {
