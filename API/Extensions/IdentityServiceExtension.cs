@@ -48,7 +48,7 @@ public static class IdentityServiceExtension
         services.AddAuthorization(opt => 
         {
             opt.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Admin"));
-            opt.AddPolicy("RequireModeratorRole", policy => policy.RequireRole("Moderator"));
+            opt.AddPolicy("RequireModeratorRole", policy => policy.RequireRole("Moderator", "Admin"));
         });
 
         return services;

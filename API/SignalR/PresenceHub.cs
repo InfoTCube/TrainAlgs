@@ -31,7 +31,7 @@ public class PresenceHub : Hub
     {
         var isOffline = await _tracker.UserDisconnected(Context.User.GetUsername(), Context.ConnectionId);
         if(isOffline)
-            await Clients.Caller.SendAsync("UserIsOffline", Context.User?.GetUsername());
+            await Clients.Others.SendAsync("UserIsOffline", Context.User?.GetUsername());
 
         await base.OnDisconnectedAsync(exception);
     }
