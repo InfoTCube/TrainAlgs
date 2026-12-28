@@ -114,7 +114,7 @@ public sealed class ApiTests : IDisposable
         await Save(NewSolution(task, 100), NewSolution(task, 50), NewSolution(task, 0), NewTask("NEW"),
             new Rating { Task = task, User = _user, Rate = 5 }, new Rating { Task = task, User = _user, Rate = 4 }, new Rating { Task = task, User = _user, Rate = 4 });
 
-        var tasks = await new TaskRepository(_context).GetTasksAsync(new ElementParams());
+        var tasks = await new TaskRepository(_context).GetTasksAsync(new TaskParams());
 
         var sum = tasks.Single(t => t.NameTag == "SUM");
         sum.Submissions.Should().Be(3);
@@ -123,6 +123,23 @@ public sealed class ApiTests : IDisposable
         sum.Rating.Should().BeApproximately(4.33, 0.01);
         sum.AuthorUsername.Should().Be("ann");
         tasks.Single(t => t.NameTag == "NEW").Should().BeEquivalentTo(new { Submissions = 0, AverageResult = 0, CorrectPercent = 0, Rating = 0.0 });
+    }
+
+    [Fact]
+    public async Task Tasks_AreFoundByNameAndTag()
+    {
+        var (sum, max) = (NewTask("SUM"), NewTask("MAX"));
+        (sum.Tags, max.Tags, max.Name) = (["math", "dp"], ["dp"], "100% Maximum");
+        await Save(sum, max);
+        async Task<string> Find(string? search, string? tag = null) => string.Join(",",
+            (await new TaskRepository(_context).GetTasksForUserAsync(new TaskParams { Search = search, Tag = tag }, "ann")).Select(t => t.NameTag));
+
+        (await Find(" sum ")).Should().Be("SUM");
+        (await Find("MAXI")).Should().Be("MAX");
+        (await Find("%")).Should().Be("MAX");
+        (await Find(null, "dp")).Should().Be("SUM,MAX");
+        (await Find("sum", "math")).Should().Be("SUM");
+        (await Find("max", "math")).Should().BeEmpty();
     }
 
     [Fact]

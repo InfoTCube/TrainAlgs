@@ -18,7 +18,7 @@ public interface ITaskRepository
     Task<AlgTask> GetTaskToEditAsync(string nameTag);
     /// <summary>Tasks of the user, without those that belong to competitions.</summary>
     Task<List<OwnItemDto>> GetOwnTasksAsync(string username);
-    Task<PagedList<ListedTaskDto>> GetTasksAsync(ElementParams elementParams);
+    Task<PagedList<ListedTaskDto>> GetTasksAsync(TaskParams taskParams);
     Task<PagedList<ListedTaskDto>> GetTasksForUserAsync(TaskParams taskParams, string username);
     Task<PagedList<ListedTaskDto>> GetTasksToVerifyAsync(ElementParams elementParams);
     Task<PagedList<ListedTaskDto>> GetTasksWithUserResultsAsync(PagedList<ListedTaskDto> tasks, string username);
