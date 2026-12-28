@@ -24,6 +24,6 @@
     <app-pager name="verify-competitions" (changed)="pageChanged($event)"></app-pager>
   }
   @if (competitions?.length === 0) {
-    <p class="mt-6">{{ 'Moderator.VerifyTasks.ThereAreNoTasksToVerify' | translate }}</p>
+    <p class="mt-6">{{ 'Moderator.NoCompetitions' | translate }}</p>
   }
 </div>

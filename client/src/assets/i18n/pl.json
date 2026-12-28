@@ -211,7 +211,8 @@
       "ThereAreNoTasksToVerify": "Nic nie czeka na weryfikację."
     },
     "Title": "Do weryfikacji",
-    "VerifyCompetition": "Po weryfikacji ten konkurs zobaczą wszyscy. Jego zadania będą ukryte do startu."
+    "VerifyCompetition": "Po weryfikacji ten konkurs zobaczą wszyscy. Jego zadania będą ukryte do startu.",
+    "NoCompetitions": "Nie ma konkursów do weryfikacji."
   },
   "Admin": {
     "Users": {
