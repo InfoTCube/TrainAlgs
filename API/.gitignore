@@ -457,3 +457,5 @@ appsettings.json
 database.db
 database.db-shm
 database.db-wal
+# signs people in
+token.key

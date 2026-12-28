@@ -1,6 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using API.Entities;
 using API.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -11,10 +10,10 @@ public class TokenService : ITokenService
 {
     private readonly SymmetricSecurityKey _key;
     private readonly UserManager<AppUser> _userManager;
-    public TokenService(IConfiguration config, UserManager<AppUser> userManager)
+    public TokenService(TokenKey tokenKey, UserManager<AppUser> userManager)
     {
         _userManager = userManager;
-        _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["TokenKey"]));
+        _key = tokenKey.Key;
     }
 
     public async Task<string> CreateToken(AppUser user)

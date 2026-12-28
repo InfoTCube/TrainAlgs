@@ -48,6 +48,8 @@ The API saves each submission as pending and puts it on the `solutions.pending` 
 
 In development every email (password reset, address confirmation) lands in Mailpit at http://localhost:8025. Outside it set `ClientUrl` and `Smtp:Host`, `Port`, `User`, `Password` and `From` for the API.
 
+The key that signs people in is made on the first start and kept in `API/token.key`, which git ignores. To set your own, put at least 64 random characters in the `TRAINALGS_TOKEN_KEY` environment variable.
+
 Judge settings: `MaxParallelRuns` (default: half the cores) and `RunnerImage`. Outside development set `ConnectionStrings:RabbitMq` for both apps.
 
 Tests: `dotnet test` (sandbox tests are skipped if the runner image isn't built).
