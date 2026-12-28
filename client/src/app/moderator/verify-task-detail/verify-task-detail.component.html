@@ -3,5 +3,6 @@
     <span class="plate text-xl">{{ task.nameTag }}</span>
     <h1 class="mb-8 mt-2">{{ task.name }}</h1>
     <app-statement [content]="task.content" [tests]="task.exampleTestGroup?.tests"></app-statement>
+    <app-review kind="tasks" [id]="task.nameTag" [about]="'Moderator.VerifyTasks.AreYouSureYouWantToVerifyATask'"></app-review>
   </div>
 }

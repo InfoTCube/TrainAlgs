@@ -1,5 +1,9 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { ConfirmEmailComponent } from './account/confirm-email.component';
+import { ForgotPasswordComponent } from './account/forgot-password.component';
+import { ResetPasswordComponent } from './account/reset-password.component';
+import { MyWorkComponent } from './my-work/my-work.component';
 import { UsersComponent } from './admin/users/users.component';
 import { NotFoundComponent } from './errors/not-found/not-found.component';
 import { ServerErrorComponent } from './errors/server-error/server-error.component';
@@ -25,9 +29,14 @@ const routes: Routes = [
   {path: '', component: HomeComponent},
   {path: 'tasks', component: TasksComponent},
   {path: 'competitions', component: CompetitionsComponent},
+  {path: 'tasks/:nameTag/edit', component: TaskAddingComponent, canActivate: [signedIn]},
   {path: 'tasks/:nameTag/:tab', component: TaskDetailComponent, canActivate: [taskTab]},
   {path: 'competitions/add', component: CompetitionAddingComponent, canActivate: [signedIn]},
+  {path: 'competitions/:id/edit', component: CompetitionAddingComponent, canActivate: [signedIn]},
   {path: 'competitions/:id', component: CompetitionDetailComponent},
+  {path: 'forgot_password', component: ForgotPasswordComponent},
+  {path: 'reset_password', component: ResetPasswordComponent},
+  {path: 'confirm_email', component: ConfirmEmailComponent},
   {path: 'not-found', component: NotFoundComponent},
   {path: 'server-error', component: ServerErrorComponent},
   {path: 'members/:username', component: MemberDetailComponent},
@@ -36,6 +45,7 @@ const routes: Routes = [
     runGuardsAndResolvers: 'always',
     canActivate: [signedIn],
     children: [
+      {path: 'my-work', component: MyWorkComponent},
       {path: 'solutions', component: SolutionsComponent},
       {path: 'solutions/:id', component: SolutionDetailComponent},
       {path: 'tasks/add-task', component: TaskAddingComponent},

@@ -57,6 +57,7 @@
     @if (ranking) {
       <h2 class="mb-2 mt-10">{{ 'Competitions.Detail.Ranking' | translate }}</h2>
       @if (ranking.length) {
+        <p class="mb-4 max-w-[70ch] text-muted">{{ 'Competitions.Detail.PenaltyRules' | translate }}</p>
         <div class="overflow-x-auto">
           <table class="board">
             <thead>
@@ -67,6 +68,7 @@
                   <th scope="col" class="num"><span class="plate">{{ task.nameTag }}</span></th>
                 }
                 <th scope="col" class="num">{{ 'Solutions.Solutions.Points' | translate }}</th>
+                <th scope="col" class="num">{{ 'Competitions.Detail.Penalty' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -82,6 +84,7 @@
                     </td>
                   }
                   <td class="num text-xl font-bold">{{ row.points }}</td>
+                  <td class="num">{{ row.penalty }} min</td>
                 </tr>
               }
             </tbody>

@@ -27,7 +27,24 @@
       <app-code-editor [inputId]="prefix + 'content'" [(code)]="task.content" lang="markdown"></app-code-editor>
     </div>
 
+    <fieldset>
+      <legend class="label">{{ 'Tasks.TaskAdding.Tags' | translate }}</legend>
+      <div class="flex flex-wrap gap-2">
+        @for (tag of tags; track tag) {
+          <label class="btn cursor-pointer gap-2 px-3"><input type="checkbox" [checked]="task.tags.includes(tag)" (change)="toggleTag(tag)">{{ 'Tags.' + tag | translate }}</label>
+        }
+      </div>
+    </fieldset>
+
     <p class="max-w-[70ch]">{{ 'Tasks.TaskAdding.ExampleTestsInformation' | translate }}</p>
+    <div class="max-w-[70ch]">
+      <label class="label" [for]="prefix + 'zip'">{{ 'Tasks.TaskAdding.Zip' | translate }}</label>
+      <input class="field" [id]="prefix + 'zip'" type="file" accept=".zip" (change)="loadTests($any($event.target))" [attr.aria-describedby]="prefix + 'zip-help'">
+      <p class="mt-1 text-muted" [id]="prefix + 'zip-help'">{{ 'Tasks.TaskAdding.ZipHelp' | translate }}</p>
+      @for (error of fileErrors; track error) {
+        <p class="error" role="alert">{{ error | translate }}</p>
+      }
+    </div>
     @for (group of task.testGroups; track group) {
       <fieldset class="rounded-md border border-line p-4 sm:p-5">
         <legend class="px-2 font-display text-2xl font-bold">{{ (group.number ? 'Tasks.TaskAdding.Group' : 'Tasks.TaskDetail.ExampleTests') | translate }} {{ group.number || '' }}</legend>

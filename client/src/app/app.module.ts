@@ -42,6 +42,12 @@ import { ModeratorTabsComponent } from './moderator/moderator-tabs.component';
 import { VerifyCompetitionsComponent } from './moderator/verify-competitions/verify-competitions.component';
 import { VerifyCompetitionDetailComponent } from './moderator/verify-competition-detail/verify-competition-detail.component';
 import { TaskFormComponent } from './modules/task-form/task-form.component';
+import { ConfirmEmailComponent } from './account/confirm-email.component';
+import { ForgotPasswordComponent } from './account/forgot-password.component';
+import { ResetPasswordComponent } from './account/reset-password.component';
+import { MyWorkComponent } from './my-work/my-work.component';
+import { EmailReminderComponent } from './account/email-reminder.component';
+import { ReviewComponent } from './moderator/review/review.component';
 import { UsersComponent } from './admin/users/users.component';
 import { CompetitionsComponent } from './competitions/competitions/competitions.component';
 
@@ -69,6 +75,12 @@ import { CompetitionsComponent } from './competitions/competitions/competitions.
         VerifyTaskDetailComponent,
         TaskAddingComponent,
         CompetitionsComponent,
+        ConfirmEmailComponent,
+        EmailReminderComponent,
+        ForgotPasswordComponent,
+        ResetPasswordComponent,
+        MyWorkComponent,
+        ReviewComponent,
         CompetitionAddingComponent,
         CompetitionDetailComponent,
         ModeratorTabsComponent,

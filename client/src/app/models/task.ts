@@ -4,6 +4,7 @@ export interface AlgTask {
     name: string;
     nameTag: string;
     content: string;
+    tags: string[];
     timeLimit: number;
     memoryLimit: number;
     authorUsername: string;

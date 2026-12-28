@@ -1,4 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime, distinctUntilChanged, Subject, Subscription } from 'rxjs';
+import { allTags } from 'src/app/tags';
 import { Pagination } from 'src/app/models/pagination';
 import { ListedTask } from 'src/app/models/listedTask';
 import { TasksService } from 'src/app/services/tasks.service';
@@ -17,6 +20,10 @@ export class TasksComponent implements OnInit {
   pagination: Pagination;
   taskParams = new TaskParams();
   tone = pointsTone;
+  tags = allTags;
+  search$ = new Subject<string>();
+  private request: Subscription;
+  private destroyRef = inject(DestroyRef);
   filters = [
     { status: 'Default', label: 'Tasks.Tasks.All' },
     { status: 'Solved', label: 'Tasks.Tasks.Solved' },
@@ -28,11 +35,17 @@ export class TasksComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadTasks();
+    this.search$.pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe(text => {
+      this.taskParams.search = text;
+      this.pageChanged(1);
+    });
   }
 
   loadTasks() {
+    // A slow answer to an earlier search must not replace a newer one
+    this.request?.unsubscribe();
     const page = this.accountService.currentUser ? this.tasksService.getTasksForCurrentUser(this.taskParams) : this.tasksService.getTasks(this.taskParams);
-    page.subscribe(response => {
+    this.request = page.subscribe(response => {
       this.tasks = response.result;
       this.pagination = response.pagination;
     });

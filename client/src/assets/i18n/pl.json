@@ -56,7 +56,11 @@
       "NotAttempted": "Nietknięte",
       "Rating": "Trudność",
       "TooLittleDataToCalculateRating": "Bez oceny",
-      "Filter": "Filtruj według postępów"
+      "Filter": "Filtruj według postępów",
+      "Search": "Szukaj po nazwie lub tagu",
+      "Topic": "Temat",
+      "AllTopics": "Wszystkie tematy",
+      "NothingFound": "Żadne zadanie nie pasuje. Spróbuj innej nazwy lub tematu."
     },
     "TaskDetail": {
       "ProblemStatement": "Treść zadania",
@@ -97,7 +101,12 @@
       "Group": "Grupa testów",
       "DeleteTest": "Usuń test",
       "DeleteGroup": "Usuń grupę",
-      "FillInAll": "Uzupełnij nazwę, oba limity i treść."
+      "FillInAll": "Uzupełnij nazwę, oba limity i treść.",
+      "EditTitle": "Edytuj zadanie",
+      "Save": "Zapisz zmiany",
+      "Tags": "Tematy",
+      "Zip": "Wczytaj testy z pliku ZIP",
+      "ZipHelp": "Zastąpią testy poniżej. W nazwach plików podaj numer grupy: sum0.in i sum0.out to przykład, a sum1a.in i sum1a.out oraz sum1b.in i sum1b.out to grupa 1."
     }
   },
   "Solutions": {
@@ -144,7 +153,8 @@
       "Task": "Zadanie",
       "AddTask": "Dodaj kolejne zadanie",
       "DeleteTask": "Usuń zadanie",
-      "FillInAll": "Uzupełnij nazwę, opis, daty, limit oraz nazwę, limity i treść każdego zadania."
+      "FillInAll": "Uzupełnij nazwę, opis, daty, limit oraz nazwę, limity i treść każdego zadania.",
+      "EditTitle": "Edytuj konkurs"
     },
     "Detail": {
       "Participants": "Uczestnicy",
@@ -162,7 +172,9 @@
       "TasksForParticipants": "Dołącz, aby zobaczyć zadania. Pozostali mogą je rozwiązywać po zakończeniu.",
       "Ranking": "Ranking",
       "Place": "Miejsce",
-      "NobodyJoined": "Nikt nie wziął udziału."
+      "NobodyJoined": "Nikt nie wziął udziału.",
+      "Penalty": "Kara",
+      "PenaltyRules": "Przy równych punktach wygrywa mniejsza kara: dla każdego zadania to minuty od startu do najlepszego zgłoszenia, plus 10 za każde wcześniejsze. Błędy kompilacji i zadania bez punktów się nie liczą."
     }
   },
   "SignIn": {
@@ -211,8 +223,11 @@
       "ThereAreNoTasksToVerify": "Nic nie czeka na weryfikację."
     },
     "Title": "Do weryfikacji",
-    "VerifyCompetition": "Po weryfikacji ten konkurs zobaczą wszyscy. Jego zadania będą ukryte do startu.",
-    "NoCompetitions": "Nie ma konkursów do weryfikacji."
+    "NoCompetitions": "Nie ma konkursów do weryfikacji.",
+    "SendBack": "Odeślij do poprawy",
+    "WhatToImprove": "Co autor powinien poprawić?",
+    "EditAndTests": "Zobacz wszystkie testy i edytuj",
+    "VerifyCompetition": "Po weryfikacji ten konkurs zobaczą wszyscy. Jego zadania będą ukryte do startu."
   },
   "Admin": {
     "Users": {
@@ -268,5 +283,44 @@
     "Time limit exceeded": "Przekroczony limit czasu",
     "Memory limit exceeded": "Przekroczony limit pamięci",
     "Runtime error": "Błąd wykonania"
+  },
+  "MyWork": {
+    "Title": "Twoje zadania i konkursy",
+    "About": "Możesz je edytować, dopóki moderator ich nie zatwierdzi. Potem o zmiany poproś moderatora.",
+    "Verified": "Zatwierdzone",
+    "Waiting": "Czeka na moderatora",
+    "SentBack": "Odesłane do poprawy",
+    "Edit": "Edytuj",
+    "Nothing": "Jeszcze nic tu nie ma."
+  },
+  "Account": {
+    "ForgotTitle": "Nie pamiętasz hasła?",
+    "ForgotAbout": "Podaj adres e-mail konta, a wyślemy Ci link do ustawienia nowego hasła.",
+    "ForgotSent": "Jeśli istnieje konto z tym adresem, link jest już w drodze. Działa przez jeden dzień.",
+    "SendLink": "Wyślij link",
+    "ResetTitle": "Ustaw nowe hasło",
+    "NewPassword": "Nowe hasło",
+    "SavePassword": "Zapisz hasło",
+    "ResetDone": "Nowe hasło już działa. Możesz się zalogować.",
+    "AnotherLink": "Wyślij mi nowy link",
+    "ConfirmTitle": "Twój adres e-mail",
+    "ConfirmDone": "Adres e-mail jest potwierdzony.",
+    "Reminder": "Potwierdź adres e-mail linkiem, który wysłaliśmy. Dzięki temu odzyskasz konto, gdy zapomnisz hasła.",
+    "Resend": "Wyślij ponownie",
+    "Resent": "Wysłane. Sprawdź skrzynkę."
+  },
+  "Tags": {
+    "implementation": "Implementacja",
+    "math": "Matematyka",
+    "greedy": "Algorytmy zachłanne",
+    "dp": "Programowanie dynamiczne",
+    "graphs": "Grafy",
+    "trees": "Drzewa",
+    "strings": "Teksty",
+    "sorting": "Sortowanie",
+    "binary-search": "Wyszukiwanie binarne",
+    "data-structures": "Struktury danych",
+    "geometry": "Geometria",
+    "recursion": "Rekurencja"
   }
 }

@@ -1,0 +1,23 @@
+<div class="mt-10 border-t border-line pt-6">
+  <p>{{ about | translate }}</p>
+  @for (error of errors; track error) {
+    <p class="error" role="alert">{{ error | translate }}</p>
+  }
+  <div class="mt-4 flex flex-wrap gap-3">
+    <button type="button" class="btn btn-primary" (click)="finish(moderatorService.verify(kind, id))">{{ 'Moderator.VerifyTasks.Verify' | translate }}</button>
+    <button type="button" class="btn" (click)="dialog.showModal()">{{ 'Moderator.SendBack' | translate }}</button>
+    <a class="btn" [routerLink]="['/' + kind, id, 'edit']">{{ 'Moderator.EditAndTests' | translate }}</a>
+  </div>
+</div>
+
+<dialog #dialog aria-labelledby="send-back-title">
+  <h2 id="send-back-title">{{ 'Moderator.SendBack' | translate }}</h2>
+  <form method="dialog" class="mt-4">
+    <label class="label" for="comment">{{ 'Moderator.WhatToImprove' | translate }}</label>
+    <textarea class="field" id="comment" name="comment" rows="5" maxlength="2000" [(ngModel)]="comment"></textarea>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <button class="btn btn-primary" [disabled]="!comment.trim()" (click)="finish(moderatorService.sendBack(kind, id, comment))">{{ 'Moderator.SendBack' | translate }}</button>
+      <button class="btn">{{ 'Moderator.VerifyTasks.Close' | translate }}</button>
+    </div>
+  </form>
+</dialog>

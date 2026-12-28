@@ -1,0 +1,42 @@
+<div class="page">
+  <h1>{{ 'MyWork.Title' | translate }}</h1>
+  <p class="mt-3 max-w-[70ch] text-muted">{{ 'MyWork.About' | translate }}</p>
+
+  @for (list of lists; track list.title) {
+    <div class="mb-2 mt-10 flex flex-wrap items-center justify-between gap-4">
+      <h2>{{ list.title | translate }}</h2>
+      <a class="btn" [routerLink]="list.add">{{ list.addLabel | translate }}</a>
+    </div>
+    @let items = list.items$ | async;
+    @if (items?.length) {
+      <ul class="border-t border-line">
+        @for (item of items; track item.id) {
+          <li class="flex flex-wrap items-center justify-between gap-4 border-b border-line py-4">
+            <div>
+              <p class="font-semibold">
+                @if (item.verified) {
+                  <a class="link" [routerLink]="[list.url, item.id].concat(list.tab)">{{ item.name }}</a>
+                } @else {
+                  {{ item.name }}
+                }
+              </p>
+              @if (item.verified) {
+                <p class="ok">{{ 'MyWork.Verified' | translate }}</p>
+              } @else if (item.reviewComment) {
+                <p class="bad">{{ 'MyWork.SentBack' | translate }}</p>
+                <p class="max-w-[70ch] whitespace-pre-line">{{ item.reviewComment }}</p>
+              } @else {
+                <p class="text-muted">{{ 'MyWork.Waiting' | translate }}</p>
+              }
+            </div>
+            @if (!item.verified) {
+              <a class="btn" [class.btn-primary]="item.reviewComment" [routerLink]="[list.url, item.id, 'edit']" [attr.aria-label]="('MyWork.Edit' | translate) + ': ' + item.name">{{ 'MyWork.Edit' | translate }}</a>
+            }
+          </li>
+        }
+      </ul>
+    } @else if (items) {
+      <p>{{ 'MyWork.Nothing' | translate }}</p>
+    }
+  }
+</div>
