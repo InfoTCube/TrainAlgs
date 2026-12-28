@@ -41,6 +41,9 @@ namespace API.Data.Migrations
                     b.Property<string>("NameTag")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ReviewComment")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("TimeLimit")
                         .HasColumnType("INTEGER");
 
@@ -216,6 +219,9 @@ namespace API.Data.Migrations
 
                     b.Property<int>("OrganizerId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("ReviewComment")
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("TEXT");

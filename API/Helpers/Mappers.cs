@@ -65,28 +65,68 @@ public static class Mappers
         Country = dto.Country
     };
 
-    public static AlgTask ToEntity(this NewTaskDto dto) => new()
+    public static AlgTask ToEntity(this NewTaskDto dto)
     {
-        Name = dto.Name,
-        Content = dto.Content,
-        TimeLimit = dto.TimeLimit,
-        MemoryLimit = dto.MemoryLimit,
-        TestGroups = dto.TestGroups!.Select(group => new TestGroup
+        var task = new AlgTask();
+        dto.CopyTo(task);
+        return task;
+    }
+
+    /// <summary>Tests are replaced, so an existing task needs them loaded.</summary>
+    public static void CopyTo(this NewTaskDto dto, AlgTask task)
+    {
+        task.Name = dto.Name;
+        task.Content = dto.Content;
+        task.TimeLimit = dto.TimeLimit;
+        task.MemoryLimit = dto.MemoryLimit;
+        task.TestGroups = dto.TestGroups!.Select(group => new TestGroup
         {
             Number = group.Number,
             Points = group.Points,
             Tests = group.Tests!.Select(test => new Test { Number = test.Number, Input = test.Input, Output = test.Output }).ToList()
+        }).ToList();
+    }
+
+    /// <summary>Everything about a task, secret tests too: only for its author and moderators.</summary>
+    public static NewTaskDto ToEditDto(this AlgTask task) => new()
+    {
+        Name = task.Name,
+        Content = task.Content,
+        TimeLimit = task.TimeLimit,
+        MemoryLimit = task.MemoryLimit,
+        TestGroups = task.TestGroups!.OrderBy(group => group.Number).Select(group => new NewTestGroupDto
+        {
+            Number = group.Number,
+            Points = group.Points,
+            Tests = group.Tests!.OrderBy(test => test.Number).Select(test => new NewTestDto { Number = test.Number, Input = test.Input, Output = test.Output }).ToList()
         }).ToList()
     };
 
-    public static Competition ToEntity(this NewCompetitionDto dto) => new()
+    public static Competition ToEntity(this NewCompetitionDto dto)
     {
-        Name = dto.Name,
-        Description = dto.Description,
-        SubmissionsLimit = dto.SubmissionsLimit,
-        StartDate = dto.StartDate,
-        EndDate = dto.EndDate,
-        Tasks = dto.Tasks!.Select(ToEntity).ToList()
+        var competition = new Competition { Tasks = dto.Tasks!.Select(ToEntity).ToList() };
+        dto.CopyTo(competition);
+        return competition;
+    }
+
+    /// <summary>Everything but the tasks.</summary>
+    public static void CopyTo(this NewCompetitionDto dto, Competition competition)
+    {
+        competition.Name = dto.Name;
+        competition.Description = dto.Description;
+        competition.SubmissionsLimit = dto.SubmissionsLimit;
+        competition.StartDate = dto.StartDate;
+        competition.EndDate = dto.EndDate;
+    }
+
+    public static NewCompetitionDto ToEditDto(this Competition competition) => new()
+    {
+        Name = competition.Name,
+        Description = competition.Description,
+        SubmissionsLimit = competition.SubmissionsLimit,
+        StartDate = competition.StartDate,
+        EndDate = competition.EndDate,
+        Tasks = competition.Tasks!.OrderBy(task => task.Id).Select(ToEditDto).ToList()
     };
 
     public static TaskDto ToDto(this AlgTask task) => new()

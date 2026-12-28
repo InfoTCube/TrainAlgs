@@ -9,6 +9,9 @@ public interface ICompetitionRepository
     Task AddCompetitionAsync(Competition competition);
     Task<Competition> GetCompetitionByIdAsync(int id);
     Task<Competition> GetCompetitionToVerifyByIdAsync(int id);
+    /// <summary>Any competition with all tests, whatever its state. Check who asks.</summary>
+    Task<Competition> GetCompetitionToEditAsync(int id);
+    Task<List<OwnItemDto>> GetOwnCompetitionsAsync(string username);
     Task<PagedList<ListedCompetitionDto>> GetCompetitionsAsync(ElementParams compParams);
     Task<PagedList<ListedCompetitionDto>> GetCompetitionsToVerifyAsync(ElementParams elementParams);
     Task<int> CountParticipantsAsync(int id);

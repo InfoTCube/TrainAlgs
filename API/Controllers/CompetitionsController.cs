@@ -74,6 +74,54 @@ public class CompetitionsController : BaseApiController
     }
 
     [Authorize]
+    [HttpGet("createdByMe")]
+    public async Task<ActionResult<IEnumerable<OwnItemDto>>> GetOwnCompetitions() =>
+        await _unitOfWork.CompetitionRepository.GetOwnCompetitionsAsync(User.GetUsername());
+
+    [Authorize]
+    [HttpGet("{id}/edit")]
+    public async Task<ActionResult<NewCompetitionDto>> GetCompetitionToEdit(int id)
+    {
+        var comp = await _unitOfWork.CompetitionRepository.GetCompetitionToEditAsync(id);
+        return CanEdit(comp) ? comp.ToEditDto() : NotFound("This competition doesn't exist...");
+    }
+
+    [Authorize]
+    [HttpPut("{id}")]
+    public async Task<ActionResult> EditCompetition(int id, NewCompetitionDto dto)
+    {
+        var comp = await _unitOfWork.CompetitionRepository.GetCompetitionToEditAsync(id);
+        if(!CanEdit(comp)) return NotFound("This competition doesn't exist...");
+        if(comp.Verified && comp.HasStarted) return BadRequest("This competition has already started");
+
+        dto.CopyTo(comp);
+        comp.ReviewComment = null;
+        // Tasks are matched by their order. Nobody could have submitted to them yet.
+        var tasks = comp.Tasks.OrderBy(task => task.Id).ToList();
+        foreach(var (task, taskDto) in tasks.Zip(dto.Tasks)) taskDto.CopyTo(task);
+        foreach(var task in tasks.Skip(dto.Tasks.Count)) _unitOfWork.TaskRepository.Delete(task);
+        foreach(var taskDto in dto.Tasks.Skip(tasks.Count))
+        {
+            var task = taskDto.ToEntity();
+            task.Verified = comp.Verified;
+            task.Competition = comp;
+            await AddTask(task, comp.Organizer);
+        }
+        await _unitOfWork.Complete();
+        return NoContent();
+    }
+
+    private bool CanEdit(Competition comp) => comp is not null
+        && (User.IsModerator() || (!comp.Verified && comp.Organizer.UserName == User.GetUsername()));
+
+    private async Task AddTask(AlgTask task, AppUser author)
+    {
+        task.Author = author;
+        task.NameTag = await _unitOfWork.TaskRepository.GenerateNameTagAsync(task.Name);
+        await _unitOfWork.TaskRepository.AddTaskAsync(task);
+    }
+
+    [Authorize]
     [HttpPost]
     public async Task<ActionResult> CreateCompetition(NewCompetitionDto newCompetitionDto)
     {
@@ -81,12 +129,7 @@ public class CompetitionsController : BaseApiController
         string username = User.GetUsername();
         AppUser author = await _unitOfWork.UserRepository.GetUserByUsernameAsync(username);
         competition.Organizer = author;
-        foreach(var task in competition.Tasks)
-        {
-            task.Author = author;
-            task.NameTag = await _unitOfWork.TaskRepository.GenerateNameTagAsync(task.Name);
-            await _unitOfWork.TaskRepository.AddTaskAsync(task);
-        }
+        foreach(var task in competition.Tasks) await AddTask(task, author);
         await _unitOfWork.CompetitionRepository.AddCompetitionAsync(competition);
         await _unitOfWork.Complete();
 

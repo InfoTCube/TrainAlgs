@@ -12,6 +12,8 @@ public class Competition
     public DateTime EndDate { get; set; }
     public ICollection<AppUserCompetition>? Participants { get; set; }
     public bool Verified { get; set; } = false;
+    /// <summary>Why a moderator sent it back. Waiting for the author while set.</summary>
+    public string? ReviewComment { get; set; }
     public AppUser? Organizer { get; set; }
     public int OrganizerId { get; set; }
 

@@ -21,7 +21,7 @@ public class CompetitionRepository : ICompetitionRepository
     public async Task<PagedList<ListedCompetitionDto>> GetCompetitionsToVerifyAsync(ElementParams elementParams)
     {
         var query = _context.Competitions
-            .Where(comp => comp.Verified == false)
+            .Where(comp => comp.Verified == false && comp.ReviewComment == null)
             .OrderBy(comp => comp.StartDate)
             .Select(Mappers.ListedCompetition);
 
@@ -50,14 +50,21 @@ public class CompetitionRepository : ICompetitionRepository
 
     public async Task<Competition> GetCompetitionToVerifyByIdAsync(int id)
     {
-        return await _context.Competitions
-            .Include(comp => comp.Tasks)
-            .Include("Tasks.Author")
-            .Include("Tasks.TestGroups.Tests")
-            .Include(comp => comp.Organizer)
-            .Where(comp => comp.Verified == false)
-            .SingleOrDefaultAsync(comp => comp.Id == id);
+        var comp = await GetCompetitionToEditAsync(id);
+        return comp is { Verified: false, ReviewComment: null } ? comp : null;
     }
+
+    public Task<Competition> GetCompetitionToEditAsync(int id) => _context.Competitions
+        .Include("Tasks.Author")
+        .Include("Tasks.TestGroups.Tests")
+        .Include(comp => comp.Organizer)
+        .SingleOrDefaultAsync(comp => comp.Id == id);
+
+    public Task<List<OwnItemDto>> GetOwnCompetitionsAsync(string username) => _context.Competitions
+        .Where(comp => comp.Organizer.UserName == username)
+        .OrderByDescending(comp => comp.Id)
+        .Select(comp => new OwnItemDto { Id = comp.Id.ToString(), Name = comp.Name, Verified = comp.Verified, ReviewComment = comp.ReviewComment })
+        .ToListAsync();
 
     public Task<int> CountParticipantsAsync(int id) =>
         _context.Set<AppUserCompetition>().CountAsync(p => p.CompetitionId == id);

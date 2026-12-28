@@ -82,6 +82,13 @@ public sealed class CompetitionTests : IAsyncLifetime
     private JudgeQueue Queue() => new(new ConfigurationBuilder().Build(), _services.GetRequiredService<IServiceScopeFactory>(),
         A.Fake<IHubContext<PresenceHub>>(), NullLogger<JudgeQueue>.Instance);
 
+    private T AsModerator<T>() where T : ControllerBase
+    {
+        var controller = As<T>("mod");
+        controller.HttpContext.User.AddIdentity(new ClaimsIdentity([new Claim(ClaimTypes.Role, "Moderator")]));
+        return controller;
+    }
+
     private async Task Verify() => (await As<ModeratorController>("mod").VerifyCompetition(_id)).Should().BeOfType<NoContentResult>();
 
     private async Task Move(double startsInHours, double endsInHours)
@@ -214,6 +221,58 @@ public sealed class CompetitionTests : IAsyncLifetime
         (await As<ModeratorController>("mod").GetCompetitionToVerify(_id)).Value!.Tasks!.First().ExampleTestGroup.Should().NotBeNull();
         await Verify();
         (await context.Tasks.AllAsync(t => t.Verified)).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task SentBackCompetition_WaitsForItsOrganizer()
+    {
+        (await AsModerator<ModeratorController>().SendCompetitionBack(_id, new ReviewDto { Comment = "Too easy" })).Should().BeOfType<NoContentResult>();
+        (await AsModerator<ModeratorController>().VerifyCompetition(_id)).Should().BeOfType<NotFoundObjectResult>();
+        (await As<CompetitionsController>("organizer").GetOwnCompetitions()).Value.Should().ContainSingle().Which.ReviewComment.Should().Be("Too easy");
+        (await As<CompetitionsController>("ann").GetCompetitionToEdit(_id)).Result.Should().BeOfType<NotFoundObjectResult>();
+        (await As<TasksController>("organizer").GetTaskToEdit("SUM")).Result.Should().BeOfType<NotFoundObjectResult>("it is edited with its competition");
+
+        var dto = (await As<CompetitionsController>("organizer").GetCompetitionToEdit(_id)).Value!;
+        dto.Tasks!.Select(t => t.Name).Should().Equal("Sum it", "Summary");
+        dto.Tasks![0].TestGroups!.Should().HaveCount(2);
+        dto.Tasks = [dto.Tasks[1], NewTask("Maximum"), NewTask("Third")];
+        (await As<CompetitionsController>("ann").EditCompetition(_id, dto)).Should().BeOfType<NotFoundObjectResult>();
+        (await As<CompetitionsController>("organizer").EditCompetition(_id, dto)).Should().BeOfType<NoContentResult>();
+        dto.Tasks.RemoveAt(1);
+        (await As<CompetitionsController>("organizer").EditCompetition(_id, dto)).Should().BeOfType<NoContentResult>();
+
+        await using var context = NewContext();
+        (await context.Tasks.OrderBy(t => t.Id).Select(t => t.Name).ToListAsync()).Should().Equal("Summary", "Third");
+        (await context.Set<Test>().CountAsync()).Should().Be(4, "old tests are deleted");
+
+        await Verify();
+        (await As<CompetitionsController>("organizer").EditCompetition(_id, dto)).Should().BeOfType<NotFoundObjectResult>("only moderators change what they verified");
+        (await AsModerator<CompetitionsController>().EditCompetition(_id, dto)).Should().BeOfType<NoContentResult>();
+        await Move(-1, 1);
+        (await AsModerator<CompetitionsController>().EditCompetition(_id, dto)).Should().BeOfType<BadRequestObjectResult>();
+    }
+
+    [Fact]
+    public async Task SentBackTask_ReturnsToTheQueueOnceEdited()
+    {
+        await As<TasksController>("ann").AddTask(NewTask("Own task"));
+        (await AsModerator<ModeratorController>().SendTaskBack("OWN", new ReviewDto { Comment = "Typo" })).Should().BeOfType<NoContentResult>();
+        await using var context = NewContext();
+        var repository = new TaskRepository(context);
+        (await repository.GetTasksToVerifyAsync(new ElementParams())).Should().BeEmpty();
+        (await repository.GetOwnTasksAsync("ann")).Should().ContainSingle().Which.ReviewComment.Should().Be("Typo");
+
+        var dto = (await As<TasksController>("ann").GetTaskToEdit("OWN")).Value!;
+        dto.Content = "Better";
+        (await As<TasksController>("bob").EditTask("OWN", dto)).Should().BeOfType<NotFoundObjectResult>();
+        (await As<TasksController>("ann").EditTask("OWN", dto)).Should().BeOfType<NoContentResult>();
+        (await repository.GetTasksToVerifyAsync(new ElementParams())).Should().ContainSingle();
+
+        (await AsModerator<ModeratorController>().VerifyTask("OWN")).Should().BeOfType<NoContentResult>();
+        (await As<TasksController>("ann").GetTaskToEdit("OWN")).Result.Should().BeOfType<NotFoundObjectResult>();
+        (await AsModerator<TasksController>().EditTask("OWN", dto)).Should().BeOfType<NoContentResult>();
+        (await SeesTask("bob")).Should().BeFalse();
+        (await As<TasksController>("bob").GetTask("OWN")).Value!.Content.Should().Be("Better");
     }
 
     [Theory]
