@@ -22,4 +22,21 @@ public static class Seed
             await roleManager.CreateAsync(role);
         }
     }
+
+    /// <summary>Makes an existing account an admin. Never creates one, so nobody gets in with a default password.</summary>
+    public static async Task MakeAdmin(UserManager<AppUser> userManager, string? username, ILogger logger)
+    {
+        if(string.IsNullOrWhiteSpace(username)) return;
+
+        var user = await userManager.FindByNameAsync(username.Trim());
+        if(user is null)
+        {
+            logger.LogWarning("AdminUsername is set, but there is no such account. Sign up first, then restart the API");
+            return;
+        }
+        if(await userManager.IsInRoleAsync(user, "Admin")) return;
+
+        var result = await userManager.AddToRoleAsync(user, "Admin");
+        if(!result.Succeeded) throw new InvalidOperationException($"Could not make the admin: {result}");
+    }
 }

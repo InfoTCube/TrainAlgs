@@ -1,0 +1,79 @@
+# The whole site on one server: docker compose -f compose.prod.yml up -d --build
+# Settings come from .env, see .env.example
+name: trainalgs-prod
+services:
+  # The only one open to the world. Gets the HTTPS certificate by itself.
+  caddy:
+    image: caddy:2
+    command: caddy reverse-proxy --from ${DOMAIN:?set it in .env} --to api:8080
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy:/data
+    networks: [web]
+
+  api:
+    build:
+      context: .
+      dockerfile: API/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true" # safe, as only Caddy can reach the API
+      Logging__LogLevel__Microsoft: Warning
+      ClientUrl: https://${DOMAIN}
+      TRAINALGS_TOKEN_KEY: ${TRAINALGS_TOKEN_KEY:?set it in .env}
+      AdminUsername: ${ADMIN_USERNAME:-}
+      ConnectionStrings__RabbitMq: amqp://guest:guest@rabbitmq:5672
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__User: ${SMTP_USER:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__From: ${SMTP_FROM:-}
+    volumes:
+      - data:/data
+    networks: [web, queue]
+
+  judge:
+    build:
+      context: .
+      dockerfile: JudgeAPI/Dockerfile
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__RabbitMq: amqp://guest:guest@rabbitmq:5672
+      TMPDIR: /var/lib/trainalgs
+    volumes:
+      # Starts a sandbox next to itself for every test. This gives the judge full control of the server's Docker.
+      - /var/run/docker.sock:/var/run/docker.sock
+      # The server's Docker mounts programs from here, so the path is the same inside and outside. Not in /tmp, which often forbids running programs
+      - /var/lib/trainalgs:/var/lib/trainalgs
+    depends_on:
+      runner:
+        condition: service_completed_successfully
+    networks: [queue]
+
+  # Only builds the sandbox image, then ends
+  runner:
+    build: JudgeAPI/Runner
+    image: trainalgs-runner
+    command: "true"
+    network_mode: none
+
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    hostname: trainalgs-rabbitmq # the data directory is named after the host
+    restart: unless-stopped
+    volumes:
+      - rabbitmq:/var/lib/rabbitmq
+    networks: [queue]
+
+networks:
+  web:
+  queue:
+    internal: true # the queue's password is the default one, so nothing outside may reach it
+volumes:
+  caddy:
+  data:
+  rabbitmq:

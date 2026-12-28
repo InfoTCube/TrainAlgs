@@ -52,7 +52,21 @@ The key that signs people in is made on the first start and kept in `API/token.k
 
 Judge settings: `MaxParallelRuns` (default: half the cores) and `RunnerImage`. Outside development set `ConnectionStrings:RabbitMq` for both apps.
 
+To make yourself an admin, sign up and start the API with `AdminUsername` set to your username, for example `dotnet run --project API --launch-profile API -- --AdminUsername=ann`. Then sign in again. Admins choose moderators, and moderators let new tasks in.
+
 Tests: `dotnet test` (sandbox tests are skipped if the runner image isn't built).
+
+## Putting it online
+You need a Linux server with Docker, ports 80 and 443 open and a domain that points at it.
+
+```sh
+cp .env.example .env                                      # fill in the domain, token key and mail settings
+docker compose -f compose.prod.yml up -d --build
+```
+
+The API serves the client too, and Caddy in front of it takes care of HTTPS. To become the admin, sign up on the site, put your username in `ADMIN_USERNAME`, run `docker compose -f compose.prod.yml up -d --force-recreate api` and sign in again. To update the site, run `git pull` and the second command above.
+
+Everything worth keeping is in the `trainalgs-prod_data` volume. The API doesn't start when the database can't be updated; `docker compose -f compose.prod.yml logs api` says why. The judge controls the server's Docker, so don't keep other important things on that server.
 
 ## Team
 <table>
