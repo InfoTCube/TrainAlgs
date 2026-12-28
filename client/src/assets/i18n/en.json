@@ -211,7 +211,8 @@
       "ThereAreNoTasksToVerify": "Nothing is waiting for verification."
     },
     "Title": "Waiting for verification",
-    "VerifyCompetition": "Everyone will see this competition once you verify it. Its tasks stay hidden until the start."
+    "VerifyCompetition": "Everyone will see this competition once you verify it. Its tasks stay hidden until the start.",
+    "NoCompetitions": "There are no competitions to verify."
   },
   "Admin": {
     "Users": {

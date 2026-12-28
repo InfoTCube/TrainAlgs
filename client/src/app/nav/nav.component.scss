@@ -20,3 +20,7 @@
   from { background-position: -70% 0; }
   to { background-position: 170% 0; }
 }
+
+.nav-icon {
+  @apply inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-white/15;
+}
