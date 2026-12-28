@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
 using System.Threading.Tasks;
 using API.Data;
 using API.DTOs;
@@ -10,6 +12,7 @@ using API.Services;
 using API.SignalR;
 using FakeItEasy;
 using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -119,6 +122,19 @@ public sealed class ApiTests : IDisposable
         _context.Add(new Rating { TaskId = solved.Id, UserId = _user.Id, Rate = 5 });
         await _context.SaveChangesAsync();
         (await repository.CanRateTaskAsync(_user, "AAA")).Should().BeFalse();
+    }
+
+    [Fact]
+    public void SubmissionsLimit_IsSeparateForEachUser()
+    {
+        using var limiter = PartitionedRateLimiter.Create<HttpContext, string>(RateLimits.ForSubmissions);
+        int Accepted(string name) => Enumerable.Range(0, 8).Count(_ => limiter.AttemptAcquire(new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, name)]))
+        }).IsAcquired);
+
+        Accepted("ann").Should().Be(5);
+        Accepted("bob").Should().Be(5);
     }
 
     [Fact]

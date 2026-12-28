@@ -30,6 +30,8 @@ export class ErrorInterceptor implements HttpInterceptor {
         case 404:
           this.router.navigateByUrl('/not-found');
           break;
+        case 429:
+          return throwError(() => ['Errors.TooMany']);
         case 500:
           this.router.navigateByUrl('/server-error', { state: { error: error.error } });
           break;

@@ -20,6 +20,12 @@ public static class ApplicationServiceExtension
             options.UseSqlite(config.GetConnectionString("DefaultConnection"));
         });
         services.AddSignalR();
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy(RateLimits.Submissions, RateLimits.ForSubmissions);
+            options.AddPolicy(RateLimits.Emails, RateLimits.ForEmails);
+        });
         return services;
     }
 }

@@ -7,6 +7,7 @@ using API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace API.Controllers;
 
@@ -84,6 +85,7 @@ public class SolutionsController : BaseApiController
     }
 
     [HttpPost]
+    [EnableRateLimiting(RateLimits.Submissions)]
     public async Task<ActionResult<NewSolutionDto>> AddSolution(NewSolutionDto solutionDto)
     {
         string username = User.GetUsername();
