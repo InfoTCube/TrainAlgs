@@ -69,7 +69,7 @@ public class SandboxTests
 
     [SandboxFact]
     public async Task CorrectPython_Passes() =>
-        (await Verdict("PYTHON", "print(int(input())+int(input()))", "1 2", "3")).Should().Be("Ok");
+        (await Verdict("PYTHON", "a, b = map(int, input().split())\nprint(a + b + int(input()))", "1 2\n3", "6")).Should().Be("Ok");
 
     [SandboxFact]
     public async Task CorrectCSharp_Passes() =>
