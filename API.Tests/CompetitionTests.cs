@@ -213,12 +213,27 @@ public sealed class CompetitionTests : IAsyncLifetime
         ranking.Select(r => (r.Place, r.Username, r.Points, r.Penalty)).Should().Equal((1, "ann", 100, 80), (2, "bob", 100, 100), (3, "eve", 0, 0), (3, "zoe", 0, 0));
         ranking[0].TaskPoints.Should().BeEquivalentTo(new Dictionary<string, int> { ["SUM"] = 40, ["SUM1"] = 60 });
 
+        await using var rated = NewContext();
+        (await Ratings.RateNextAsync(rated)).Should().BeTrue();
+        (await Ratings.RateNextAsync(rated)).Should().BeFalse("each competition counts once");
+        (await As<CompetitionsController>(null).GetRanking(_id)).Value!.Select(r => r.RatingChange).Should().Equal(50, -50, null, null);
+        (await new UserRepository(rated).GetMemberAsync("ann")).Ratings.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Rating = 1050, Change = 50, CompetitionName = "Winter sprint" });
+
         (await SeesTask(null)).Should().BeTrue();
         (await Get(null)).Tasks.Should().HaveCount(2);
         (await new TaskRepository(NewContext()).GetTasksAsync(new TaskParams())).Should().HaveCount(2);
         var solution = (await As<SolutionsController>("ann").GetSolution(1)).Value!;
         (solution.Points, solution.TestGroups!.Count, solution.ResultsDate).Should().Be((40, 2, null));
         (await Join("ann")).Should().BeOfType<BadRequestObjectResult>();
+    }
+
+    [Fact]
+    public void RatingChanges_RewardBeatingStrongerPlayers()
+    {
+        Ratings.Changes([(1, 1000), (2, 1400)]).Should().Equal(91, -91);
+        Ratings.Changes([(1, 1400), (2, 1000)]).Should().Equal(9, -9);
+        Ratings.Changes([(1, 1000), (1, 1000), (3, 1000)]).Should().Equal(25, 25, -50);
+        Ratings.Changes([(1, 1000)]).Should().Equal(0);
     }
 
     [Fact]

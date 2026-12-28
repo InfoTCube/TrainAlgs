@@ -30,6 +30,10 @@ public class UserRepository : IUserRepository
                 user.Country,
                 user.Description,
                 IsModerator = user.UserRoles.Any(ur => ur.Role.Name == "Moderator"),
+                Ratings = _context.RatingChanges.Where(r => r.UserId == user.Id).OrderBy(r => r.Id).Select(r => new RatingChangeDto
+                {
+                    CompetitionId = r.CompetitionId, CompetitionName = r.Competition.Name, Date = r.Competition.EndDate, Rating = r.Rating, Change = r.Change
+                }).ToList(),
                 Solved = user.Solutions.Where(s => s.Points == 100 && (s.Competition == null || s.Competition.EndDate <= now)).Select(s => s.Date).ToList()
             })
             .SingleOrDefaultAsync();
@@ -42,6 +46,7 @@ public class UserRepository : IUserRepository
             Country = member.Country,
             Description = member.Description,
             isModerator = member.IsModerator,
+            Ratings = member.Ratings,
             GraphChart = Mappers.ToGraphChart(member.Solved, DateTime.Today)
         };
     }
