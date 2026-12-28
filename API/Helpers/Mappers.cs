@@ -226,7 +226,7 @@ public static class Mappers
         }).ToList()
     }).ToList();
 
-    /// <param name="solved">When each fully solved solution was submitted.</param>
+    /// <param name="solved">When each solved task was solved for the first time.</param>
     public static GraphChartDto ToGraphChart(IEnumerable<DateTime> solved, DateTime today)
     {
         var perDay = solved.GroupBy(date => date.Date).OrderByDescending(day => day.Key).ToList();

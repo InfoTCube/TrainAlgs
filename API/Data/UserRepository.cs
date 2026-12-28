@@ -34,7 +34,7 @@ public class UserRepository : IUserRepository
                 {
                     CompetitionId = r.CompetitionId, CompetitionName = r.Competition.Name, Date = r.Competition.EndDate, Rating = r.Rating, Change = r.Change
                 }).ToList(),
-                Solved = user.Solutions.Where(s => s.Points == 100 && (s.Competition == null || s.Competition.EndDate <= now)).Select(s => s.Date).ToList()
+                Solved = user.Solutions.Where(s => s.Points == 100 && (s.Competition == null || s.Competition.EndDate <= now)).Select(s => new { s.TaskId, s.Date }).ToList()
             })
             .SingleOrDefaultAsync();
 
@@ -47,7 +47,8 @@ public class UserRepository : IUserRepository
             Description = member.Description,
             isModerator = member.IsModerator,
             Ratings = member.Ratings,
-            GraphChart = Mappers.ToGraphChart(member.Solved, DateTime.Today)
+            // Solving a task again doesn't count
+            GraphChart = Mappers.ToGraphChart(member.Solved.GroupBy(s => s.TaskId).Select(task => task.Min(s => s.Date)), DateTime.Today)
         };
     }
 
