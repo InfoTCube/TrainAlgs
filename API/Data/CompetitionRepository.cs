@@ -7,6 +7,9 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Data;
 public class CompetitionRepository : ICompetitionRepository
 {
+    /// <summary>Minutes added for every submission before the best one.</summary>
+    private const int PenaltyPerAttempt = 10;
+
     private readonly DataContext _context;
     public CompetitionRepository(DataContext context)
     {
@@ -83,20 +86,31 @@ public class CompetitionRepository : ICompetitionRepository
     // ponytail: the whole ranking at once, page it when competitions reach thousands of people
     public async Task<List<RankingRowDto>> GetRankingAsync(int id)
     {
+        var start = await _context.Competitions.Where(c => c.Id == id).Select(c => c.StartDate).SingleAsync();
         var usernames = await _context.Set<AppUserCompetition>().Where(p => p.CompetitionId == id).Select(p => p.User.UserName).ToListAsync();
-        var best = await _context.Solutions.Where(s => s.CompetitionId == id)
-            .GroupBy(s => new { s.Author.UserName, s.Task.NameTag })
-            .Select(group => new { group.Key.UserName, group.Key.NameTag, Points = group.Max(s => s.Points) })
-            .ToListAsync();
+        var solutions = (await _context.Solutions.Where(s => s.CompetitionId == id && s.Status != Solution.CompilationError)
+            .OrderBy(s => s.Id)
+            .Select(s => new { s.Author.UserName, s.Task.NameTag, s.Points, s.Date })
+            .ToListAsync()).ToLookup(s => s.UserName);
 
         var rows = usernames.Select(username =>
         {
-            var points = best.Where(b => b.UserName == username).ToDictionary(b => b.NameTag, b => b.Points);
-            return new RankingRowDto { Username = username, TaskPoints = points, Points = points.Values.Sum() };
-        }).OrderByDescending(row => row.Points).ThenBy(row => row.Username).ToList();
+            var tasks = solutions[username].GroupBy(s => s.NameTag).Select(attempts =>
+            {
+                var best = attempts.MaxBy(s => s.Points); // the first one of equally good
+                var earlier = attempts.TakeWhile(s => s.Points < best.Points).Count();
+                var minutes = (int)(DateTime.SpecifyKind(best.Date, DateTimeKind.Local).ToUniversalTime() - start).TotalMinutes;
+                return new { NameTag = attempts.Key, best.Points, Penalty = best.Points == 0 ? 0 : minutes + PenaltyPerAttempt * earlier };
+            }).ToList();
+            return new RankingRowDto
+            {
+                Username = username, TaskPoints = tasks.ToDictionary(t => t.NameTag, t => t.Points),
+                Points = tasks.Sum(t => t.Points), Penalty = tasks.Sum(t => t.Penalty)
+            };
+        }).OrderByDescending(row => row.Points).ThenBy(row => row.Penalty).ThenBy(row => row.Username).ToList();
 
         for (var i = 0; i < rows.Count; i++)
-            rows[i].Place = i > 0 && rows[i].Points == rows[i - 1].Points ? rows[i - 1].Place : i + 1;
+            rows[i].Place = i > 0 && (rows[i].Points, rows[i].Penalty) == (rows[i - 1].Points, rows[i - 1].Penalty) ? rows[i - 1].Place : i + 1;
         return rows;
     }
 }
