@@ -6,6 +6,9 @@ export function pointsTone(points: number | null, status = '', max = 100): Tone 
   return points >= max ? 'ok' : points > 0 ? 'part' : 'bad';
 }
 
+/** Translation key of a status the judge gives to a solution or a test. */
+export const statusKey = (status: string) => 'Verdicts.' + status;
+
 export function verdictTone(status: string): Tone {
   if(status === 'Ok') return 'ok';
   return status.endsWith('limit exceeded') ? 'part' : 'bad';

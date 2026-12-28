@@ -7,6 +7,11 @@ public class Solution
     /// <summary>Status of a solution the judge hasn't answered for yet.</summary>
     public const string Pending = "Waiting for the results";
 
+    public const string CompilationError = "Compilation error"; // same in JudgeAPI/Judge.cs
+    /// <summary>What a participant sees instead of the real status until the competition ends.</summary>
+    public const string ExamplesPassed = "Examples passed";
+    public const string ExamplesFailed = "Examples failed";
+
     public int Id { get; set; }
     public string? Code { get; set; }
     public string? Language { get; set; }

@@ -52,7 +52,7 @@ public sealed class ApiTests : IDisposable
         TestGroups = [new TestGroup { Number = 0, Points = 40, Tests = [new Test { Number = 1, Input = "1", Output = "1" }] }]
     };
 
-    private Solution NewSolution(AlgTask task, int points = 0, string status = "Preliminary checking: Ok") =>
+    private Solution NewSolution(AlgTask task, int points = 0, string status = "Accepted") =>
         new() { Task = task, Author = _user, Code = "secret", Language = "C++", Points = points, Status = status };
 
     private async Task Save(params object[] entities)
@@ -77,6 +77,23 @@ public sealed class ApiTests : IDisposable
         await _context.Database.MigrateAsync();
 
         (await _context.Tasks.OrderBy(t => t.Id).Select(t => t.NameTag).ToListAsync()).Should().Equal("SUM", "SUM-2", "MAX");
+    }
+
+    [Fact]
+    public async Task Migration_MakesOldStatusesReadable()
+    {
+        var task = NewTask("SUM");
+        const string old = "Preliminary checking: Ok";
+        var slow = NewSolution(task, 0, old);
+        slow.TestGroups = [new() { Number = 0, Tests = [new() { Number = 1, Status = "Wrong answer" }] }, new() { Number = 1, Tests = [new() { Number = 1, Status = "Time limit exceeded" }] }];
+        await Save(NewSolution(task, 100, old), NewSolution(task, 30, old), slow, NewSolution(task, 0, Solution.Pending));
+        // It only changes data, so it can simply run again
+        await _context.Database.ExecuteSqlRawAsync("DELETE FROM __EFMigrationsHistory WHERE MigrationId LIKE '%ReadableStatuses'");
+
+        await _context.Database.MigrateAsync();
+
+        (await _context.Solutions.OrderBy(s => s.Id).Select(s => s.Status).ToListAsync())
+            .Should().Equal("Accepted", "Partially accepted", "Time limit exceeded", Solution.Pending);
     }
 
     [Fact]
@@ -169,7 +186,7 @@ public sealed class ApiTests : IDisposable
         var queue = new JudgeQueue(new ConfigurationBuilder().Build(), _services.GetRequiredService<IServiceScopeFactory>(), hub, NullLogger<JudgeQueue>.Instance);
         JudgeResultDto Result(int points) => new()
         {
-            SolutionId = solution.Id, Status = "Preliminary checking: Ok", Points = points,
+            SolutionId = solution.Id, Status = "Accepted", Points = points,
             TestGroups = [new TestGroupSolutionDto { Number = 0, Points = points, Tests = [new TestSolutionDto { Number = 1, Memory = 3, Status = "Ok" }] }]
         };
 

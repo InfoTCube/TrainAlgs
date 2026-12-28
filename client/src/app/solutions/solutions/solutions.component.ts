@@ -6,7 +6,7 @@ import { ListingParams } from 'src/app/models/listingParams';
 import { Pagination } from 'src/app/models/pagination';
 import { PresenceService } from 'src/app/services/presence.service';
 import { SolutionsService } from 'src/app/services/solutions.service';
-import { pointsTone } from 'src/app/tone';
+import { pointsTone, statusKey } from 'src/app/tone';
 
 @Component({
     selector: 'app-solutions',
@@ -20,6 +20,7 @@ export class SolutionsComponent implements OnInit {
   pagination: Pagination;
   params = new ListingParams();
   tone = pointsTone;
+  statusKey = statusKey;
   languageById = languageById;
   private destroyRef = inject(DestroyRef);
 

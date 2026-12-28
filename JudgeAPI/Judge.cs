@@ -64,11 +64,10 @@ public class Judge(Sandbox sandbox)
                 };
             }));
 
-            bool examplesPassed = groups.Where(g => g.Number == 0).SelectMany(g => g.Tests!).All(t => t.Status == Verdict.Ok);
             return new SolutionDto
             {
                 SolutionId = job.SolutionId,
-                Status = "Preliminary checking: " + (examplesPassed ? "Ok" : "Error"),
+                Status = Summarize(groups),
                 Points = groups.Sum(g => g.Points),
                 TestGroups = groups
             };
@@ -77,6 +76,15 @@ public class Judge(Sandbox sandbox)
         {
             directory.Delete(recursive: true);
         }
+    }
+
+    /// <summary>One verdict for the whole solution. Examples count only when there is nothing else.</summary>
+    public static string Summarize(IReadOnlyCollection<TestGroupSolutionDto> groups)
+    {
+        var scored = groups.Any(g => g.Number != 0) ? groups.Where(g => g.Number != 0) : groups;
+        var failed = scored.OrderBy(g => g.Number).SelectMany(g => g.Tests!).FirstOrDefault(t => t.Status != Verdict.Ok);
+        if (failed == null) return "Accepted";
+        return groups.Sum(g => g.Points) > 0 ? "Partially accepted" : failed.Status!;
     }
 
     private async Task<TestSolutionDto> RunTestAsync(AlgTaskDto job, TestGroupDto group, TestDto test, string directory, string[] command, CancellationToken ct)

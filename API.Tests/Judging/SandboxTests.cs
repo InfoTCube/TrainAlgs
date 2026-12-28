@@ -63,7 +63,7 @@ public class SandboxTests
         var result = await Run("C++", "#include <iostream>\nint main(){int a,b;std::cin>>a>>b;std::cout<<a+b;}", "1 2", "3\r\n");
         result.SolutionId.Should().Be(7);
         result.Points.Should().Be(100);
-        result.Status.Should().Be("Preliminary checking: Ok");
+        result.Status.Should().Be("Accepted");
         result.TestGroups!.Single().Tests!.Single().Memory.Should().BeInRange(1, 64);
     }
 
@@ -148,6 +148,17 @@ public class SandboxTests
         result.Points.Should().Be(100);
         clock.Elapsed.TotalSeconds.Should().BeLessThan(9);
     }
+
+    [Theory]
+    [InlineData("Accepted", "Wrong answer", "Ok", "Ok")] // failed examples don't matter
+    [InlineData("Partially accepted", "Ok", "Ok", "Wrong answer")]
+    [InlineData("Time limit exceeded", "Ok", "Time limit exceeded", "Wrong answer")]
+    [InlineData("Runtime error", "Runtime error")]
+    public void Summarize_PicksOneVerdict(string expected, params string[] verdicts) =>
+        Judge.Summarize(verdicts.Select((verdict, i) => new TestGroupSolutionDto
+        {
+            Number = i, Points = i > 0 && verdict == "Ok" ? 50 : 0, Tests = [new TestSolutionDto { Status = verdict }]
+        }).ToList()).Should().Be(expected);
 
     [Theory]
     [InlineData(0, true, 100, 10, "Ok")]

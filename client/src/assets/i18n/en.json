@@ -250,9 +250,23 @@
     "ServerErrorText": "Try again in a moment. If it keeps happening, report it on GitHub.",
     "Home": "Go to the home page",
     "Report": "Report the problem",
-    "TryAgain": "That didn't work. Check your connection and try again."
+    "TryAgain": "That didn't work. Check your connection and try again.",
+    "TooMany": "That's a lot at once. Wait a moment and try again."
   },
   "Editor": {
     "LeaveHint": "Tab indents. To leave the editor with the keyboard, press Escape, then Tab."
+  },
+  "Verdicts": {
+    "Waiting for the results": "Waiting for the results",
+    "Accepted": "Accepted",
+    "Partially accepted": "Partially accepted",
+    "Examples passed": "Examples passed",
+    "Examples failed": "Examples failed",
+    "Compilation error": "Compilation error",
+    "Ok": "Ok",
+    "Wrong answer": "Wrong answer",
+    "Time limit exceeded": "Time limit exceeded",
+    "Memory limit exceeded": "Memory limit exceeded",
+    "Runtime error": "Runtime error"
   }
 }

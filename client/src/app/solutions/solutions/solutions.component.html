@@ -20,7 +20,7 @@
               <td class="whitespace-nowrap"><a class="row tabular-nums" [routerLink]="['/solutions', solution.id]">{{ solution.date | date:'yyyy-MM-dd HH:mm' }}</a></td>
               <td class="min-w-[12rem] font-semibold">{{ solution.algTaskName }}</td>
               <td>{{ languageById(solution.language).name }}</td>
-              <td class="whitespace-nowrap">{{ solution.status }}</td>
+              <td class="whitespace-nowrap">{{ statusKey(solution.status) | translate }}</td>
               <td class="num" [class]="tone(solution.points, solution.status)">{{ solution.points ?? ('Solutions.Solutions.Hidden' | translate) }}</td>
             </tr>
           }

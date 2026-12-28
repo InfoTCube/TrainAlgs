@@ -7,7 +7,7 @@ import { TestGroupSolution } from 'src/app/models/testGroupSolution';
 import { Stop } from 'src/app/modules/test-line/test-line.component';
 import { PresenceService } from 'src/app/services/presence.service';
 import { SolutionsService } from 'src/app/services/solutions.service';
-import { pointsTone, verdictTone } from 'src/app/tone';
+import { pointsTone, statusKey, verdictTone } from 'src/app/tone';
 
 @Component({
     selector: 'app-solution-detail',
@@ -23,6 +23,7 @@ export class SolutionDetailComponent implements OnInit {
   language: Language;
   fileUrl = '';
   tone = pointsTone;
+  statusKey = statusKey;
   verdict = verdictTone;
   private route = inject(ActivatedRoute);
   private id = Number(this.route.snapshot.paramMap.get('id'));

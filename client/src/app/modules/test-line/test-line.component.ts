@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { verdictTone } from 'src/app/tone';
+import { statusKey, verdictTone } from 'src/app/tone';
 
 export interface Stop {
   label: string;
@@ -13,7 +13,7 @@ export interface Stop {
       <ol [class.run]="animated">
         @for (stop of stops; track stop.label; let i = $index) {
           <li [class]="tone(stop.status)" [style.--i]="i">
-            <span class="stop"></span>{{ stop.label }}<span class="status">{{ stop.status }}</span>
+            <span class="stop"></span>{{ stop.label }}<span class="status">{{ key(stop.status) | translate }}</span>
           </li>
         }
       </ol>`,
@@ -25,4 +25,5 @@ export class TestLineComponent {
   /** Lights the stops up one after another, once. */
   @Input() animated = false;
   tone = verdictTone;
+  key = statusKey;
 }
