@@ -7,6 +7,7 @@ import { MyWorkComponent } from './my-work/my-work.component';
 import { DuelComponent } from './duels/duel.component';
 import { DuelsComponent } from './duels/duels.component';
 import { FriendsComponent } from './friends/friends.component';
+import { LeaderboardComponent } from './leaderboard/leaderboard.component';
 import { MapComponent } from './map/map.component';
 import { UsersComponent } from './admin/users/users.component';
 import { NotFoundComponent } from './errors/not-found/not-found.component';
@@ -41,6 +42,7 @@ const routes: Routes = [
   {path: 'forgot_password', component: ForgotPasswordComponent},
   {path: 'reset_password', component: ResetPasswordComponent},
   {path: 'confirm_email', component: ConfirmEmailComponent},
+  {path: 'leaderboard', component: LeaderboardComponent},
   {path: 'map', component: MapComponent},
   {path: 'not-found', component: NotFoundComponent},
   {path: 'server-error', component: ServerErrorComponent},

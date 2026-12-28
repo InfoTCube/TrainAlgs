@@ -27,6 +27,16 @@ public class CompetitionsController : BaseApiController
         return Ok(comps);
     }
 
+    /// <summary>Everyone's rating. It is here and not in users, where it would hide somebody of that name.</summary>
+    [HttpGet("leaderboard")]
+    public async Task<ActionResult<IEnumerable<LeaderboardRowDto>>> GetLeaderboard([FromQuery] ElementParams elementParams)
+    {
+        var rows = await _unitOfWork.UserRepository.GetLeaderboardAsync(elementParams);
+        Response.AddPaginationHeader(rows.CurrentPage, rows.PageSize, rows.TotalCount, rows.TotalPages);
+
+        return Ok(rows);
+    }
+
     [HttpGet("{id}")]
     public async Task<ActionResult<CompetitionDto>> GetCompetition(int id)
     {

@@ -10,5 +10,6 @@ public interface IUserRepository
    Task<AppUser> GetUserByUsernameAsync(string username);
    Task<MemberDto> GetMemberAsync(string username);
    Task<PagedList<SearchedMemberDto>> SearchForMemberAsync(ElementParams elementParams, string searchText);
+   Task<PagedList<LeaderboardRowDto>> GetLeaderboardAsync(ElementParams elementParams);
    void DeleteUser(AppUser user);
 }

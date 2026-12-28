@@ -17,6 +17,12 @@ export interface Competition extends ListedCompetition {
     joined: boolean;
 }
 
+export interface LeaderboardRow {
+  place: number;
+  username: string;
+  rating: number;
+}
+
 export interface RankingRow {
     place: number;
     username: string;
