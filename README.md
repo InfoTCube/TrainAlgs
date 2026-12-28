@@ -12,6 +12,8 @@
     <img src="./Screenshots/SubmittingSolution.png" alt="Submitting a C# solution"/>
     <img src="./Screenshots/SolutionDetails.png" alt="Result of every test"/>
     <img src="./Screenshots/Solutions.png" alt="List of solutions, dark theme"/>
+    <img src="./Screenshots/Competition.png" alt="A running competition"/>
+    <img src="./Screenshots/Ranking.png" alt="Ranking of a finished competition"/>
     <img src="./Screenshots/TaskAdding.png" alt="Adding a task"/>
     <img src="./Screenshots/UserDetails.png" alt="User profile"/>
   </div>
