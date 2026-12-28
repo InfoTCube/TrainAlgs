@@ -81,7 +81,7 @@ public class TasksController : BaseApiController
     /// <summary>Only reads the file. The author checks the tests in the form and then saves the task.</summary>
     [Authorize]
     [HttpPost("readTests")]
-    [RequestSizeLimit(10_000_000)]
+    [RequestSizeLimit(8_000_000)]
     public ActionResult<IEnumerable<NewTestGroupDto>> ReadTests(IFormFile file)
     {
         try
