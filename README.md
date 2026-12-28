@@ -9,11 +9,13 @@
     <img src="./Screenshots/Home.png" alt="Home page"/>
     <img src="./Screenshots/Tasks.png" alt="Task list"/>
     <img src="./Screenshots/TaskDetails.png" alt="Problem statement"/>
-    <img src="./Screenshots/SubmittingSolution.png" alt="Submitting a C# solution"/>
+    <img src="./Screenshots/SubmittingSolution.png" alt="Submitting a C# solution and running it on own data"/>
     <img src="./Screenshots/SolutionDetails.png" alt="Result of every test"/>
     <img src="./Screenshots/Solutions.png" alt="List of solutions, dark theme"/>
     <img src="./Screenshots/Competition.png" alt="A running competition"/>
     <img src="./Screenshots/Ranking.png" alt="Ranking of a finished competition"/>
+    <img src="./Screenshots/Duel.png" alt="Two trains racing in a duel"/>
+    <img src="./Screenshots/Map.png" alt="Map of topics"/>
     <img src="./Screenshots/TaskAdding.png" alt="Adding a task"/>
     <img src="./Screenshots/UserDetails.png" alt="User profile"/>
   </div>
