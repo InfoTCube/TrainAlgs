@@ -21,6 +21,9 @@ public class JudgeQueue(IConfiguration config, IServiceScopeFactory scopes, IHub
     private const string PendingQueue = "solutions.pending";
     private const string ResultsQueue = "solutions.results";
 
+    private const string RunsQueue = "runs.pending";
+    private const string RunResultsQueue = "runs.results";
+
     private readonly SemaphoreSlim _publishLock = new(1);
     private volatile IChannel? _channel;
 
@@ -43,6 +46,23 @@ public class JudgeQueue(IConfiguration config, IServiceScopeFactory scopes, IHub
             logger.LogError(ex, "Could not send solution {Id} to the judge", solutionId);
             // Dropping the channel makes the loop below reconnect, which sends the solution again.
             try { await channel.AbortAsync(); } catch (Exception abort) { logger.LogDebug(abort, "Channel was already closed"); }
+        }
+    }
+
+    /// <summary>Runs a program on the user's own data. SignalR brings the result. False when there is no connection to the judge.</summary>
+    public async Task<bool> RunAsync(RunJobDto job)
+    {
+        if (_channel is not { } channel) return false;
+        try
+        {
+            // Nobody waits longer than a minute, so older runs disappear from the queue
+            await PublishAsync(channel, RunsQueue, new BasicProperties { Expiration = "60000" }, job, CancellationToken.None);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not send a run to the judge");
+            return false;
         }
     }
 
@@ -71,6 +91,16 @@ public class JudgeQueue(IConfiguration config, IServiceScopeFactory scopes, IHub
                 var consumer = new AsyncEventingBasicConsumer(channel);
                 consumer.ReceivedAsync += (_, message) => HandleResultAsync(channel, message, stoppingToken);
                 await channel.BasicConsumeAsync(ResultsQueue, autoAck: false, consumer, stoppingToken);
+
+                await channel.QueueDeclareAsync(RunsQueue, durable: false, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
+                await channel.QueueDeclareAsync(RunResultsQueue, durable: false, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
+                var runs = new AsyncEventingBasicConsumer(channel);
+                runs.ReceivedAsync += async (_, message) =>
+                {
+                    var result = JsonSerializer.Deserialize<RunResultDto>(message.Body.Span)!;
+                    await hub.Clients.User(result.UserId.ToString()).SendAsync("RunFinished", result, stoppingToken);
+                };
+                await channel.BasicConsumeAsync(RunResultsQueue, autoAck: true, runs, stoppingToken);
 
                 _channel = channel; // before looking for pending solutions, so none can slip in between
                 await SendPendingAsync(channel, stoppingToken);
@@ -108,11 +138,16 @@ public class JudgeQueue(IConfiguration config, IServiceScopeFactory scopes, IHub
             .SingleOrDefaultAsync(s => s.Id == solutionId, ct);
         if (solution is null) return;
 
-        var body = JsonSerializer.SerializeToUtf8Bytes(solution.ToJudgeJob());
+        await PublishAsync(channel, PendingQueue, new BasicProperties { Persistent = true }, solution.ToJudgeJob(), ct);
+    }
+
+    private async Task PublishAsync<T>(IChannel channel, string queue, BasicProperties properties, T message, CancellationToken ct)
+    {
+        var body = JsonSerializer.SerializeToUtf8Bytes(message);
         await _publishLock.WaitAsync(ct); // channels don't support concurrent publishing
         try
         {
-            await channel.BasicPublishAsync("", PendingQueue, mandatory: true, new BasicProperties { Persistent = true }, body, ct);
+            await channel.BasicPublishAsync("", queue, mandatory: true, properties, body, ct);
         }
         finally
         {

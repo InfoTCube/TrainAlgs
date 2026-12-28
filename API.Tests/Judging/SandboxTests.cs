@@ -101,6 +101,19 @@ public class SandboxTests
     }
 
     [SandboxFact]
+    public async Task Run_ShowsOutputAndErrors()
+    {
+        var run = await Judge.RunAsync(new RunJobDto
+        {
+            RunId = "x", UserId = 5, Language = "PYTHON", Code = "print(input()[::-1], flush=True)\n1/0", Input = "abc", TimeLimit = 2000, MemoryLimit = 64
+        }, CancellationToken.None);
+
+        run.Should().BeEquivalentTo(new { RunId = "x", UserId = 5, Status = "Runtime error" });
+        run.Output.Should().StartWith("cba\n").And.Contain("ZeroDivisionError");
+        (await Judge.RunAsync(new RunJobDto { Language = "C++", Code = "x" }, CancellationToken.None)).Status.Should().Be("Compilation error");
+    }
+
+    [SandboxFact]
     public async Task CompilationError_ReportsLine()
     {
         var result = await Run("C++", "int main(){ return x; }");

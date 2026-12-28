@@ -11,6 +11,8 @@ public class Worker(IConfiguration config, Judge judge, ILogger<Worker> logger) 
     // Same names in API/Services/JudgeQueue.cs
     private const string PendingQueue = "solutions.pending";
     private const string ResultsQueue = "solutions.results";
+    private const string RunsQueue = "runs.pending";
+    private const string RunResultsQueue = "runs.results";
     private const ushort MaxSubmissions = 4;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -39,6 +41,13 @@ public class Worker(IConfiguration config, Judge judge, ILogger<Worker> logger) 
                 var consumer = new AsyncEventingBasicConsumer(channel);
                 consumer.ReceivedAsync += (_, message) => HandleAsync(channel, message, stoppingToken);
                 await channel.BasicConsumeAsync(PendingQueue, autoAck: false, consumer, stoppingToken);
+
+                // Runs on users' own data have a queue of their own, so they don't wait behind submissions
+                await channel.QueueDeclareAsync(RunsQueue, durable: false, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
+                await channel.QueueDeclareAsync(RunResultsQueue, durable: false, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
+                var runs = new AsyncEventingBasicConsumer(channel);
+                runs.ReceivedAsync += (_, message) => HandleRunAsync(channel, message, stoppingToken);
+                await channel.BasicConsumeAsync(RunsQueue, autoAck: false, runs, stoppingToken);
                 logger.LogInformation("Waiting for submissions");
 
                 await closed.Task.WaitAsync(stoppingToken);
@@ -50,6 +59,36 @@ public class Worker(IConfiguration config, Judge judge, ILogger<Worker> logger) 
             }
             catch (OperationCanceledException) { return; }
             await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+    }
+
+    // Nobody waits for a run that failed for long, so it is never repeated.
+    private async Task HandleRunAsync(IChannel channel, BasicDeliverEventArgs message, CancellationToken ct)
+    {
+        try
+        {
+            var job = JsonSerializer.Deserialize<RunJobDto>(message.Body.Span)!;
+            RunResultDto result;
+            try
+            {
+                result = await judge.RunAsync(job, ct);
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested)
+            {
+                logger.LogError(ex, "Run {Id} failed", job.RunId);
+                result = new RunResultDto { RunId = job.RunId, UserId = job.UserId, Status = "Judge error" };
+            }
+            await channel.BasicPublishAsync("", RunResultsQueue, JsonSerializer.SerializeToUtf8Bytes(result), ct);
+            await channel.BasicAckAsync(message.DeliveryTag, multiple: false, ct);
+        }
+        catch (JsonException ex)
+        {
+            logger.LogError(ex, "Dropped an unreadable run");
+            await channel.BasicNackAsync(message.DeliveryTag, multiple: false, requeue: false, ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not deliver the result of a run");
         }
     }
 
