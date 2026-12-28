@@ -82,10 +82,10 @@
       "PleaseProvideCode": "Najpierw napisz kod lub wybierz plik.",
       "RateDifficulty": "0 to banalne, 5 to bardzo trudne. Twoja ocena pomaga innym wybierać zadania.",
       "SendRating": "Wyślij ocenę",
-      "TryOut": "Uruchom na własnych danych",
+      "TryOut": "Sprawdź na własnych danych",
       "TryOutAbout": "To nie wysyła rozwiązania. Zobaczysz wszystko, co wypisze program, także błędy.",
-      "Run": "Uruchom",
-      "Running": "Uruchamianie…",
+      "Run": "Sprawdź",
+      "Running": "Sprawdzanie…",
       "NoOutput": "Program nic nie wypisał.",
       "RunTookTooLong": "Sędzia nie odpowiedział. Spróbuj ponownie za chwilę."
     },

@@ -16,9 +16,8 @@ li {
     height: 0.5rem;
     background: var(--line-colour);
   }
-  &:first-child::before { inset-inline-start: 50%; }
-  &:last-child::before { inset-inline-end: 50%; }
-  &:only-child::before { display: none; }
+  &:first-child:not(:only-child)::before { inset-inline-start: 50%; }
+  &:last-child:not(:only-child)::before { inset-inline-end: 50%; }
 }
 
 a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding-inline: 0.35rem; }

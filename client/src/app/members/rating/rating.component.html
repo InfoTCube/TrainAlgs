@@ -1,11 +1,5 @@
 <h2>{{ 'Ranks.Title' | translate }}</h2>
-<p class="mt-2 text-xl"><span class="font-semibold">{{ rank | translate }}</span>
-  @if (latest) {
-    , {{ latest.rating }}
-  } @else {
-    . {{ 'Ranks.None' | translate }}
-  }
-</p>
+<p class="mt-2 text-xl"><span class="font-semibold">{{ rank | translate }}</span>@if (latest) {<span>, {{ latest.rating }}</span>} @else {<span>. {{ 'Ranks.None' | translate }}</span>}</p>
 @if (ratings.length > 1) {
   <div class="mt-4 flex gap-3">
     <div class="flex flex-col justify-between text-right text-[15px] tabular-nums text-muted" aria-hidden="true"><span>{{ high }}</span><span>{{ low }}</span></div>
