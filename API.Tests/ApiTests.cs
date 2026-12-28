@@ -276,6 +276,19 @@ public sealed class ApiTests : IDisposable
     }
 
     [Fact]
+    public async Task Member_SolvesEachTaskOnceOnTheFirstDay()
+    {
+        var task = NewTask("SUM");
+        Solution Solve(AlgTask what, int daysAgo) { var solution = NewSolution(what, 100); solution.Date = DateTime.Today.AddDays(-daysAgo); return solution; }
+        await Save(Solve(task, 1), Solve(task, 100), Solve(task, 100), Solve(NewTask("MAX"), 2));
+
+        var chart = (await new UserRepository(_context).GetMemberAsync("ann")).GraphChart!;
+
+        (chart.SolvedAllTime, chart.SolvedLastYear, chart.SolvedLastMonth).Should().Be((2, 2, 1));
+        chart.Solutions!.Select(day => day.Item2).Should().Equal(1, 1);
+    }
+
+    [Fact]
     public async Task JudgeResult_IsSavedOnceAndAnnounced()
     {
         var solution = NewSolution(NewTask("SUM"), status: Solution.Pending);
