@@ -18,6 +18,11 @@ export class SolutionsService {
     return this.http.post(this.baseUrl, solution);
   }
 
+  /** The result comes through PresenceService.runFinished$ */
+  run(run: { runId: string, code: string, language: string, input: string, algTaskTag: string }) {
+    return this.http.post(this.baseUrl + '/run', run);
+  }
+
   getSolutionsForCurrentUser(params: ListingParams) {
     return getPage<ListedSolution>(this.http, this.baseUrl + '/forCurrentUser', params);
   }

@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AccountService } from '../services/account.service';
 
 @Component({
@@ -10,6 +10,8 @@ import { AccountService } from '../services/account.service';
 })
 export class SignInComponent {
   errors: string[] = [];
+  /** The page that asked to sign in, like an invitation to a duel */
+  private returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
   signInForm = new FormGroup({
     username: new FormControl('', Validators.required),
     password: new FormControl('', Validators.required),
@@ -21,7 +23,7 @@ export class SignInComponent {
   login() {
     if(this.signInForm.invalid) return this.signInForm.markAllAsTouched();
     this.accountService.login(this.signInForm.getRawValue()).subscribe({
-      next: () => this.router.navigateByUrl('/tasks'),
+      next: () => this.router.navigateByUrl(this.returnUrl ?? '/tasks'),
       error: errors => this.errors = errors
     });
   }

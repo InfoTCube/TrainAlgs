@@ -5,9 +5,10 @@ import { User } from '../models/user';
 import { AccountService } from '../services/account.service';
 
 function allowIf(condition: (user: User | null, route: ActivatedRouteSnapshot) => boolean, otherwise: string): CanActivateFn {
-  return route => {
+  return (route, state) => {
     const router = inject(Router);
-    return inject(AccountService).currentUser$.pipe(take(1), map(user => condition(user, route) || router.parseUrl(otherwise)));
+    return inject(AccountService).currentUser$.pipe(take(1), map(user => condition(user, route)
+      || router.createUrlTree([otherwise], { queryParams: otherwise == '/sign_in' ? { returnUrl: state.url } : {} })));
   };
 }
 

@@ -17,6 +17,22 @@ export interface NewTask {
   testGroups: TestGroup[];
 }
 
+export interface DailyTask {
+  nameTag: string;
+  name: string;
+  solvedToday: boolean;
+  /** Days in a row */
+  streak: number;
+}
+
+/** A task on the map of topics */
+export interface Station {
+  nameTag: string;
+  name: string;
+  tags: string[];
+  solved: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -35,6 +51,15 @@ export class TasksService {
 
   getTask(nameTag: string) {
     return this.http.get<AlgTask>(this.baseUrl + '/' + nameTag);
+  }
+
+  /** Null when there are no tasks */
+  getDailyTask() {
+    return this.http.get<DailyTask | null>(this.baseUrl + '/taskOfTheDay');
+  }
+
+  getMap() {
+    return this.http.get<Station[]>(this.baseUrl + '/onTheMap');
   }
 
   getOwnTasks() {

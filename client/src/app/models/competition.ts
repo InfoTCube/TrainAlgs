@@ -23,6 +23,8 @@ export interface RankingRow {
     points: number;
     /** Minutes */
     penalty: number;
+    /** Null until the ratings are updated */
+    ratingChange: number | null;
     taskPoints: { [nameTag: string]: number };
 }
 

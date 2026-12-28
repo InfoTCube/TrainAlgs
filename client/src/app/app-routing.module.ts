@@ -4,6 +4,9 @@ import { ConfirmEmailComponent } from './account/confirm-email.component';
 import { ForgotPasswordComponent } from './account/forgot-password.component';
 import { ResetPasswordComponent } from './account/reset-password.component';
 import { MyWorkComponent } from './my-work/my-work.component';
+import { DuelComponent } from './duels/duel.component';
+import { DuelsComponent } from './duels/duels.component';
+import { MapComponent } from './map/map.component';
 import { UsersComponent } from './admin/users/users.component';
 import { NotFoundComponent } from './errors/not-found/not-found.component';
 import { ServerErrorComponent } from './errors/server-error/server-error.component';
@@ -37,6 +40,7 @@ const routes: Routes = [
   {path: 'forgot_password', component: ForgotPasswordComponent},
   {path: 'reset_password', component: ResetPasswordComponent},
   {path: 'confirm_email', component: ConfirmEmailComponent},
+  {path: 'map', component: MapComponent},
   {path: 'not-found', component: NotFoundComponent},
   {path: 'server-error', component: ServerErrorComponent},
   {path: 'members/:username', component: MemberDetailComponent},
@@ -45,6 +49,8 @@ const routes: Routes = [
     runGuardsAndResolvers: 'always',
     canActivate: [signedIn],
     children: [
+      {path: 'duels', component: DuelsComponent},
+      {path: 'duels/:code', component: DuelComponent},
       {path: 'my-work', component: MyWorkComponent},
       {path: 'solutions', component: SolutionsComponent},
       {path: 'solutions/:id', component: SolutionDetailComponent},

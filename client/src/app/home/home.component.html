@@ -17,6 +17,7 @@
 
 @if (tasks.length > 0) {
   <section class="page">
+    <app-daily-task class="mb-12 block"></app-daily-task>
     <h2 class="text-3xl">{{ 'Home.Tasks' | translate }}</h2>
     <ul class="mt-4 grid gap-x-10 md:grid-cols-2">
       @for (task of tasks; track task.nameTag) {

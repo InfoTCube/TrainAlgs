@@ -69,6 +69,7 @@
                 }
                 <th scope="col" class="num">{{ 'Solutions.Solutions.Points' | translate }}</th>
                 <th scope="col" class="num">{{ 'Competitions.Detail.Penalty' | translate }}</th>
+                <th scope="col" class="num">{{ 'Ranks.Rating' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -85,6 +86,7 @@
                   }
                   <td class="num text-xl font-bold">{{ row.points }}</td>
                   <td class="num whitespace-nowrap">{{ row.penalty }} min</td>
+                  <td class="num" [class.ok]="row.ratingChange > 0" [class.bad]="row.ratingChange < 0">{{ row.ratingChange > 0 ? '+' : '' }}{{ row.ratingChange }}</td>
                 </tr>
               }
             </tbody>

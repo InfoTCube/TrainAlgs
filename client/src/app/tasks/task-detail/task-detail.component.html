@@ -18,11 +18,15 @@
         {{ 'Competitions.Detail.SubmissionsLeft' | translate: { count: task.submissionsLeft } }}. {{ 'Competitions.Detail.ResultsAtEnd' | translate }}</p>
     }
 
+    @if (duel && accountService.currentUser) {
+      <app-duel [code]="duel"></app-duel>
+    }
+
     <nav class="tabs mt-6" [attr.aria-label]="task.name">
-      <a class="tab" [routerLink]="['/tasks', task.nameTag, 'statement']" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'Tasks.TaskDetail.ProblemStatement' | translate }}</a>
+      <a class="tab" [routerLink]="['/tasks', task.nameTag, 'statement']" queryParamsHandling="preserve" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'Tasks.TaskDetail.ProblemStatement' | translate }}</a>
       @if (accountService.currentUser$ | async) {
-        <a class="tab" [routerLink]="['/tasks', task.nameTag, 'submit']" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'Tasks.TaskDetail.Submit' | translate }}</a>
-        <a class="tab" [routerLink]="['/tasks', task.nameTag, 'solutions']" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'Tasks.TaskDetail.Solutions' | translate }}</a>
+        <a class="tab" [routerLink]="['/tasks', task.nameTag, 'submit']" queryParamsHandling="preserve" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'Tasks.TaskDetail.Submit' | translate }}</a>
+        <a class="tab" [routerLink]="['/tasks', task.nameTag, 'solutions']" queryParamsHandling="preserve" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'Tasks.TaskDetail.Solutions' | translate }}</a>
       } @else {
         <a class="tab" routerLink="/sign_in">{{ 'Tasks.TaskDetail.SignInToSubmit' | translate }}</a>
       }
@@ -83,6 +87,27 @@
             </div>
             <button type="submit" class="btn btn-primary" [disabled]="sending || task.submissionsLeft === 0">{{ 'Tasks.TaskDetail.Submit' | translate }}</button>
           </form>
+
+          <section class="mt-10 border-t border-line pt-6">
+            <h2>{{ 'Tasks.TaskDetail.TryOut' | translate }}</h2>
+            <p class="mb-4 mt-1 max-w-[70ch] text-muted">{{ 'Tasks.TaskDetail.TryOutAbout' | translate }}</p>
+            <label class="label" for="input">{{ 'Tasks.TaskDetail.Input' | translate }}</label>
+            <textarea class="field font-mono text-[15px]" id="input" rows="4" maxlength="100000" spellcheck="false" [(ngModel)]="input"></textarea>
+            <button type="button" class="btn mt-4" [disabled]="running" (click)="run()">{{ (running ? 'Tasks.TaskDetail.Running' : 'Tasks.TaskDetail.Run') | translate }}</button>
+            <div class="mt-4" aria-live="polite">
+              @for (error of runErrors; track error) {
+                <p class="error">{{ error | translate }}</p>
+              }
+              @if (result) {
+                <p><span [class]="verdict(result.status)">{{ statusKey(result.status) | translate }}</span>
+                  @if (result.status != 'Compilation error') {
+                    <span class="ml-3 text-muted">{{ result.time / 1000 }} s, {{ result.memory }} MB</span>
+                  }
+                </p>
+                <pre class="sample mt-2 max-h-96" tabindex="0">{{ result.output || ('Tasks.TaskDetail.NoOutput' | translate) }}</pre>
+              }
+            </div>
+          </section>
         }
       }
     </div>
