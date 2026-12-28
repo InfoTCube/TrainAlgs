@@ -13,6 +13,7 @@ using API.SignalR;
 using FakeItEasy;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -273,6 +274,27 @@ public sealed class ApiTests : IDisposable
         (await repository.GetMemberAsync("ann")).GraphChart!.SolvedAllTime.Should().Be(1);
         (await repository.GetMemberAsync("nobody")).Should().BeNull();
         (await repository.SearchForMemberAsync(new ElementParams(), "an")).Should().ContainSingle().Which.isAdmin.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Admin_IsMadeOnlyFromAnExistingAccount()
+    {
+        _user.SecurityStamp = "x"; // the manager refuses to work without one
+        await Save(_user);
+        await using var services = new ServiceCollection().AddLogging().AddSingleton(_context).AddIdentityCore<AppUser>().AddRoles<AppRole>()
+            .AddEntityFrameworkStores<DataContext>().Services.BuildServiceProvider();
+        var users = services.GetRequiredService<UserManager<AppUser>>();
+        await Seed.SeedRoles(services.GetRequiredService<RoleManager<AppRole>>());
+        Task MakeAdmin(string? username) => Seed.MakeAdmin(users, username, NullLogger.Instance);
+
+        await MakeAdmin(null);
+        await MakeAdmin("");
+        await MakeAdmin("nobody");
+        (await users.GetUsersInRoleAsync("Admin")).Should().BeEmpty();
+        await MakeAdmin("Ann");
+        await MakeAdmin("ann"); // the next start
+        (await users.GetUsersInRoleAsync("Admin")).Should().ContainSingle().Which.UserName.Should().Be("ann");
+        (await _context.Users.CountAsync()).Should().Be(1);
     }
 
     [Fact]

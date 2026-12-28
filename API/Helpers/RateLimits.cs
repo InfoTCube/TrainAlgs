@@ -23,7 +23,7 @@ public static class RateLimits
             TokenLimit = atOnce, TokensPerPeriod = 1, ReplenishmentPeriod = TimeSpan.FromSeconds(6), QueueLimit = 0
         });
 
-    // ponytail: behind a reverse proxy everybody shares one address, add UseForwardedHeaders when there is one
+    // Behind a reverse proxy it needs ASPNETCORE_FORWARDEDHEADERS_ENABLED, or everybody shares one address
     public static RateLimitPartition<string> ForEmails(HttpContext context) =>
         RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "", _ => new FixedWindowRateLimiterOptions
         {
