@@ -72,6 +72,28 @@ public class ModeratorController : BaseApiController
         return BadRequest("Failed to verify task");
     }
 
+    [HttpPut("verifyTasks/{nameTag}/sendBack")]
+    public async Task<ActionResult> SendTaskBack(string nameTag, ReviewDto review)
+    {
+        AlgTask task = await _unitOfWork.TaskRepository.GetTaskToVerifyByNameTagAsync(nameTag);
+        if(task is null) return NotFound("Task with this name tag does not exist");
+
+        task.ReviewComment = review.Comment;
+        await _unitOfWork.Complete();
+        return NoContent();
+    }
+
+    [HttpPut("verifyCompetitions/{id}/sendBack")]
+    public async Task<ActionResult> SendCompetitionBack(int id, ReviewDto review)
+    {
+        Competition comp = await _unitOfWork.CompetitionRepository.GetCompetitionToVerifyByIdAsync(id);
+        if(comp is null) return NotFound("This competition doesn't exist...");
+
+        comp.ReviewComment = review.Comment;
+        await _unitOfWork.Complete();
+        return NoContent();
+    }
+
     [HttpPut("verifyCompetitions/{id}")]
     public async Task<ActionResult> VerifyCompetition(int id)
     {

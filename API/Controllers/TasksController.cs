@@ -74,6 +74,37 @@ public class TasksController : BaseApiController
     }
 
     [Authorize]
+    [HttpGet("createdByMe")] // longer than any name tag, so it hides no task
+    public async Task<ActionResult<IEnumerable<OwnItemDto>>> GetOwnTasks() =>
+        await _unitOfWork.TaskRepository.GetOwnTasksAsync(User.GetUsername());
+
+    [Authorize]
+    [HttpGet("{nameTag}/edit")]
+    public async Task<ActionResult<NewTaskDto>> GetTaskToEdit(string nameTag)
+    {
+        var task = await _unitOfWork.TaskRepository.GetTaskToEditAsync(nameTag);
+        return CanEdit(task) ? task.ToEditDto() : NotFound("This task doesn't exist...");
+    }
+
+    [Authorize]
+    [HttpPut("{nameTag}")]
+    public async Task<ActionResult> EditTask(string nameTag, NewTaskDto taskDto)
+    {
+        var task = await _unitOfWork.TaskRepository.GetTaskToEditAsync(nameTag);
+        if(!CanEdit(task)) return NotFound("This task doesn't exist...");
+
+        taskDto.CopyTo(task);
+        task.ReviewComment = null;
+        await _unitOfWork.Complete();
+        return NoContent();
+    }
+
+    // Once a task is verified its author can't change it behind the moderators' backs.
+    // Authors edit tasks of a competition together with the competition.
+    private bool CanEdit(AlgTask task) => task is not null
+        && (User.IsModerator() || (!task.Verified && task.Competition is null && task.Author.UserName == User.GetUsername()));
+
+    [Authorize]
     [HttpPost("RateTask/{nameTag}")]
     public async Task<ActionResult<int>> RateTask(string nameTag, [Range(0, 5)] int rating)
     {

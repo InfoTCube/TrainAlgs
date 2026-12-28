@@ -9,6 +9,8 @@ public class AlgTask
     public string? NameTag { get; set; }
     public string? Content { get; set; }
     public bool Verified { get; set; } = false;
+    /// <summary>Why a moderator sent it back. Waiting for the author while set.</summary>
+    public string? ReviewComment { get; set; }
     public int TimeLimit { get; set; }
     public int MemoryLimit { get; set; }
     public AppUser? Author { get; set; }

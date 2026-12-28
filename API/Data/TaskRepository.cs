@@ -48,11 +48,24 @@ public class TaskRepository : ITaskRepository
             .Include(task => task.TestGroups)
             .Include("TestGroups.Tests")
             .Where(task => task.NameTag == nameTag)
-            .Where(task => task.Verified == false && task.Competition == null)
+            .Where(task => task.Verified == false && task.ReviewComment == null && task.Competition == null)
             .SingleOrDefaultAsync();
 
         return task;
     }
+
+    public Task<AlgTask> GetTaskToEditAsync(string nameTag) => _context.Tasks
+        .Include("TestGroups.Tests")
+        .Include(task => task.Author)
+        .Include(task => task.Competition)
+        .SingleOrDefaultAsync(task => task.NameTag == nameTag);
+
+    // ponytail: all at once, page it when somebody writes hundreds of tasks
+    public Task<List<OwnItemDto>> GetOwnTasksAsync(string username) => _context.Tasks
+        .Where(task => task.Author.UserName == username && task.Competition == null)
+        .OrderByDescending(task => task.Id)
+        .Select(task => new OwnItemDto { Id = task.NameTag, Name = task.Name, Verified = task.Verified, ReviewComment = task.ReviewComment })
+        .ToListAsync();
 
     public async Task<PagedList<ListedTaskDto>> GetTasksAsync(ElementParams elementParams)
     {
@@ -85,11 +98,16 @@ public class TaskRepository : ITaskRepository
     public async Task<PagedList<ListedTaskDto>> GetTasksToVerifyAsync(ElementParams elementParams)
     {
         var query = _context.Tasks
-            .Where(task => task.Verified == false && task.Competition == null)
+            .Where(task => task.Verified == false && task.ReviewComment == null && task.Competition == null)
             .Select(Mappers.ListedTask)
             .AsNoTracking();
 
         return await PagedList<ListedTaskDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
+    }
+
+    public void Delete(AlgTask task)
+    {
+        _context.Tasks.Remove(task);
     }
 
     public void Update(AlgTask task)
