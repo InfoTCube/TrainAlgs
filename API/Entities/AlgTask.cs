@@ -11,6 +11,8 @@ public class AlgTask
     public bool Verified { get; set; } = false;
     /// <summary>Why a moderator sent it back. Waiting for the author while set.</summary>
     public string? ReviewComment { get; set; }
+    /// <summary>What it is about, see NewTaskDto.AllTags.</summary>
+    public List<string> Tags { get; set; } = [];
     public int TimeLimit { get; set; }
     public int MemoryLimit { get; set; }
     public AppUser? Author { get; set; }

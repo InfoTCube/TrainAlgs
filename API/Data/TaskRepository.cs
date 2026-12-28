@@ -67,21 +67,24 @@ public class TaskRepository : ITaskRepository
         .Select(task => new OwnItemDto { Id = task.NameTag, Name = task.Name, Verified = task.Verified, ReviewComment = task.ReviewComment })
         .ToListAsync();
 
-    public async Task<PagedList<ListedTaskDto>> GetTasksAsync(ElementParams elementParams)
+    public async Task<PagedList<ListedTaskDto>> GetTasksAsync(TaskParams taskParams)
     {
-        var query = _context.Tasks
-            .Where(VisibleToAll(DateTime.UtcNow))
-            .Include("Solutions.Author")
-            .Select(Mappers.ListedTask);
+        return await PagedList<ListedTaskDto>.CreateAsync(Find(taskParams).Select(Mappers.ListedTask), taskParams.PageNumber, taskParams.PageSize);
+    }
 
-        return await PagedList<ListedTaskDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
+    // ponytail: SQLite ignores the case of English letters only, so "łuk" doesn't find "Łuk"
+    private IQueryable<AlgTask> Find(TaskParams taskParams)
+    {
+        var query = _context.Tasks.Where(VisibleToAll(DateTime.UtcNow));
+        var search = taskParams.Search?.Trim().ToLowerInvariant();
+        if(!string.IsNullOrEmpty(search)) query = query.Where(task => task.Name.ToLower().Contains(search) || task.NameTag.ToLower().Contains(search));
+        if(!string.IsNullOrEmpty(taskParams.Tag)) query = query.Where(task => task.Tags.Contains(taskParams.Tag));
+        return query.OrderBy(task => task.Id);
     }
 
     public async Task<PagedList<ListedTaskDto>> GetTasksForUserAsync(TaskParams taskParams, string username)
     {
-        var query = _context.Tasks
-            .Where(VisibleToAll(DateTime.UtcNow))
-            .Include("Solutions.Author");
+        var query = Find(taskParams);
 
         query = taskParams.TaskStatus switch 
         {

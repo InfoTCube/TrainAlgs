@@ -44,6 +44,10 @@ namespace API.Data.Migrations
                     b.Property<string>("ReviewComment")
                         .HasColumnType("TEXT");
 
+                    b.PrimitiveCollection<string>("Tags")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("TimeLimit")
                         .HasColumnType("INTEGER");
 

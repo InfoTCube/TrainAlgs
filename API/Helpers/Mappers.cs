@@ -13,6 +13,7 @@ public static class Mappers
         Name = task.Name,
         NameTag = task.NameTag,
         AuthorUsername = task.Author!.UserName,
+        Tags = task.Tags,
         TimeLimit = task.TimeLimit,
         MemoryLimit = task.MemoryLimit,
         Submissions = task.Solutions!.Count,
@@ -77,6 +78,7 @@ public static class Mappers
     {
         task.Name = dto.Name;
         task.Content = dto.Content;
+        task.Tags = dto.Tags!.Distinct().ToList();
         task.TimeLimit = dto.TimeLimit;
         task.MemoryLimit = dto.MemoryLimit;
         task.TestGroups = dto.TestGroups!.Select(group => new TestGroup
@@ -92,6 +94,7 @@ public static class Mappers
     {
         Name = task.Name,
         Content = task.Content,
+        Tags = task.Tags,
         TimeLimit = task.TimeLimit,
         MemoryLimit = task.MemoryLimit,
         TestGroups = task.TestGroups!.OrderBy(group => group.Number).Select(group => new NewTestGroupDto
@@ -134,6 +137,7 @@ public static class Mappers
         Name = task.Name,
         NameTag = task.NameTag,
         Content = task.Content,
+        Tags = task.Competition is { HasEnded: false } ? [] : task.Tags,
         TimeLimit = task.TimeLimit,
         MemoryLimit = task.MemoryLimit,
         AuthorUsername = task.Author?.UserName,

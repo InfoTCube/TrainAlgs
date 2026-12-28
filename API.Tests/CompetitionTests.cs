@@ -135,7 +135,7 @@ public sealed class CompetitionTests : IAsyncLifetime
         (await SeesTask("ann")).Should().BeFalse();
         (await SeesTask("organizer")).Should().BeTrue();
         (await Submit("ann", "SUM", 100)).Should().BeNull();
-        (await new TaskRepository(NewContext()).GetTasksAsync(new ElementParams())).Should().BeEmpty();
+        (await new TaskRepository(NewContext()).GetTasksAsync(new TaskParams())).Should().BeEmpty();
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class CompetitionTests : IAsyncLifetime
         (await new SolutionRepository(context).GetSolutionsForUserAsync("ann", new ElementParams())).Single().Should().BeEquivalentTo(new { Points = (int?)null, Status = "Examples passed" });
         (await new UserRepository(context).GetMemberAsync("ann")).GraphChart!.SolvedAllTime.Should().Be(0);
         (await new TaskRepository(context).CanRateTaskAsync(await context.Users.SingleAsync(u => u.UserName == "ann"), "SUM")).Should().BeFalse();
-        (await new TaskRepository(context).GetTasksAsync(new ElementParams())).Should().BeEmpty();
+        (await new TaskRepository(context).GetTasksAsync(new TaskParams())).Should().BeEmpty();
         (await As<CompetitionsController>("ann").GetRanking(_id)).Result.Should().BeOfType<BadRequestObjectResult>();
     }
 
@@ -206,7 +206,7 @@ public sealed class CompetitionTests : IAsyncLifetime
 
         (await SeesTask(null)).Should().BeTrue();
         (await Get(null)).Tasks.Should().HaveCount(2);
-        (await new TaskRepository(NewContext()).GetTasksAsync(new ElementParams())).Should().HaveCount(2);
+        (await new TaskRepository(NewContext()).GetTasksAsync(new TaskParams())).Should().HaveCount(2);
         var solution = (await As<SolutionsController>("ann").GetSolution(1)).Value!;
         (solution.Points, solution.TestGroups!.Count, solution.ResultsDate).Should().Be((40, 2, null));
         (await Join("ann")).Should().BeOfType<BadRequestObjectResult>();
