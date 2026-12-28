@@ -10,9 +10,7 @@
       } @else if (tone(solution.points, solution.status) != 'wait') {
         <span class="mr-4 tabular-nums" [class]="tone(solution.points)">{{ 'Solutions.SolutionDetail.Score' | translate: { points: solution.points } }}</span>
       }
-      @if (!stops.length) {
-        <span>{{ solution.status }}</span>
-      }
+      <span>{{ statusKey(solution.status) | translate }}</span>
     </p>
 
     @if (stops.length) {
@@ -52,7 +50,7 @@
                 <tr>
                   <td class="font-semibold tabular-nums">{{ group.number }}.{{ test.number }}</td>
                   <td class="min-w-[10rem]">
-                    <span [class]="verdict(test.status)">{{ test.status }}</span>
+                    <span [class]="verdict(test.status)">{{ statusKey(test.status) | translate }}</span>
                     @if (test.error) {
                       <pre class="sample mt-2">{{ test.error }}</pre>
                     }

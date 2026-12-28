@@ -107,7 +107,7 @@ public sealed class CompetitionTests : IAsyncLifetime
         var id = await context.Solutions.MaxAsync(s => s.Id);
         await Queue().SaveResultAsync(new JudgeResultDto
         {
-            SolutionId = id, Status = "Preliminary checking: Ok", Points = points,
+            SolutionId = id, Status = points > 0 ? "Accepted" : "Wrong answer", Points = points,
             TestGroups = [new() { Number = 0, Tests = [new() { Number = 1, Status = "Ok" }] }, new() { Number = 1, Points = points, Tests = [new() { Number = 1, Status = "Wrong answer" }] }]
         });
         return id;
@@ -147,13 +147,14 @@ public sealed class CompetitionTests : IAsyncLifetime
         var id = await Submit("ann", "SUM", 100);
         var solution = (await As<SolutionsController>("ann").GetSolution(id!.Value)).Value!;
         solution.Points.Should().BeNull();
+        solution.Status.Should().Be("Examples passed");
         solution.ResultsDate.Should().BeAfter(DateTime.UtcNow).And.BeIn(DateTimeKind.Utc);
         solution.TestGroups.Should().ContainSingle().Which.Number.Should().Be(0);
         (await As<SolutionsController>("eve").GetSolution(id.Value)).Result.Should().BeOfType<NotFoundResult>();
 
         // No other place gives the result away
         await using var context = NewContext();
-        (await new SolutionRepository(context).GetSolutionsForUserAsync("ann", new ElementParams())).Single().Points.Should().BeNull();
+        (await new SolutionRepository(context).GetSolutionsForUserAsync("ann", new ElementParams())).Single().Should().BeEquivalentTo(new { Points = (int?)null, Status = "Examples passed" });
         (await new UserRepository(context).GetMemberAsync("ann")).GraphChart!.SolvedAllTime.Should().Be(0);
         (await new TaskRepository(context).CanRateTaskAsync(await context.Users.SingleAsync(u => u.UserName == "ann"), "SUM")).Should().BeFalse();
         (await new TaskRepository(context).GetTasksAsync(new ElementParams())).Should().BeEmpty();

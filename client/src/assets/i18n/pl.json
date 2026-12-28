@@ -250,9 +250,23 @@
     "ServerErrorText": "Spróbuj ponownie za chwilę. Jeśli problem wraca, zgłoś go na GitHubie.",
     "Home": "Przejdź na stronę główną",
     "Report": "Zgłoś problem",
-    "TryAgain": "Nie udało się. Sprawdź połączenie i spróbuj ponownie."
+    "TryAgain": "Nie udało się. Sprawdź połączenie i spróbuj ponownie.",
+    "TooMany": "Za dużo naraz. Odczekaj chwilę i spróbuj ponownie."
   },
   "Editor": {
     "LeaveHint": "Tab wstawia wcięcie. Aby wyjść z edytora klawiaturą, naciśnij Escape, a potem Tab."
+  },
+  "Verdicts": {
+    "Waiting for the results": "Czeka na wyniki",
+    "Accepted": "Zaliczone",
+    "Partially accepted": "Zaliczone częściowo",
+    "Examples passed": "Przykłady zaliczone",
+    "Examples failed": "Przykłady niezaliczone",
+    "Compilation error": "Błąd kompilacji",
+    "Ok": "Ok",
+    "Wrong answer": "Błędna odpowiedź",
+    "Time limit exceeded": "Przekroczony limit czasu",
+    "Memory limit exceeded": "Przekroczony limit pamięci",
+    "Runtime error": "Błąd wykonania"
   }
 }

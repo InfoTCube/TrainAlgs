@@ -29,7 +29,8 @@ public static class Mappers
     {
         Id = solution.Id,
         Language = solution.Language,
-        Status = solution.Status,
+        Status = solution.Competition == null || solution.Competition.EndDate <= now || solution.Status == Solution.Pending || solution.Status == Solution.CompilationError ? solution.Status
+            : solution.TestGroups!.Any(g => g.Number == 0 && g.Tests!.Any(t => t.Status != "Ok")) ? Solution.ExamplesFailed : Solution.ExamplesPassed,
         Points = solution.Competition == null || solution.Competition.EndDate <= now ? solution.Points : null,
         AlgTaskTag = solution.Task!.NameTag,
         AlgTaskName = solution.Task!.Name,
@@ -123,7 +124,8 @@ public static class Mappers
         Id = solution.Id,
         Code = solution.Code,
         Language = solution.Language,
-        Status = solution.Status,
+        Status = solution.Competition is not { HasEnded: false } || solution.Status is Solution.Pending or Solution.CompilationError ? solution.Status
+            : (solution.TestGroups ?? []).Any(g => g.Number == 0 && g.Tests!.Any(t => t.Status != "Ok")) ? Solution.ExamplesFailed : Solution.ExamplesPassed,
         ErrorMessage = solution.ErrorMessage,
         Points = solution.Competition is { HasEnded: false } ? null : solution.Points,
         ResultsDate = solution.Competition is { HasEnded: false } running ? running.EndDate : null,
