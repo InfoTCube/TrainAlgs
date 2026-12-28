@@ -1,5 +1,6 @@
 namespace API.Entities;
 
+/// <summary>Dates are in UTC.</summary>
 public class Competition
 {
     public int Id { get; set; }
@@ -13,4 +14,7 @@ public class Competition
     public bool Verified { get; set; } = false;
     public AppUser? Organizer { get; set; }
     public int OrganizerId { get; set; }
+
+    public bool HasStarted => StartDate <= DateTime.UtcNow;
+    public bool HasEnded => EndDate <= DateTime.UtcNow;
 }

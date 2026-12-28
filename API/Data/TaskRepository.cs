@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using System.Linq.Expressions;
 using API.DTOs;
 using API.Entities;
 using API.Helpers;
@@ -20,19 +20,23 @@ public class TaskRepository : ITaskRepository
         await _context.Tasks.AddAsync(task);
     }
 
-    public async Task<AlgTask> GetTaskByIdAsync(int id)
-    {
-        return await _context.Tasks.Where(task => task.Verified == true).Where(task => task.Id == id).FirstOrDefaultAsync();
-    }
+    // Tasks of a competition are secret before it starts, only for participants while it runs and for everyone afterwards.
+    private static Expression<Func<AlgTask, bool>> VisibleTo(string username, DateTime now) => task => task.Verified
+        && (task.Competition == null || task.Competition.EndDate <= now || task.Competition.Organizer.UserName == username
+            || (task.Competition.StartDate <= now && task.Competition.Participants.Any(p => p.User.UserName == username)));
 
-    public async Task<AlgTask> GetTaskByNameTagAsync(string nameTag)
+    private static Expression<Func<AlgTask, bool>> VisibleToAll(DateTime now) => task => task.Verified
+        && (task.Competition == null || task.Competition.EndDate <= now);
+
+    public async Task<AlgTask> GetTaskByNameTagAsync(string nameTag, string username)
     {
         var task =  await _context.Tasks
             .Include(task => task.TestGroups)
             .Include("TestGroups.Tests")
             .Include(task => task.Author)
+            .Include(task => task.Competition)
             .Where(task => task.NameTag == nameTag)
-            .Where(task => task.Verified == true)
+            .Where(VisibleTo(username, DateTime.UtcNow))
             .SingleOrDefaultAsync();
         
         return task;
@@ -44,7 +48,7 @@ public class TaskRepository : ITaskRepository
             .Include(task => task.TestGroups)
             .Include("TestGroups.Tests")
             .Where(task => task.NameTag == nameTag)
-            .Where(task => task.Verified == false)
+            .Where(task => task.Verified == false && task.Competition == null)
             .SingleOrDefaultAsync();
 
         return task;
@@ -53,7 +57,7 @@ public class TaskRepository : ITaskRepository
     public async Task<PagedList<ListedTaskDto>> GetTasksAsync(ElementParams elementParams)
     {
         var query = _context.Tasks
-            .Where(task => task.Verified == true)
+            .Where(VisibleToAll(DateTime.UtcNow))
             .Include("Solutions.Author")
             .Select(Mappers.ListedTask);
 
@@ -63,7 +67,7 @@ public class TaskRepository : ITaskRepository
     public async Task<PagedList<ListedTaskDto>> GetTasksForUserAsync(TaskParams taskParams, string username)
     {
         var query = _context.Tasks
-            .Where(task => task.Verified == true)
+            .Where(VisibleToAll(DateTime.UtcNow))
             .Include("Solutions.Author");
 
         query = taskParams.TaskStatus switch 
@@ -81,7 +85,7 @@ public class TaskRepository : ITaskRepository
     public async Task<PagedList<ListedTaskDto>> GetTasksToVerifyAsync(ElementParams elementParams)
     {
         var query = _context.Tasks
-            .Where(task => task.Verified == false)
+            .Where(task => task.Verified == false && task.Competition == null)
             .Select(Mappers.ListedTask)
             .AsNoTracking();
 
@@ -122,9 +126,9 @@ public class TaskRepository : ITaskRepository
 
     public async Task<bool> CanRateTaskAsync(AppUser user, string nameTag)
     {
-        return await _context.Tasks.AnyAsync(task => task.NameTag == nameTag
-            && task.Solutions.Any(s => s.AuthorId == user.Id && s.Points == 100)
-            && !task.Ratings.Any(r => r.UserId == user.Id));
+        return await _context.Solutions.Where(Mappers.ResultsArePublic(DateTime.UtcNow))
+            .AnyAsync(s => s.AuthorId == user.Id && s.Points == 100 && s.Task.NameTag == nameTag
+                && !s.Task.Ratings.Any(r => r.UserId == user.Id));
     }
 
     // Counts unverified tasks and those not saved yet, so one competition can add several alike names.

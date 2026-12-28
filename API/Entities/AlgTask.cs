@@ -17,4 +17,5 @@ public class AlgTask
     public ICollection<TestGroup>? TestGroups { get; set; }
     public ICollection<Solution>? Solutions { get; set; }
     public Competition? Competition { get; set; }
+    public int? CompetitionId { get; set; }
 }

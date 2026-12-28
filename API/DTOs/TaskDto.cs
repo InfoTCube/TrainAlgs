@@ -7,5 +7,9 @@ public class TaskDto
     public int TimeLimit { get; set; }
     public int MemoryLimit { get; set; }
     public string? AuthorUsername { get; set; }
+    /// <summary>The competition that is running now, if the task belongs to one.</summary>
+    public int? CompetitionId { get; set; }
+    public string? CompetitionName { get; set; }
+    public int? SubmissionsLeft { get; set; }
     public TestGroupDto? ExampleTestGroup { get; set; }
 }

@@ -22,6 +22,7 @@ public class CompetitionRepository : ICompetitionRepository
     {
         var query = _context.Competitions
             .Where(comp => comp.Verified == false)
+            .OrderBy(comp => comp.StartDate)
             .Select(Mappers.ListedCompetition);
 
         return await PagedList<ListedCompetitionDto>.CreateAsync(query, elementParams.PageNumber, elementParams.PageSize);
@@ -32,10 +33,9 @@ public class CompetitionRepository : ICompetitionRepository
         return await _context.Competitions
             .Include(comp => comp.Tasks)
             .Include("Tasks.Author")
-            .Include("Tasks.TestGroups.Tests")
             .Include(comp => comp.Organizer)
             .Where(comp => comp.Verified == true)
-            .Where(comp => comp.Id == id).FirstOrDefaultAsync();
+            .SingleOrDefaultAsync(comp => comp.Id == id);
     }
 
     public async Task<PagedList<ListedCompetitionDto>> GetCompetitionsAsync(ElementParams compParams)
@@ -50,19 +50,46 @@ public class CompetitionRepository : ICompetitionRepository
 
     public async Task<Competition> GetCompetitionToVerifyByIdAsync(int id)
     {
-        var comp =  await _context.Competitions
+        return await _context.Competitions
             .Include(comp => comp.Tasks)
             .Include("Tasks.Author")
             .Include("Tasks.TestGroups.Tests")
-            .Where(comp => comp.Id == id)
-            .Where(task => task.Verified == false)
-            .SingleOrDefaultAsync();
-
-        return comp;
+            .Include(comp => comp.Organizer)
+            .Where(comp => comp.Verified == false)
+            .SingleOrDefaultAsync(comp => comp.Id == id);
     }
 
-    public void Update(Competition comp)
+    public Task<int> CountParticipantsAsync(int id) =>
+        _context.Set<AppUserCompetition>().CountAsync(p => p.CompetitionId == id);
+
+    public Task<bool> HasJoinedAsync(int id, string username) =>
+        _context.Set<AppUserCompetition>().AnyAsync(p => p.CompetitionId == id && p.User.UserName == username);
+
+    public async Task JoinAsync(int id, AppUser user)
     {
-        _context.Entry(comp).State = EntityState.Modified;
+        await _context.AddAsync(new AppUserCompetition { CompetitionId = id, AppUserId = user.Id });
+    }
+
+    public Task<int> CountSubmissionsAsync(int id, int taskId, string username) =>
+        _context.Solutions.CountAsync(s => s.CompetitionId == id && s.TaskId == taskId && s.Author.UserName == username);
+
+    // ponytail: the whole ranking at once, page it when competitions reach thousands of people
+    public async Task<List<RankingRowDto>> GetRankingAsync(int id)
+    {
+        var usernames = await _context.Set<AppUserCompetition>().Where(p => p.CompetitionId == id).Select(p => p.User.UserName).ToListAsync();
+        var best = await _context.Solutions.Where(s => s.CompetitionId == id)
+            .GroupBy(s => new { s.Author.UserName, s.Task.NameTag })
+            .Select(group => new { group.Key.UserName, group.Key.NameTag, Points = group.Max(s => s.Points) })
+            .ToListAsync();
+
+        var rows = usernames.Select(username =>
+        {
+            var points = best.Where(b => b.UserName == username).ToDictionary(b => b.NameTag, b => b.Points);
+            return new RankingRowDto { Username = username, TaskPoints = points, Points = points.Values.Sum() };
+        }).OrderByDescending(row => row.Points).ThenBy(row => row.Username).ToList();
+
+        for (var i = 0; i < rows.Count; i++)
+            rows[i].Place = i > 0 && rows[i].Points == rows[i - 1].Points ? rows[i - 1].Place : i + 1;
+        return rows;
     }
 }

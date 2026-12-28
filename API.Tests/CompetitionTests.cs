@@ -1,0 +1,224 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using API.Controllers;
+using API.Data;
+using API.DTOs;
+using API.Entities;
+using API.Helpers;
+using API.Services;
+using API.SignalR;
+using FakeItEasy;
+using FluentAssertions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace API.Tests;
+
+/// <summary>What people can see and do before, during and after a competition, with the real controllers and database.</summary>
+public sealed class CompetitionTests : IAsyncLifetime
+{
+    private readonly SqliteConnection _connection = new("Data Source=:memory:");
+    private ServiceProvider _services = null!;
+    private int _id;
+
+    public async Task InitializeAsync()
+    {
+        _connection.Open();
+        _services = new ServiceCollection().AddDbContext<DataContext>(o => o.UseSqlite(_connection)).BuildServiceProvider();
+        await using var context = NewContext();
+        await context.Database.MigrateAsync();
+        AppUser NewUser(string name) => new() { UserName = name, NormalizedUserName = name.ToUpper() };
+        context.AddRange(NewUser("ann"), NewUser("bob"), NewUser("eve"), NewUser("organizer"));
+        await context.SaveChangesAsync();
+
+        await As<CompetitionsController>("organizer").CreateCompetition(new NewCompetitionDto
+        {
+            Name = "Winter sprint", Description = "Go", SubmissionsLimit = 2, StartDate = DateTime.UtcNow.AddHours(1), EndDate = DateTime.UtcNow.AddHours(2),
+            Tasks = [NewTask("Sum it"), NewTask("Summary")]
+        });
+        _id = await context.Competitions.Select(c => c.Id).SingleAsync();
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _services.DisposeAsync();
+        await _connection.DisposeAsync();
+    }
+
+    private static NewTaskDto NewTask(string name) => new()
+    {
+        Name = name, Content = "?", TimeLimit = 1000, MemoryLimit = 64,
+        TestGroups = [new() { Number = 0, Tests = [new() { Number = 1 }] }, new() { Number = 1, Points = 100, Tests = [new() { Number = 1 }] }]
+    };
+
+    private DataContext NewContext() => _services.CreateScope().ServiceProvider.GetRequiredService<DataContext>();
+
+    private T As<T>(string? username) where T : ControllerBase
+    {
+        var unitOfWork = new UnitOfWork(NewContext());
+        ControllerBase controller = typeof(T).Name switch
+        {
+            nameof(CompetitionsController) => new CompetitionsController(unitOfWork),
+            nameof(TasksController) => new TasksController(unitOfWork),
+            nameof(ModeratorController) => new ModeratorController(unitOfWork),
+            _ => new SolutionsController(unitOfWork, Queue())
+        };
+        var identity = new ClaimsIdentity(username is null ? [] : [new Claim(ClaimTypes.Name, username)]);
+        controller.ControllerContext = new() { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(identity) } };
+        return (T)controller;
+    }
+
+    private JudgeQueue Queue() => new(new ConfigurationBuilder().Build(), _services.GetRequiredService<IServiceScopeFactory>(),
+        A.Fake<IHubContext<PresenceHub>>(), NullLogger<JudgeQueue>.Instance);
+
+    private async Task Verify() => (await As<ModeratorController>("mod").VerifyCompetition(_id)).Should().BeOfType<NoContentResult>();
+
+    private async Task Move(double startsInHours, double endsInHours)
+    {
+        await using var context = NewContext();
+        var (start, end) = (DateTime.UtcNow.AddHours(startsInHours), DateTime.UtcNow.AddHours(endsInHours));
+        await context.Competitions.ExecuteUpdateAsync(set => set.SetProperty(c => c.StartDate, start).SetProperty(c => c.EndDate, end));
+    }
+
+    private Task<ActionResult> Join(string username) => As<CompetitionsController>(username).Join(_id);
+
+    private async Task<CompetitionDto> Get(string? username) => (await As<CompetitionsController>(username).GetCompetition(_id)).Value!;
+
+    private async Task<bool> SeesTask(string? username) => (await As<TasksController>(username).GetTask("SUM")).Value is not null;
+
+    /// <summary>Returns null when the submission was refused.</summary>
+    private async Task<int?> Submit(string username, string tag, int points)
+    {
+        var answer = await As<SolutionsController>(username).AddSolution(new NewSolutionDto { AlgTaskTag = tag, Code = "x", Language = "C++" });
+        if (answer.Result is not AcceptedResult) return null;
+
+        await using var context = NewContext();
+        var id = await context.Solutions.MaxAsync(s => s.Id);
+        await Queue().SaveResultAsync(new JudgeResultDto
+        {
+            SolutionId = id, Status = "Preliminary checking: Ok", Points = points,
+            TestGroups = [new() { Number = 0, Tests = [new() { Number = 1, Status = "Ok" }] }, new() { Number = 1, Points = points, Tests = [new() { Number = 1, Status = "Wrong answer" }] }]
+        });
+        return id;
+    }
+
+    [Fact]
+    public async Task BeforeTheStart_TasksAreSecret()
+    {
+        (await Join("ann")).Should().BeOfType<NotFoundObjectResult>("it isn't verified yet");
+        await Verify();
+        (await Join("ann")).Should().BeOfType<NoContentResult>();
+        (await Join("ann")).Should().BeOfType<NoContentResult>("joining twice is harmless");
+        (await Join("organizer")).Should().BeOfType<BadRequestObjectResult>();
+
+        (await Get("ann")).Should().BeEquivalentTo(new { Tasks = (object?)null, Joined = true, Participants = 1 });
+        (await Get(null)).Tasks.Should().BeNull();
+        (await Get("organizer")).Tasks.Should().HaveCount(2);
+        (await SeesTask("ann")).Should().BeFalse();
+        (await SeesTask("organizer")).Should().BeTrue();
+        (await Submit("ann", "SUM", 100)).Should().BeNull();
+        (await new TaskRepository(NewContext()).GetTasksAsync(new ElementParams())).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task WhileItRuns_OnlyParticipantsPlayAndResultsAreSecret()
+    {
+        await Verify();
+        await Join("ann");
+        await Move(-1, 1);
+
+        (await SeesTask("ann")).Should().BeTrue();
+        (await SeesTask("eve")).Should().BeFalse();
+        (await SeesTask(null)).Should().BeFalse();
+        (await Get("eve")).Tasks.Should().BeNull();
+        (await Submit("eve", "SUM", 100)).Should().BeNull();
+
+        var id = await Submit("ann", "SUM", 100);
+        var solution = (await As<SolutionsController>("ann").GetSolution(id!.Value)).Value!;
+        solution.Points.Should().BeNull();
+        solution.ResultsDate.Should().BeAfter(DateTime.UtcNow).And.BeIn(DateTimeKind.Utc);
+        solution.TestGroups.Should().ContainSingle().Which.Number.Should().Be(0);
+        (await As<SolutionsController>("eve").GetSolution(id.Value)).Result.Should().BeOfType<NotFoundResult>();
+
+        // No other place gives the result away
+        await using var context = NewContext();
+        (await new SolutionRepository(context).GetSolutionsForUserAsync("ann", new ElementParams())).Single().Points.Should().BeNull();
+        (await new UserRepository(context).GetMemberAsync("ann")).GraphChart!.SolvedAllTime.Should().Be(0);
+        (await new TaskRepository(context).CanRateTaskAsync(await context.Users.SingleAsync(u => u.UserName == "ann"), "SUM")).Should().BeFalse();
+        (await new TaskRepository(context).GetTasksAsync(new ElementParams())).Should().BeEmpty();
+        (await As<CompetitionsController>("ann").GetRanking(_id)).Result.Should().BeOfType<BadRequestObjectResult>();
+    }
+
+    [Fact]
+    public async Task SubmissionsLimit_CountsEachTask()
+    {
+        await Verify();
+        await Join("ann");
+        await Move(-1, 1);
+
+        await Submit("ann", "SUM", 0);
+        (await As<TasksController>("ann").GetTask("SUM")).Value.Should().BeEquivalentTo(new { CompetitionId = _id, SubmissionsLeft = 1 });
+        (await Get("ann")).Tasks!.Select(t => t.SubmissionsLeft).Should().Equal(1, 2);
+
+        var answers = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ =>
+            As<SolutionsController>("ann").AddSolution(new NewSolutionDto { AlgTaskTag = "SUM", Code = "x", Language = "C++" })));
+        answers.Count(a => a.Result is AcceptedResult).Should().Be(1);
+        (await Submit("ann", "SUM1", 0)).Should().NotBeNull();
+        (await Submit("organizer", "SUM", 0)).Should().NotBeNull("the organizer only tries the task out");
+    }
+
+    [Fact]
+    public async Task AfterTheEnd_EverythingIsPublic()
+    {
+        await Verify();
+        foreach (var name in new[] { "eve", "bob", "ann" }) await Join(name);
+        await Move(-1, 1);
+        await Submit("ann", "SUM", 40);
+        await Submit("ann", "SUM", 30);
+        await Submit("ann", "SUM1", 60);
+        await Submit("bob", "SUM", 100);
+        await Submit("organizer", "SUM", 100);
+        await Move(-2, -1);
+        await Submit("bob", "SUM1", 100); // practice, too late for the ranking
+
+        var ranking = (await As<CompetitionsController>(null).GetRanking(_id)).Value!.ToList();
+        ranking.Select(r => (r.Place, r.Username, r.Points)).Should().Equal((1, "ann", 100), (1, "bob", 100), (3, "eve", 0));
+        ranking[0].TaskPoints.Should().BeEquivalentTo(new Dictionary<string, int> { ["SUM"] = 40, ["SUM1"] = 60 });
+
+        (await SeesTask(null)).Should().BeTrue();
+        (await Get(null)).Tasks.Should().HaveCount(2);
+        (await new TaskRepository(NewContext()).GetTasksAsync(new ElementParams())).Should().HaveCount(2);
+        var solution = (await As<SolutionsController>("ann").GetSolution(1)).Value!;
+        (solution.Points, solution.TestGroups!.Count, solution.ResultsDate).Should().Be((40, 2, null));
+        (await Join("ann")).Should().BeOfType<BadRequestObjectResult>();
+    }
+
+    [Fact]
+    public async Task CompetitionTasks_AreVerifiedOnlyWithTheCompetition()
+    {
+        await using var context = NewContext();
+        (await new TaskRepository(context).GetTasksToVerifyAsync(new ElementParams())).Should().BeEmpty();
+        (await As<ModeratorController>("mod").VerifyTask("SUM")).Should().BeOfType<NotFoundObjectResult>();
+        (await As<ModeratorController>("mod").GetCompetitionToVerify(_id)).Value!.Tasks!.First().ExampleTestGroup.Should().NotBeNull();
+        await Verify();
+        (await context.Tasks.AllAsync(t => t.Verified)).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(-1, 1)]
+    [InlineData(2, 1)]
+    public void Dates_AreValidated(int startsIn, int endsIn) =>
+        new NewCompetitionDto { StartDate = DateTime.UtcNow.AddHours(startsIn), EndDate = DateTime.UtcNow.AddHours(endsIn) }
+            .Validate(new ValidationContext(new object())).Should().ContainSingle();
+}

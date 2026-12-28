@@ -17,6 +17,9 @@ public class Solution
     public int TaskId { get; set; }
     public AppUser? Author { get; set; }
     public int AuthorId { get; set; }
+    /// <summary>Set when it was sent by a participant while the competition ran. Such solutions make the ranking.</summary>
+    public Competition? Competition { get; set; }
+    public int? CompetitionId { get; set; }
     public DateTime Date { get; set; } = DateTime.Now;
     public ICollection<TestGroupSolution>? TestGroups { get; set; }
 }

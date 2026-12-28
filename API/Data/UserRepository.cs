@@ -20,6 +20,7 @@ public class UserRepository : IUserRepository
 
     public async Task<MemberDto> GetMemberAsync(string username)
     {
+        var now = DateTime.UtcNow;
         var member = await _context.Users
             .Where(user => user.UserName == username)
             .Select(user => new
@@ -29,7 +30,7 @@ public class UserRepository : IUserRepository
                 user.Country,
                 user.Description,
                 IsModerator = user.UserRoles.Any(ur => ur.Role.Name == "Moderator"),
-                Solved = user.Solutions.Where(s => s.Points == 100).Select(s => s.Date).ToList()
+                Solved = user.Solutions.Where(s => s.Points == 100 && (s.Competition == null || s.Competition.EndDate <= now)).Select(s => s.Date).ToList()
             })
             .SingleOrDefaultAsync();
 
