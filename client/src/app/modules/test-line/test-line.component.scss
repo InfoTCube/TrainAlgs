@@ -4,7 +4,7 @@ li {
   --tone: var(--stop-bad);
   position: relative;
   display: flex;
-  flex: 1 0 3.5rem;
+  flex: 1 0 5.25rem;
   max-width: 9rem;
   flex-direction: column;
   align-items: center;
@@ -29,6 +29,8 @@ li {
   &:last-child::before { inset-inline-end: 50%; }
   &:only-child::before { display: none; }
 }
+
+.status { padding-inline: 0.25rem; font-size: 0.875rem; font-weight: 400; line-height: 1.2; text-align: center; }
 
 .stop {
   position: relative;

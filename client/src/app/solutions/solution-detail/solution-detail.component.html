@@ -5,10 +5,11 @@
     <p class="mt-3 text-muted">{{ language.name }}, {{ solution.date | date:'yyyy-MM-dd HH:mm:ss' }}</p>
 
     <p class="mt-6 font-display text-3xl font-bold" aria-live="polite">
-      @if (stops.length) {
-        <span class="tabular-nums" [class]="tone(solution.points)">{{ 'Solutions.SolutionDetail.Score' | translate: { points: solution.points } }}</span>
-      } @else {
-        <span [class]="tone(solution.points, solution.status)">{{ solution.status }}</span>
+      @if (tone(solution.points, solution.status) != 'wait') {
+        <span class="mr-4 tabular-nums" [class]="tone(solution.points)">{{ 'Solutions.SolutionDetail.Score' | translate: { points: solution.points } }}</span>
+      }
+      @if (!stops.length) {
+        <span>{{ solution.status }}</span>
       }
     </p>
 

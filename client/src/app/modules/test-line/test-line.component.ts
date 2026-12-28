@@ -12,8 +12,8 @@ export interface Stop {
     template: `
       <ol [class.run]="animated">
         @for (stop of stops; track stop.label; let i = $index) {
-          <li [class]="tone(stop.status)" [style.--i]="i" [title]="stop.label + ': ' + stop.status">
-            <span class="stop"></span>{{ stop.label }}<span class="sr-only">: {{ stop.status }}</span>
+          <li [class]="tone(stop.status)" [style.--i]="i">
+            <span class="stop"></span>{{ stop.label }}<span class="status">{{ stop.status }}</span>
           </li>
         }
       </ol>`,
