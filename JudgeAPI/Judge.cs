@@ -81,10 +81,7 @@ public class Judge(Sandbox sandbox)
 
     private async Task<TestSolutionDto> RunTestAsync(AlgTaskDto job, TestGroupDto group, TestDto test, string directory, string[] command, CancellationToken ct)
     {
-        var input = test.Input ?? "";
-        if (job.Language == "PYTHON") input = input.Replace(' ', '\n'); // lets solutions read one value per input()
-
-        var run = await sandbox.RunAsync(directory, command, input,
+        var run = await sandbox.RunAsync(directory, command, test.Input ?? "",
             Math.Clamp(job.TimeLimit, 100, 10_000), Math.Clamp(job.MemoryLimit, 16, 512), ct);
 
         var result = new TestSolutionDto { Number = test.Number, Time = run.TimeMs, Memory = run.MemoryMb, Status = run.Status };
