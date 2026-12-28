@@ -43,8 +43,8 @@ public class Worker(IConfiguration config, Judge judge, ILogger<Worker> logger) 
                 await channel.BasicConsumeAsync(PendingQueue, autoAck: false, consumer, stoppingToken);
 
                 // Runs on users' own data have a queue of their own, so they don't wait behind submissions
-                await channel.QueueDeclareAsync(RunsQueue, durable: false, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
-                await channel.QueueDeclareAsync(RunResultsQueue, durable: false, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
+                await channel.QueueDeclareAsync(RunsQueue, durable: true, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
+                await channel.QueueDeclareAsync(RunResultsQueue, durable: true, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
                 var runs = new AsyncEventingBasicConsumer(channel);
                 runs.ReceivedAsync += (_, message) => HandleRunAsync(channel, message, stoppingToken);
                 await channel.BasicConsumeAsync(RunsQueue, autoAck: false, runs, stoppingToken);

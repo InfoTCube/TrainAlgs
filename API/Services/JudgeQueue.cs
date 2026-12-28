@@ -92,8 +92,8 @@ public class JudgeQueue(IConfiguration config, IServiceScopeFactory scopes, IHub
                 consumer.ReceivedAsync += (_, message) => HandleResultAsync(channel, message, stoppingToken);
                 await channel.BasicConsumeAsync(ResultsQueue, autoAck: false, consumer, stoppingToken);
 
-                await channel.QueueDeclareAsync(RunsQueue, durable: false, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
-                await channel.QueueDeclareAsync(RunResultsQueue, durable: false, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
+                await channel.QueueDeclareAsync(RunsQueue, durable: true, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
+                await channel.QueueDeclareAsync(RunResultsQueue, durable: true, exclusive: false, autoDelete: false, cancellationToken: stoppingToken);
                 var runs = new AsyncEventingBasicConsumer(channel);
                 runs.ReceivedAsync += async (_, message) =>
                 {
