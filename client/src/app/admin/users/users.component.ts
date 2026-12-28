@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { debounceTime, distinctUntilChanged, filter, fromEvent, map } from 'rxjs';
+import { debounceTime, distinctUntilChanged, fromEvent, map, Subscription } from 'rxjs';
 import { ListingParams } from 'src/app/models/listingParams';
 import { Pagination } from 'src/app/models/pagination';
 import { SearchedMember } from 'src/app/models/searchedMember';
@@ -20,6 +20,7 @@ export class UsersComponent implements OnInit {
   params = new ListingParams();
   searchText = '';
   selected = '';
+  private request: Subscription;
   private destroyRef = inject(DestroyRef);
 
   constructor(private membersService: MembersService, private adminService: AdminService, public presenceService: PresenceService) { }
@@ -27,13 +28,15 @@ export class UsersComponent implements OnInit {
   ngOnInit(): void {
     fromEvent(this.usersSearchInput.nativeElement, 'input').pipe(
       map(() => this.usersSearchInput.nativeElement.value.trim()),
-      filter(text => text.length > 2),
       debounceTime(300),
       distinctUntilChanged(),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(text => {
-      this.searchText = text;
-      this.pageChanged(1);
+      this.request?.unsubscribe();
+      this.searchText = text.length > 2 ? text : '';
+      this.users = [];
+      this.pagination = undefined;
+      if(this.searchText) this.pageChanged(1);
     });
   }
 
@@ -43,7 +46,9 @@ export class UsersComponent implements OnInit {
   }
 
   search() {
-    this.membersService.searchMembers(this.params, this.searchText).subscribe(response => {
+    // A slow answer to an earlier search must not replace a newer one
+    this.request?.unsubscribe();
+    this.request = this.membersService.searchMembers(this.params, this.searchText).subscribe(response => {
       this.users = response.result;
       this.pagination = response.pagination;
     });
