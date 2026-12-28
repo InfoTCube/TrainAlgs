@@ -36,7 +36,7 @@ public sealed class ApiTests : IDisposable
     public ApiTests()
     {
         _connection.Open();
-        _services = new ServiceCollection().AddDbContext<DataContext>(o => o.UseSqlite(_connection)).BuildServiceProvider();
+        _services = new ServiceCollection().AddDbContext<DataContext>(o => o.UseSqlite(_connection)).AddSingleton(A.Fake<IHubContext<PresenceHub>>()).AddScoped<Duels>().BuildServiceProvider();
         _context = _services.CreateScope().ServiceProvider.GetRequiredService<DataContext>();
     }
 
@@ -140,6 +140,44 @@ public sealed class ApiTests : IDisposable
         (await Find(null, "dp")).Should().Be("SUM,MAX");
         (await Find("sum", "math")).Should().Be("SUM");
         (await Find("max", "math")).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task DailyTask_StaysTheSameAllDayAndCountsStreaks()
+    {
+        var (a, b) = (NewTask("AAA"), NewTask("BBB"));
+        await Save(a, b, NewTask("NEW", verified: false));
+        var repository = new TaskRepository(_context);
+        var today = new DateOnly(2026, 12, 28);
+        Task<DailyTaskDto> Get(int day, string? user = "ann") => repository.GetDailyTaskAsync(user!, today.AddDays(day));
+        async Task Solve(int day, int solvedDaysLater = 0)
+        {
+            var tag = (await Get(day)).NameTag;
+            _context.Add(new Solution
+            {
+                TaskId = (tag == "AAA" ? a : b).Id, AuthorId = _user.Id, Points = 100, Date = today.AddDays(day + solvedDaysLater).ToDateTime(new TimeOnly(12, 0))
+            });
+            await _context.SaveChangesAsync();
+        }
+
+        var first = await Get(-3);
+        (await Get(-3, null)).NameTag.Should().Be(first.NameTag);
+        (await Get(-2)).NameTag.Should().NotBe(first.NameTag, "every task gets its day");
+        await Solve(-3, solvedDaysLater: 9); // too late
+        await Solve(-2);
+        await Solve(-1);
+        (await Get(0)).Should().BeEquivalentTo(new { SolvedToday = false, Streak = 2 });
+        await Solve(0);
+        (await Get(0)).Should().BeEquivalentTo(new { SolvedToday = true, Streak = 3 });
+        (await Get(2)).Streak.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Map_GoesFromTheEasiest()
+    {
+        await Save(NewSolution(NewTask("BAD"), 10), NewSolution(NewTask("EAS"), 100), NewTask("NEW", verified: false));
+        (await new TaskRepository(_context).GetMapAsync("ann")).Select(t => (t.NameTag, t.Solved)).Should().Equal(("EAS", true), ("BAD", false));
+        (await new TaskRepository(_context).GetMapAsync(null!)).Should().OnlyContain(t => !t.Solved);
     }
 
     [Fact]

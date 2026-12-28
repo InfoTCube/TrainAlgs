@@ -20,9 +20,11 @@ public class SolutionsController : BaseApiController
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly JudgeQueue _judgeQueue;
+    private readonly Duels _duels;
 
-    public SolutionsController(IUnitOfWork unitOfWork, JudgeQueue judgeQueue)
+    public SolutionsController(IUnitOfWork unitOfWork, JudgeQueue judgeQueue, Duels duels)
     {
+        _duels = duels;
         _judgeQueue = judgeQueue;
         _unitOfWork = unitOfWork;
     }
@@ -138,6 +140,7 @@ public class SolutionsController : BaseApiController
             }
         }
         await _judgeQueue.EnqueueAsync(solution.Id);
+        await _duels.NotifyAsync(user.Id, task.Id);
 
         return Accepted(solutionDto);
 

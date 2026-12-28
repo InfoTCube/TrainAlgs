@@ -73,6 +73,15 @@ public class TasksController : BaseApiController
         return taskDto;
     }
 
+    /// <summary>The answer is empty when there are no tasks.</summary>
+    [HttpGet("taskOfTheDay")] // longer than any name tag, like the ones below
+    public async Task<ActionResult<DailyTaskDto>> GetDailyTask() =>
+        await _unitOfWork.TaskRepository.GetDailyTaskAsync(User.GetUsername(), DateOnly.FromDateTime(DateTime.Now));
+
+    [HttpGet("onTheMap")]
+    public async Task<ActionResult<IEnumerable<StationDto>>> GetMap() =>
+        await _unitOfWork.TaskRepository.GetMapAsync(User.GetUsername());
+
     [Authorize]
     [HttpGet("createdByMe")] // longer than any name tag, so it hides no task
     public async Task<ActionResult<IEnumerable<OwnItemDto>>> GetOwnTasks() =>

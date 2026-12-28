@@ -184,5 +184,6 @@ public class JudgeQueue(IConfiguration config, IServiceScopeFactory scopes, IHub
         await context.SaveChangesAsync(ct);
 
         await hub.Clients.User(solution.AuthorId.ToString()).SendAsync("SolutionJudged", solution.Id, ct);
+        await scope.ServiceProvider.GetRequiredService<Duels>().NotifyAsync(solution.AuthorId, solution.TaskId);
     }
 }

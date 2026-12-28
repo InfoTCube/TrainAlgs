@@ -35,7 +35,7 @@ public sealed class CompetitionTests : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _connection.Open();
-        _services = new ServiceCollection().AddDbContext<DataContext>(o => o.UseSqlite(_connection)).BuildServiceProvider();
+        _services = new ServiceCollection().AddDbContext<DataContext>(o => o.UseSqlite(_connection)).AddSingleton(A.Fake<IHubContext<PresenceHub>>()).AddScoped<Duels>().BuildServiceProvider();
         await using var context = NewContext();
         await context.Database.MigrateAsync();
         AppUser NewUser(string name) => new() { UserName = name, NormalizedUserName = name.ToUpper() };
@@ -72,7 +72,7 @@ public sealed class CompetitionTests : IAsyncLifetime
             nameof(CompetitionsController) => new CompetitionsController(unitOfWork),
             nameof(TasksController) => new TasksController(unitOfWork),
             nameof(ModeratorController) => new ModeratorController(unitOfWork),
-            _ => new SolutionsController(unitOfWork, Queue())
+            _ => new SolutionsController(unitOfWork, Queue(), _services.CreateScope().ServiceProvider.GetRequiredService<Duels>())
         };
         var identity = new ClaimsIdentity(username is null ? [] : [new Claim(ClaimTypes.Name, username)]);
         controller.ControllerContext = new() { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(identity) } };
@@ -225,6 +225,48 @@ public sealed class CompetitionTests : IAsyncLifetime
         var solution = (await As<SolutionsController>("ann").GetSolution(1)).Value!;
         (solution.Points, solution.TestGroups!.Count, solution.ResultsDate).Should().Be((40, 2, null));
         (await Join("ann")).Should().BeOfType<BadRequestObjectResult>();
+    }
+
+    [Fact]
+    public async Task Duel_StartsOnceAndFollowsSolutions()
+    {
+        await using var context = NewContext();
+        var ids = await context.Users.ToDictionaryAsync(u => u.UserName!, u => u.Id);
+        Duels Service() => _services.CreateScope().ServiceProvider.GetRequiredService<Duels>();
+        var code = await Service().CreateAsync(ids["ann"], new NewDuelDto { Minutes = 30 });
+        (await Service().JoinAsync(code, ids["bob"])).Should().Contain("no task", "tasks of a competition that hasn't ended are secret");
+
+        await Verify();
+        await Move(-2, -1);
+        await Submit("ann", "SUM", 100); // solved already, so the duel gets the other task
+        (await Service().JoinAsync(code, ids["ann"])).Should().Contain("yourself");
+        (await Service().GetAsync(code, ids["eve"]))!.State.Should().Be("Waiting");
+        var answers = await Task.WhenAll(Service().JoinAsync(code, ids["bob"]), Service().JoinAsync(code, ids["eve"]));
+        answers.Count(problem => problem is null).Should().Be(1);
+        var guest = answers[0] is null ? "bob" : "eve";
+        (await Service().GetAsync(code, ids[guest == "bob" ? "eve" : "bob"])).Should().BeNull();
+
+        await Submit("ann", "SUM1", 0);
+        var duel = (await Service().GetAsync(code, ids["ann"]))!;
+        duel.Should().BeEquivalentTo(new { State = "Running", TaskTag = "SUM1", Tests = 1, Winner = (string?)null });
+        duel.Players.Select(p => (p.Username, p.Submissions, p.Points)).Should().Equal(("ann", 1, 0), (guest, 0, 0));
+        await Submit(guest, "SUM1", 100);
+        (await Service().GetAsync(code, ids["ann"])).Should().BeEquivalentTo(new { State = "Finished", Winner = guest });
+        (await Service().GetRecentAsync(ids[guest])).Should().ContainSingle();
+    }
+
+    [Fact]
+    public void DuelResult_WaitsForEarlierSolutions()
+    {
+        const int ann = 1, bob = 2;
+        Duels.Attempt Sent(int id, int author, int points, string status = "Partially accepted") => new(id, author, status, points, 0);
+
+        Duels.Result([Sent(1, ann, 0, Solution.Pending), Sent(2, bob, 100, "Accepted")], false).Should().Be((false, (int?)null));
+        Duels.Result([Sent(1, ann, 100, "Accepted"), Sent(2, bob, 100, "Accepted")], false).Should().Be((true, (int?)ann));
+        Duels.Result([Sent(1, ann, 40), Sent(2, bob, 60)], false).Should().Be((false, (int?)null));
+        Duels.Result([Sent(1, ann, 40), Sent(2, bob, 60), Sent(3, ann, 60)], true).Should().Be((true, (int?)bob));
+        Duels.Result([Sent(1, ann, 40), Sent(2, bob, 0, Solution.Pending)], true).Should().Be((false, (int?)null));
+        Duels.Result([Sent(1, ann, 0)], true).Should().Be((true, (int?)null));
     }
 
     [Fact]

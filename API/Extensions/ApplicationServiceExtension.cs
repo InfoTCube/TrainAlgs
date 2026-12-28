@@ -14,6 +14,7 @@ public static class ApplicationServiceExtension
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<LogUserActivity>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<Duels>();
         services.AddSingleton<EmailSender>();
         services.AddHostedService<Ratings>();
         services.AddSingleton<JudgeQueue>();

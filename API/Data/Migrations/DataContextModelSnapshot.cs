@@ -224,6 +224,9 @@ namespace API.Data.Migrations
                     b.Property<int>("OrganizerId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Rated")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ReviewComment")
                         .HasColumnType("TEXT");
 
@@ -241,6 +244,66 @@ namespace API.Data.Migrations
                     b.HasIndex("OrganizerId");
 
                     b.ToTable("Competitions");
+                });
+
+            modelBuilder.Entity("API.Entities.DailyTask", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Date");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("DailyTasks");
+                });
+
+            modelBuilder.Entity("API.Entities.Duel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("GuestId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HostId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Minutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tag")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("TaskId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("GuestId");
+
+                    b.HasIndex("HostId");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("Duels");
                 });
 
             modelBuilder.Entity("API.Entities.Rating", b =>
@@ -265,6 +328,34 @@ namespace API.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Ratings");
+                });
+
+            modelBuilder.Entity("API.Entities.RatingChange", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Change")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CompetitionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompetitionId");
+
+                    b.HasIndex("UserId", "CompetitionId")
+                        .IsUnique();
+
+                    b.ToTable("RatingChanges");
                 });
 
             modelBuilder.Entity("API.Entities.Solution", b =>
@@ -561,6 +652,42 @@ namespace API.Data.Migrations
                     b.Navigation("Organizer");
                 });
 
+            modelBuilder.Entity("API.Entities.DailyTask", b =>
+                {
+                    b.HasOne("API.Entities.AlgTask", "Task")
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Task");
+                });
+
+            modelBuilder.Entity("API.Entities.Duel", b =>
+                {
+                    b.HasOne("API.Entities.AppUser", "Guest")
+                        .WithMany()
+                        .HasForeignKey("GuestId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("API.Entities.AppUser", "Host")
+                        .WithMany()
+                        .HasForeignKey("HostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("API.Entities.AlgTask", "Task")
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Guest");
+
+                    b.Navigation("Host");
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("API.Entities.Rating", b =>
                 {
                     b.HasOne("API.Entities.AlgTask", "Task")
@@ -576,6 +703,25 @@ namespace API.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Task");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("API.Entities.RatingChange", b =>
+                {
+                    b.HasOne("API.Entities.Competition", "Competition")
+                        .WithMany()
+                        .HasForeignKey("CompetitionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("API.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Competition");
 
                     b.Navigation("User");
                 });
