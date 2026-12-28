@@ -233,7 +233,7 @@ public sealed class CompetitionTests : IAsyncLifetime
         await using var context = NewContext();
         var ids = await context.Users.ToDictionaryAsync(u => u.UserName!, u => u.Id);
         Duels Service() => _services.CreateScope().ServiceProvider.GetRequiredService<Duels>();
-        var code = await Service().CreateAsync(ids["ann"], new NewDuelDto { Minutes = 30 });
+        var code = (await Service().CreateAsync(ids["ann"], new NewDuelDto { Minutes = 30 }))!;
         (await Service().JoinAsync(code, ids["bob"])).Should().Contain("no task", "tasks of a competition that hasn't ended are secret");
 
         await Verify();

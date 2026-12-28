@@ -15,6 +15,7 @@ public static class ApplicationServiceExtension
         services.AddScoped<LogUserActivity>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<Duels>();
+        services.AddScoped<Friends>();
         services.AddSingleton<EmailSender>();
         services.AddHostedService<Ratings>();
         services.AddSingleton<JudgeQueue>();
@@ -27,6 +28,7 @@ public static class ApplicationServiceExtension
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(RateLimits.Submissions, RateLimits.ForSubmissions);
+            options.AddPolicy(RateLimits.Invitations, RateLimits.ForInvitations);
             options.AddPolicy(RateLimits.Emails, RateLimits.ForEmails);
         });
         return services;
