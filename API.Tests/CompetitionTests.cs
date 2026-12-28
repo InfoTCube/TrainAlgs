@@ -39,7 +39,7 @@ public sealed class CompetitionTests : IAsyncLifetime
         await using var context = NewContext();
         await context.Database.MigrateAsync();
         AppUser NewUser(string name) => new() { UserName = name, NormalizedUserName = name.ToUpper() };
-        context.AddRange(NewUser("ann"), NewUser("bob"), NewUser("eve"), NewUser("organizer"));
+        context.AddRange(NewUser("ann"), NewUser("bob"), NewUser("eve"), NewUser("zoe"), NewUser("organizer"));
         await context.SaveChangesAsync();
 
         await As<CompetitionsController>("organizer").CreateCompetition(new NewCompetitionDto
@@ -190,18 +190,27 @@ public sealed class CompetitionTests : IAsyncLifetime
     public async Task AfterTheEnd_EverythingIsPublic()
     {
         await Verify();
-        foreach (var name in new[] { "eve", "bob", "ann" }) await Join(name);
+        foreach (var name in new[] { "zoe", "eve", "bob", "ann" }) await Join(name);
         await Move(-1, 1);
         await Submit("ann", "SUM", 40);
         await Submit("ann", "SUM", 30);
         await Submit("ann", "SUM1", 60);
+        await Submit("bob", "SUM", 0);
         await Submit("bob", "SUM", 100);
         await Submit("organizer", "SUM", 100);
-        await Move(-2, -1);
+        await using (var context = NewContext())
+        {
+            // ann: 40 points after 10 minutes, 60 after 70. bob: 100 points after 90, counted with one worse attempt.
+            var submissions = await context.Solutions.Where(s => s.CompetitionId == _id).OrderBy(s => s.Id).ToListAsync();
+            var start = DateTime.Now.AddHours(-2);
+            foreach (var (sent, minutes) in submissions.Zip([10, 20, 70, 80, 90])) sent.Date = start.AddMinutes(minutes + 0.5);
+            await context.SaveChangesAsync();
+        }
+        await Move(-2, -1 / 60.0);
         await Submit("bob", "SUM1", 100); // practice, too late for the ranking
 
         var ranking = (await As<CompetitionsController>(null).GetRanking(_id)).Value!.ToList();
-        ranking.Select(r => (r.Place, r.Username, r.Points)).Should().Equal((1, "ann", 100), (1, "bob", 100), (3, "eve", 0));
+        ranking.Select(r => (r.Place, r.Username, r.Points, r.Penalty)).Should().Equal((1, "ann", 100, 80), (2, "bob", 100, 100), (3, "eve", 0, 0), (3, "zoe", 0, 0));
         ranking[0].TaskPoints.Should().BeEquivalentTo(new Dictionary<string, int> { ["SUM"] = 40, ["SUM1"] = 60 });
 
         (await SeesTask(null)).Should().BeTrue();
