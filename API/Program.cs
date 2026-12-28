@@ -33,6 +33,7 @@ app.UseCors(policy => policy.AllowAnyHeader()
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter(); // after authentication, as it counts by user
 
 app.MapControllers();
 app.MapHub<PresenceHub>("hubs/presence");
